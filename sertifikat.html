@@ -53,19 +53,25 @@
     }
     #banner-verifikasi h3 { font-size: 1.02rem; margin-bottom: 4px; color: #047857; }
     #banner-verifikasi p { font-size: 0.85rem; line-height: 1.45; }
-    .wadah-kanvas {
-      width: 100%;
-      max-width: 960px;
-      background: #ffffff;
-      border-radius: 8px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-      overflow: hidden;
-    }
-    #kanvas-sertifikat {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
+     .wadah-kanvas {
+   width: 100%;
+   max-width: 960px;
+   background: transparent;
+   display: flex;
+   justify-content: center;
+   align-items: center;
+ }
+ #kanvas-sertifikat {
+   max-width: 100%;
+   max-height: 82vh;
+   width: auto;
+   height: auto;
+   background: #ffffff;
+   border-radius: 8px;
+   box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+   display: block;
+ }
+
     @media print {
       body { background: #fff; padding: 0; }
       .toolbar, #banner-verifikasi { display: none !important; }
@@ -167,7 +173,7 @@
     const qrLoader = new Image();
     qrLoader.onload = function () { gambarSertifikat(qrLoader); };
     qrLoader.onerror = function () { gambarSertifikat(null); };
-    qrLoader.src = "https://qrserver.com" + encodeURIComponent(urlVerif.toString());
+       qrLoader.src = "https://api." + "https://qrserver.com" + encodeURIComponent(urlVerif.toString());
 
     function gambarSertifikat(qrImgObj) {
       const canvas = document.getElementById("kanvas-sertifikat");
