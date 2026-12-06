@@ -1,4 +1,4 @@
-const CACHE_NAME = "ujinalar-pwa-v28";
+const CACHE_NAME = "ujinalar-pwa-v29";
 const ASET_INTI = [
   "./",
   "./index.html",
