@@ -3748,142 +3748,116 @@
       <div class="form-box"><h3 style="font-size:1rem;margin-bottom:8px;">📋 Kunci Jawaban & Transkrip</h3>${rev.map((r, i) => `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:0.85rem;"><b>${i + 1}. ${esc(r.q)}</b><br><span style="color:${r.ok ? "#16a34a" : "#dc2626"};font-weight:600;">Jawabanmu: ${esc(r.u)}</span>${!r.ok ? ` • Benar: <b style="color:#16a34a;">${esc(r.b)}</b>` : ""}<br><small style="color:#64748b;">💡 ${esc(r.bahas)}</small></div>`).join("")}</div>`;
     };
   </script>
+  
+    
   <script>
-    // === UJIAN AKHIR MAPEL 100 SOAL (FULL WIDTH + MUAT SOAL OTOMATIS) ===
-    window._stUjianMapel = null;
-    window._tmrUjianMapel = null;
+    // ============================================================================
+    // UJIAN AKHIR MAPEL 100 SOAL ACAK (TERSAMBUNG LANGSUNG KE ENGINE UAS ASLI)
+    // ============================================================================
+    (function () {
+      window._stUjianMapel = null;
+      window._tmrUjianMapel = null;
 
-    setInterval(function () {
-      if (document.getElementById("box-ujian-akhir-mapel")) return;
-      var btns = document.querySelectorAll("button, .list-item");
-      var target = null;
-      for (var i = 0; i < btns.length; i++) {
-        if ((btns[i].textContent || "").indexOf("UAS 2") !== -1) target = btns[i];
-      }
-      if (!target) return;
+      setInterval(function () {
+        if (document.getElementById("box-ujian-akhir-mapel")) return;
 
-      var teks = (document.body.innerText || "").toLowerCase();
-      var jenjang = teks.indexOf("smp") !== -1 || teks.indexOf("kelas 7") !== -1 || teks.indexOf("kelas 8") !== -1 || teks.indexOf("kelas 9") !== -1 ? "smp" :
-                    (teks.indexOf("sma") !== -1 || teks.indexOf("smk") !== -1 || teks.indexOf("kelas 10") !== -1 || teks.indexOf("kelas 11") !== -1 || teks.indexOf("kelas 12") !== -1 ? "sma" : "sd");
-      var hEl = document.querySelector(".form-box h2, .form-box h3, h2, h3");
-      var mapel = hEl ? hEl.textContent.replace(/Pilih\s*(Bab|Topik|Materi)\s*/i, "").trim() : "Mata Pelajaran";
+        // Pastikan HANYA muncul di halaman Daftar Bab SD/SMP/SMA (ada tombol Bab 1 & UAS 2)
+        var teksLayar = document.body.innerText || "";
+        if (teksLayar.indexOf("Bab 1") === -1 || teksLayar.indexOf("UAS 2") === -1) return;
+        if (typeof sesi === "undefined" || !["sd", "smp", "sma"].includes(sesi.jenjang)) return;
 
-      var induk = target.closest(".form-box") || target.parentNode;
-      var box = document.createElement("div");
-      box.id = "box-ujian-akhir-mapel";
-      box.className = "form-box";
-      box.style.cssText = "width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:2px solid #d97706;background:linear-gradient(135deg,#fffbeb,#ffffff);text-align:left;display:block;";
-      box.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-          '<span style="background:#d97706;color:#fff;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;">UJIAN AKHIR MAPEL</span>' +
-          '<span style="font-size:0.72rem;font-weight:700;color:#b45309;">🎓 Sertifikat Kelulusan</span>' +
-        '</div>' +
-        '<div style="font-size:0.96rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ' + mapel + ' (100 Soal Acak)</div>' +
-        '<input type="text" id="inp-nama-ujian-mapel" placeholder="Ketik Nama Lengkap untuk Sertifikat..." style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:9px;font-size:0.86rem;box-sizing:border-box;">' +
-        '<button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;margin:0;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:11px;font-size:0.86rem;" onclick="mulaiUjianAkhirMapel(\'' + jenjang + '\', \'' + mapel.replace(/'/g, "") + '\')">🚀 Mulai Ujian Akhir 100 Soal</button>';
-
-      induk.parentNode.insertBefore(box, induk.nextSibling);
-    }, 350);
-
-     window.mulaiUjianAkhirMapel = async function (jenjang, namaMapel) {
-      var btn = document.getElementById("btn-mulai-100-mapel");
-      if (btn) { btn.disabled = true; btn.textContent = "⏳ Mengumpulkan 100 Soal Acak..."; }
-
-      var nama = (document.getElementById("inp-nama-ujian-mapel")?.value || "").trim() || "Peserta Terbaik Ujinalar";
-      window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
-
-      // Deteksi judul mapel & kelas asli dari elemen teks di layar (misal: "SD Kelas 1 • Matematika")
-      var teksLayar = document.body.innerText || "";
-      var barisJudul = teksLayar.split("\n").find(function (b) {
-        return /kelas\s*\d+/i.test(b) && b.length < 70;
-      }) || namaMapel;
-
-      // Cari kode mapel dari atribut onclick tombol Bab 1 / UAS 1 yang ada di layar
-      var btnBab = Array.from(document.querySelectorAll("button, .list-item")).find(function (el) {
-        return (el.textContent || "").indexOf("Bab 1") !== -1 || (el.textContent || "").indexOf("UAS 1") !== -1;
-      });
-      var onclickStr = btnBab ? (btnBab.getAttribute("onclick") || "") : "";
-      var cocokKode = onclickStr.match(/['"]([a-z0-9_]+)['"]/i);
-      var prefixMapel = cocokKode ? cocokKode[1].replace(/_(bab|uas|sesi)\d*$/i, "") : "";
-
-      // Jika belum ada di BANK_SOAL_MASTER, muat file bab/master yang sesuai
-      var daftarFile = [];
-      if (prefixMapel) {
-        daftarFile.push("./soal/" + prefixMapel + ".js");
-        daftarFile.push("./soal/" + prefixMapel + "_master.js");
-        for (var b = 1; b <= 10; b++) {
-          daftarFile.push("./soal/" + prefixMapel + "_bab" + b + ".js");
+        var btns = document.querySelectorAll("button, .list-item");
+        var target = null;
+        for (var i = 0; i < btns.length; i++) {
+          if ((btns[i].textContent || "").indexOf("UAS 2") !== -1) target = btns[i];
         }
-      }
-      daftarFile.push("./soal/" + jenjang + "_master.js");
+        if (!target) return;
 
-      var kunciSebelum = Object.keys(window.BANK_SOAL_MASTER);
+        var induk = target.closest(".form-box") || target.parentNode;
+        var judulMapel = (sesi.labelKelas ? sesi.labelKelas + " • " : "") + (sesi.namaMapel || "Mata Pelajaran");
 
-      await Promise.all(daftarFile.map(function (src) {
-        return new Promise(function (res) {
-          var s = document.createElement("script");
-          s.src = src + "?v=" + Date.now();
-          s.onload = s.onerror = function () { res(); };
-          document.body.appendChild(s);
-        });
-      }));
+        var box = document.createElement("div");
+        box.id = "box-ujian-akhir-mapel";
+        box.className = "form-box";
+        box.style.cssText = "width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:2px solid #d97706;background:linear-gradient(135deg,#fffbeb,#ffffff);text-align:left;display:block;";
+        box.innerHTML =
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<span style="background:#d97706;color:#fff;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;">UJIAN AKHIR MAPEL</span>' +
+            '<span style="font-size:0.72rem;font-weight:700;color:#b45309;">🎓 Sertifikat Kelulusan</span>' +
+          '</div>' +
+          '<div style="font-size:0.96rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ' + esc(judulMapel) + ' (100 Soal Acak)</div>' +
+          '<input type="text" id="inp-nama-ujian-mapel" placeholder="Wajib isi Nama Lengkap untuk Sertifikat..." style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:9px;font-size:0.86rem;box-sizing:border-box;">' +
+          '<button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;margin:0;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:11px;font-size:0.86rem;" onclick="mulaiUjianAkhirMapel()">🚀 Mulai Ujian Akhir 100 Soal</button>';
 
-      var bank = window.BANK_SOAL_MASTER || {};
-      var kumpulan = [];
+        induk.parentNode.insertBefore(box, induk.nextSibling);
+      }, 350);
 
-      // 1. Prioritaskan soal dengan awalan prefixMapel yang tepat (misal: sd_kls1_mtk_bab1, bab2, dst)
-      if (prefixMapel) {
-        Object.keys(bank).forEach(function (key) {
-          if (key.indexOf(prefixMapel) === 0 && Array.isArray(bank[key])) {
-            kumpulan = kumpulan.concat(bank[key]);
-          }
-        });
-      }
+      window.mulaiUjianAkhirMapel = async function () {
+        var inpNama = document.getElementById("inp-nama-ujian-mapel");
+        var nama = (inpNama ? inpNama.value : "").trim();
 
-      // 2. Jika belum ketemu, ambil kunci baru yang baru saja termuat
-      if (kumpulan.length === 0) {
-        Object.keys(bank).forEach(function (key) {
-          if (kunciSebelum.indexOf(key) === -1 && Array.isArray(bank[key])) {
-            kumpulan = kumpulan.concat(bank[key]);
-          }
-        });
-      }
+        // Wajib isi nama terlebih dahulu
+        if (!nama) {
+          alert("⚠️ Silakan isi Nama Lengkap Anda terlebih dahulu sebelum memulai ujian (nama akan dicetak pada Sertifikat Kelulusan).");
+          if (inpNama) inpNama.focus();
+          return;
+        }
 
-      if (kumpulan.length === 0) {
-        if (btn) { btn.disabled = false; btn.textContent = "🚀 Mulai Ujian Akhir 100 Soal"; }
-        alert("Maaf, bank soal untuk mata pelajaran ini belum ditemukan di folder soal/.");
-        return;
-      }
+        var btn = document.getElementById("btn-mulai-100-mapel");
+        if (btn) { btn.disabled = true; btn.textContent = "⏳ Mengacak 100 Soal Lintas Bab..."; }
 
-      // Acak soal & ambil maksimal 100 soal
-      for (var i = kumpulan.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var tmp = kumpulan[i]; kumpulan[i] = kumpulan[j]; kumpulan[j] = tmp;
-      }
-      var soalFinal = kumpulan.slice(0, 100);
+        // Hitung jumlah bab yang tampil di layar (Bab 1 s.d. Bab N)
+        var jmlBab = document.querySelectorAll("button, .list-item").length;
+        var totalBab = 10;
+        for (var b = 15; b >= 1; b--) {
+          if ((document.body.innerText || "").indexOf("Bab " + b) !== -1) { totalBab = b; break; }
+        }
 
-      window._stUjianMapel = {
-        nama: nama,
-        judul: "Ujian Akhir " + barisJudul.replace(/•/g, "-").trim(),
-        soal: soalFinal,
-        idx: 0,
-        jwb: new Array(soalFinal.length).fill(null),
-        detik: soalFinal.length * 60
+        // Ambil 100 soal acak menggunakan fungsi asli buatSoalUAS milik aplikasi Anda
+        var soalFinal = [];
+        if (typeof buatSoalUAS === "function") {
+          var sems1 = await buatSoalUAS(sesi.nomorKelas, sesi.kodeMapel, totalBab, 1, 50);
+          var sems2 = await buatSoalUAS(sesi.nomorKelas, sesi.kodeMapel, totalBab, 2, 50);
+          soalFinal = [].concat(sems1 || [], sems2 || []);
+        }
+
+        // Acak gabungan soal & batasi 100 soal
+        for (var i = soalFinal.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = soalFinal[i]; soalFinal[i] = soalFinal[j]; soalFinal[j] = tmp;
+        }
+        soalFinal = soalFinal.slice(0, 100);
+
+        if (soalFinal.length === 0) {
+          if (btn) { btn.disabled = false; btn.textContent = "🚀 Mulai Ujian Akhir 100 Soal"; }
+          alert("Bank soal untuk " + (sesi.namaMapel || "mata pelajaran ini") + " belum tersedia.");
+          return;
+        }
+
+        window._stUjianMapel = {
+          nama: nama,
+          judul: "Ujian Akhir " + (sesi.labelKelas ? sesi.labelKelas + " - " : "") + (sesi.namaMapel || "Mata Pelajaran"),
+          soal: soalFinal,
+          idx: 0,
+          jwb: new Array(soalFinal.length).fill(null),
+          detik: soalFinal.length * 60
+        };
+
+        clearInterval(window._tmrUjianMapel);
+        window._tmrUjianMapel = setInterval(function () {
+          var st = window._stUjianMapel;
+          if (!st) return clearInterval(window._tmrUjianMapel);
+          st.detik--;
+          var el = document.getElementById("tmr-ujian-mapel");
+          if (el) el.textContent = "⏱️ " + String(Math.floor(Math.max(0, st.detik) / 60)).padStart(2, "0") + ":" + String(Math.max(0, st.detik) % 60).padStart(2, "0");
+          if (st.detik <= 0) window._selesaiUjianMapel(true);
+        }, 1000);
+
+        window._renderUjianMapel();
       };
-
-      clearInterval(window._tmrUjianMapel);
-      window._tmrUjianMapel = setInterval(function () {
-        var st = window._stUjianMapel;
-        if (!st) return clearInterval(window._tmrUjianMapel);
-        st.detik--;
-        var el = document.getElementById("tmr-ujian-mapel");
-        if (el) el.textContent = "⏱️ " + String(Math.floor(Math.max(0, st.detik) / 60)).padStart(2, "0") + ":" + String(Math.max(0, st.detik) % 60).padStart(2, "0");
-        if (st.detik <= 0) window._selesaiUjianMapel(true);
-      }, 1000);
-
-      window._renderUjianMapel();
-    };
+    })();
   </script>
+
   <script>
     // === LAYAR PENGERJAAN UJIAN AKHIR MAPEL (100 SOAL) & SERTIFIKAT ===
     window.pilihJwbMapel = function (i) {
