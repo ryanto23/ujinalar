@@ -86,10 +86,10 @@
        <h3>✅ DOKUMEN SERTIFIKAT RESMI &amp; TERVERIFIKASI</h3>
     <p id="detail-verifikasi"></p>
   </div>
-
   <div class="wadah-kanvas">
     <canvas id="kanvas-sertifikat" width="1200" height="850"></canvas>
     <img id="sumber-logo" src="./banner.jpg" alt="" style="display:none;">
+    <img id="sumber-qr" alt="" crossorigin="anonymous" style="display:none;">
   </div>
 
   <script src="https://jsdelivr.net"></script>
@@ -156,6 +156,11 @@
     urlVerif.searchParams.set("ujian", judulUjianTampil);
     urlVerif.searchParams.set("skor", String(skor));
     urlVerif.searchParams.set("tgl", tgl);
+const elQr = document.getElementById("sumber-qr");
+if (elQr) {
+  elQr.onload = gambarSertifikat;
+  elQr.src = "https://qrserver.com" + encodeURIComponent(urlVerif.toString());
+}
 
     function gambarSertifikat() {
       const canvas = document.getElementById("kanvas-sertifikat");
@@ -265,39 +270,32 @@
       ctx.font = "bold 18px sans-serif";
       ctx.fillText(teksPredikat, 600, 576);
 
-      // 8. Kiri Bawah: Lencana Emas TERVERIFIKASI + QR Code Asli Scan Validasi
-      ctx.fillStyle = "#f59e0b";
-      ctx.beginPath(); ctx.arc(175, 694, 46, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#92400e";
-      ctx.lineWidth = 4;
-      ctx.stroke();
-
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px sans-serif";
-      ctx.fillText("TERVERI-", 175, 690);
-      ctx.fillText("FIKASI", 175, 708);
-
+           // Kotak QR Code Scan Validasi
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(245, 636, 98, 98);
       ctx.strokeStyle = "#1e1b4b";
       ctx.lineWidth = 2;
       ctx.strokeRect(245, 636, 98, 98);
 
-      if (typeof qrcode === "function") {
+      const qrImg = document.getElementById("sumber-qr");
+      if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
+        ctx.drawImage(qrImg, 248, 639, 92, 92);
+      } else if (typeof qrcode === "function") {
         const qr = qrcode(0, "M");
         qr.addData(urlVerif.toString());
         qr.make();
         const jmlModul = qr.getModuleCount();
-        const ukuranSel = 90 / jmlModul;
+        const ukuranSel = 88 / jmlModul;
         ctx.fillStyle = "#0f172a";
         for (let r = 0; r < jmlModul; r++) {
           for (let c = 0; c < jmlModul; c++) {
             if (qr.isDark(r, c)) {
-              ctx.fillRect(249 + c * ukuranSel, 640 + r * ukuranSel, Math.ceil(ukuranSel), Math.ceil(ukuranSel));
+              ctx.fillRect(250 + c * ukuranSel, 641 + r * ukuranSel, Math.ceil(ukuranSel), Math.ceil(ukuranSel));
             }
           }
         }
       }
+
 
       ctx.fillStyle = "#1e1b4b";
       ctx.font = "bold 14px sans-serif";
@@ -319,7 +317,7 @@
 
       ctx.fillStyle = "#475569";
       ctx.font = "16px sans-serif";
-      ctx.fillText("https://github.io", 1065, 744);
+      ctx.fillText("https://ryanto23.github.io/ujinalar/", 1065, 744);
     }
 
     const imgEl = document.getElementById("sumber-logo");
