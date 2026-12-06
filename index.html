@@ -3749,220 +3749,16 @@
     };
   </script>
   <script>
-      // ============================================================================
-    // BAGIAN 1: TOMBOL UJIAN AKHIR MAPEL 100 SOAL (TEPAT DI BAWAH SIMULASI UAS 2)
-    // ============================================================================
-    (function () {
-      window._stUjianMapel = null;
-      window._tmrUjianMapel = null;
+    // === UJIAN AKHIR MAPEL 100 SOAL (FULL WIDTH + MUAT SOAL OTOMATIS) ===
+    window._stUjianMapel = null;
+    window._tmrUjianMapel = null;
 
-     
-             function sisipkanDiBawahUAS2() {
-        if (document.getElementById("box-ujian-akhir-mapel")) return;
-
-        // Cari elemen mana saja yang bertuliskan "UAS 2" (hanya ada di daftar Bab SD/SMP/SMA)
-        const semuaEl = Array.from(document.querySelectorAll("button, div, a, span"));
-        const targetUas2 = semuaEl.reverse().find(el => {
-          const t = (el.textContent || "").replace(/\s+/g, " ").trim();
-          return /UAS\s*(Semester\s*)?2/i.test(t) && t.length > 4 && t.length < 70 && el.children.length <= 2;
-        });
-        if (!targetUas2) return;
-
-        // Deteksi jenjang otomatis dari teks judul halaman
-        const teksHalaman = (document.body.innerText || "").toLowerCase();
-        let jenjang = "sd";
-        if (teksHalaman.includes("smp") || teksHalaman.includes("kelas 7") || teksHalaman.includes("kelas 8") || teksHalaman.includes("kelas 9")) jenjang = "smp";
-        else if (teksHalaman.includes("sma") || teksHalaman.includes("smk") || teksHalaman.includes("kelas 10") || teksHalaman.includes("kelas 11") || teksHalaman.includes("kelas 12")) jenjang = "sma";
-
-        const judulEl = document.querySelector(".form-box h2, .form-box h3, h2, h3");
-        const teksJudul = judulEl ? judulEl.textContent : "";
-        const namaMapel = teksJudul.replace(/Pilih\s*(Bab|Topik|Materi)\s*/i, "").trim() || "Mata Pelajaran";
-
-        const blok = document.createElement("div");
-        blok.id = "box-ujian-akhir-mapel";
-        blok.style.cssText = "margin-top:12px; padding:12px; border-radius:12px; border:2px solid #d97706; background:linear-gradient(135deg,#fffbeb,#ffffff); text-align:left;";
-        blok.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span style="background:#d97706;color:#fff;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;">UJIAN AKHIR MAPEL</span>
-            <span style="font-size:0.72rem;font-weight:700;color:#b45309;">🎓 Sertifikat Kelulusan</span>
-          </div>
-          <div style="font-size:0.94rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ${esc(namaMapel)} (100 Soal Acak)</div>
-          <input type="text" id="inp-nama-ujian-mapel" placeholder="Ketik Nama Lengkap untuk Sertifikat..." style="width:100%;padding:8px 11px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:8px;font-size:0.84rem;box-sizing:border-box;">
-          <button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:10px;font-size:0.84rem;" onclick="mulaiUjianAkhirMapel(${JSON.stringify(jenjang)}, ${JSON.stringify(namaMapel).replace(/"/g, '&quot;')})">
-            🚀 Mulai Ujian Akhir 100 Soal
-          </button>
-        `;
-
-        // Sisipkan tepat di bawah tombol UAS 2 (atau pembungkus barisnya)
-        const indukTombol = targetUas2.closest("button, .list-item") || targetUas2;
-        indukTombol.insertAdjacentElement("afterend", blok);
-      }
-
-
-        // Masukkan tepat di bawah tombol Simulasi UAS 2 (atau wadah tombol UAS)
-        const wadahTombolUas = tombolUas2.parentNode;
-        if (wadahTombolUas && wadahTombolUas !== boxInduk) {
-          wadahTombolUas.insertAdjacentElement("afterend", blok);
-        } else {
-          tombolUas2.insertAdjacentElement("afterend", blok);
-        }
-      }
-
-      setInterval(sisipkanDiBawahUAS2, 400);
-
-      function muatScriptOtomatis(src) {
-        return new Promise((res) => {
-          if (document.querySelector(`script[src*="${src}"]`)) return res();
-          const s = document.createElement("script");
-          s.src = src + "?v=" + Date.now();
-          s.onload = s.onerror = () => res();
-          document.body.appendChild(s);
-        });
-      }
-
-      window.mulaiUjianAkhirMapel = async function (jenjang, namaMapel) {
-        const btn = document.getElementById("btn-mulai-100-mapel");
-        if (btn) { btn.disabled = true; btn.textContent = "⏳ Memuat 100 Soal Acak..."; }
-
-        const nama = (document.getElementById("inp-nama-ujian-mapel")?.value || "").trim() || "Peserta Terbaik Ujinalar";
-        window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
-
-        // Muat otomatis file master jenjang & kemungkinan file mapel agar langsung tersedia tanpa perlu buka bab
-        const norm = namaMapel.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-        await Promise.all([
-          muatScriptOtomatis(`./soal/${jenjang}_master.js`),
-          muatScriptOtomatis(`./soal/${jenjang}_${norm}.js`),
-          muatScriptOtomatis(`./soal/${norm}.js`)
-        ]);
-
-        const bank = window.BANK_SOAL_MASTER || {};
-        const kataKunci = namaMapel.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(k => k.length > 2);
-
-        let kumpulan = [];
-        Object.keys(bank).forEach((key) => {
-          const kLow = key.toLowerCase();
-          if (!kLow.startsWith(jenjang + "_")) return;
-          const keyNorm = kLow.replace(/_/g, " ");
-          const cocok = kataKunci.every(k => keyNorm.includes(k));
-          if (cocok && Array.isArray(bank[key])) {
-            kumpulan = kumpulan.concat(bank[key]);
-          }
-        });
-
-        // Cadangan jika nama kunci memakai singkatan (misal b_indo / mtk / ipa / ips)
-        if (kumpulan.length === 0) {
-          Object.keys(bank).forEach((key) => {
-            const kLow = key.toLowerCase();
-            if (kLow.startsWith(jenjang + "_") && Array.isArray(bank[key])) {
-              kumpulan = kumpulan.concat(bank[key]);
-            }
-          });
-        }
-
-        if (kumpulan.length === 0) {
-          if (btn) { btn.disabled = false; btn.textContent = "🚀 Mulai Ujian Akhir 100 Soal"; }
-          alert(`Soal untuk ${namaMapel} belum tersedia di bank soal.`);
-          return;
-        }
-
-        // Acak soal & ambil maksimal 100 soal
-        for (let i = kumpulan.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [kumpulan[i], kumpulan[j]] = [kumpulan[j], kumpulan[i]];
-        }
-        const soalFinal = kumpulan.slice(0, 100);
-
-        window._stUjianMapel = {
-          nama,
-          judul: `Ujian Akhir ${namaMapel}`,
-          soal: soalFinal,
-          idx: 0,
-          jwb: new Array(soalFinal.length).fill(null),
-          detik: soalFinal.length * 60
-        };
-
-        clearInterval(window._tmrUjianMapel);
-        window._tmrUjianMapel = setInterval(() => {
-          const st = window._stUjianMapel;
-          if (!st) return clearInterval(window._tmrUjianMapel);
-          st.detik--;
-          const el = document.getElementById("tmr-ujian-mapel");
-          if (el) el.textContent = `⏱️ ${String(Math.floor(Math.max(0, st.detik) / 60)).padStart(2, "0")}:${String(Math.max(0, st.detik) % 60).padStart(2, "0")}`;
-          if (st.detik <= 0) window._selesaiUjianMapel(true);
-        }, 1000);
-
-        window._renderUjianMapel();
-      };
-    })();
-</script>
-
-  <script>
-    // ============================================================================
-    // BAGIAN 2: LAYAR UJIAN AKHIR MAPEL (100 SOAL) & SERTIFIKAT SD/SMP/SMA
-    // ============================================================================
-    window.pilihJwbMapel = (i) => { if (window._stUjianMapel) { window._stUjianMapel.jwb[window._stUjianMapel.idx] = i; window._renderUjianMapel(); } };
-    window.lompatJwbMapel = (i) => { if (window._stUjianMapel) { window._stUjianMapel.idx = i; window._renderUjianMapel(); } };
-
-    window._renderUjianMapel = function () {
-      const st = window._stUjianMapel;
-      const w = document.querySelector(".form-box")?.parentNode;
-      if (!st || !w) return;
-      const q = st.soal[st.idx], abjad = ["A", "B", "C", "D"];
-      const terisi = st.jwb.filter(x => x !== null).length;
-
-      w.innerHTML = `<div class="form-box ujian-satu-layar">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-          <span style="font-size:0.78rem;font-weight:800;color:#b45309;">🏆 ${esc(st.judul)} (${st.idx + 1}/${st.soal.length})</span>
-          <span id="tmr-ujian-mapel" style="font-size:0.82rem;font-weight:800;color:#b45309;background:#fef3c7;padding:2px 9px;border-radius:6px;">⏱️ ${String(Math.floor(st.detik / 60)).padStart(2, "0")}:${String(st.detik % 60).padStart(2, "0")}</span>
-        </div>
-        <div style="font-size:0.74rem;color:#15803d;font-weight:700;margin-bottom:6px;">Terjawab: ${terisi} / ${st.soal.length} soal</div>
-        <div class="nav-soal-grid" style="max-height:82px;overflow-y:auto;">${st.soal.map((_, i) => `<button type="button" class="${i === st.idx ? "num-box current" : (st.jwb[i] !== null ? "num-box answered" : "num-box")}" onclick="lompatJwbMapel(${i})">${i + 1}</button>`).join("")}</div>
-        <p style="font-size:0.95rem;font-weight:600;margin-bottom:12px;line-height:1.55;white-space:pre-line;">${esc(q.q || "")}</p>
-        <div class="list-menu">${(q.p || []).map((p, i) => `<button type="button" class="list-item ${st.jwb[st.idx] === i ? "opt-selected" : ""}" style="width:100%;text-align:left;" onclick="pilihJwbMapel(${i})"><span><b style="color:#d97706;">(${abjad[i]})</b> ${esc(p)}</span><span>${st.jwb[st.idx] === i ? "✅" : ""}</span></button>`).join("")}</div>
-        <div class="quiz-footer">
-          ${st.idx > 0 ? `<button type="button" class="btn-back" style="margin:0;flex:1;" onclick="lompatJwbMapel(${st.idx - 1})">⬅ Sebelumnya</button>` : `<div style="flex:1;"></div>`}
-          ${st.idx < st.soal.length - 1 ? `<button type="button" class="btn-primary" style="flex:1;" onclick="lompatJwbMapel(${st.idx + 1})">Selanjutnya ➔</button>` : `<button type="button" class="btn-pdf" style="margin:0;flex:1;" onclick="window._selesaiUjianMapel(false)">✅ Selesai & Lihat Nilai</button>`}
-        </div>
-        <button type="button" class="btn-pdf" style="margin-top:8px;background:#334155;" onclick="window._selesaiUjianMapel(false)">🏁 Akhiri Ujian Akhir Mapel</button>
-      </div>`;
-    };
-
-    window._selesaiUjianMapel = function (auto) {
-      const st = window._stUjianMapel;
-      const w = document.querySelector(".form-box")?.parentNode;
-      if (!st || !w) return;
-      const kosong = st.jwb.filter(x => x === null).length;
-      if (!auto && kosong > 0 && !confirm(`Masih ada ${kosong} soal belum dijawab. Yakin selesai sekarang?`)) return;
-      clearInterval(window._tmrUjianMapel);
-
-      let benar = 0;
-      const rev = st.soal.map((q, i) => {
-        const ok = st.jwb[i] === q.b;
-        if (ok) benar++;
-        return { q: q.q, u: st.jwb[i] !== null ? q.p[st.jwb[i]] : "(Kosong)", b: q.p[q.b], ok, bahas: q.bahas || "" };
-      });
-      const skor = Math.round((benar / Math.max(1, st.soal.length)) * 100);
-      const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
-
-      w.innerHTML = `<div class="form-box" style="text-align:center;border:2px solid #d97706;">
-        <span style="background:#fef3c7;color:#b45309;font-size:0.75rem;font-weight:800;padding:4px 12px;border-radius:99px;">HASIL UJIAN AKHIR MAPEL</span>
-        <h2 style="font-size:2.4rem;color:#1e1b4b;margin:8px 0;">${skor}</h2>
-        <p style="font-size:0.84rem;color:#475569;margin-bottom:12px;">Benar <b>${benar}</b> dari <b>${st.soal.length}</b> soal</p>
-        ${skor >= 80 && typeof unduhSertifikatKelulusan === "function" ? `<button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border:none;margin-bottom:8px;" data-nama="${esc(st.nama)}" data-ujian="${esc(st.judul)}" data-skor="${skor}" data-tgl="${esc(tgl)}" onclick="unduhSertifikatKelulusan(this)">🎓 Unduh Sertifikat Kelulusan Mapel (PNG)</button>` : `<div style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;padding:10px;border-radius:10px;font-size:0.82rem;margin-bottom:10px;">🔒 Raih nilai minimal <b>80</b> (kurang <b>${Math.max(1, 80 - skor)} poin</b> lagi) untuk membuka <b>Sertifikat Kelulusan Mapel</b>!</div>`}
-        <button type="button" class="btn-back" style="width:100%;margin:0;" onclick="bukaMenu(document.querySelector('.nav-item.active')?.getAttribute('data-menu') || 'home')">⬅ Kembali ke Daftar Bab</button>
-      </div>
-      <div class="form-box"><h3 style="font-size:1rem;margin-bottom:8px;">📋 Kunci Jawaban & Pembahasan</h3>${rev.map((r, i) => `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:0.85rem;"><b>${i + 1}. ${esc(r.q)}</b><br><span style="color:${r.ok ? "#16a34a" : "#dc2626"};font-weight:600;">Jawabanmu: ${esc(r.u)}</span>${!r.ok ? ` • Benar: <b style="color:#16a34a;">${esc(r.b)}</b>` : ""}<br><small style="color:#64748b;">💡 ${esc(r.bahas)}</small></div>`).join("")}</div>`;
-    };
-  </script>
-  <script>
     setInterval(function () {
       if (document.getElementById("box-ujian-akhir-mapel")) return;
       var btns = document.querySelectorAll("button, .list-item");
       var target = null;
       for (var i = 0; i < btns.length; i++) {
-        if ((btns[i].textContent || "").indexOf("UAS 2") !== -1) {
-          target = btns[i];
-        }
+        if ((btns[i].textContent || "").indexOf("UAS 2") !== -1) target = btns[i];
       }
       if (!target) return;
 
@@ -3972,20 +3768,181 @@
       var hEl = document.querySelector(".form-box h2, .form-box h3, h2, h3");
       var mapel = hEl ? hEl.textContent.replace(/Pilih\s*(Bab|Topik|Materi)\s*/i, "").trim() : "Mata Pelajaran";
 
+      var induk = target.closest(".form-box") || target.parentNode;
       var box = document.createElement("div");
       box.id = "box-ujian-akhir-mapel";
-      box.style.cssText = "margin-top:12px;padding:12px;border-radius:12px;border:2px solid #d97706;background:linear-gradient(135deg,#fffbeb,#ffffff);text-align:left;";
+      box.className = "form-box";
+      box.style.cssText = "width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:14px;border:2px solid #d97706;background:linear-gradient(135deg,#fffbeb,#ffffff);text-align:left;display:block;";
       box.innerHTML =
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
           '<span style="background:#d97706;color:#fff;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;">UJIAN AKHIR MAPEL</span>' +
           '<span style="font-size:0.72rem;font-weight:700;color:#b45309;">🎓 Sertifikat Kelulusan</span>' +
         '</div>' +
-        '<div style="font-size:0.94rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ' + mapel + ' (100 Soal Acak)</div>' +
-        '<input type="text" id="inp-nama-ujian-mapel" placeholder="Ketik Nama Lengkap untuk Sertifikat..." style="width:100%;padding:8px 11px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:8px;font-size:0.84rem;box-sizing:border-box;">' +
-        '<button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:10px;font-size:0.84rem;" onclick="mulaiUjianAkhirMapel(\'' + jenjang + '\', \'' + mapel.replace(/'/g, "") + '\')">🚀 Mulai Ujian Akhir 100 Soal</button>';
+        '<div style="font-size:0.96rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ' + mapel + ' (100 Soal Acak)</div>' +
+        '<input type="text" id="inp-nama-ujian-mapel" placeholder="Ketik Nama Lengkap untuk Sertifikat..." style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #cbd5e1;margin-bottom:9px;font-size:0.86rem;box-sizing:border-box;">' +
+        '<button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;margin:0;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:11px;font-size:0.86rem;" onclick="mulaiUjianAkhirMapel(\'' + jenjang + '\', \'' + mapel.replace(/'/g, "") + '\')">🚀 Mulai Ujian Akhir 100 Soal</button>';
 
-      target.parentNode.insertBefore(box, target.nextSibling);
+      induk.parentNode.insertBefore(box, induk.nextSibling);
     }, 350);
+
+    window.mulaiUjianAkhirMapel = async function (jenjang, namaMapel) {
+      var btn = document.getElementById("btn-mulai-100-mapel");
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ Memuat 100 Soal Acak..."; }
+
+      var nama = (document.getElementById("inp-nama-ujian-mapel")?.value || "").trim() || "Peserta Terbaik Ujinalar";
+      window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
+
+      var norm = namaMapel.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      var daftarFile = ["./soal/" + jenjang + "_master.js", "./soal/" + jenjang + "_" + norm + ".js", "./soal/" + norm + ".js"];
+      await Promise.all(daftarFile.map(function (src) {
+        return new Promise(function (res) {
+          var s = document.createElement("script");
+          s.src = src + "?v=" + Date.now();
+          s.onload = s.onerror = function () { res(); };
+          document.body.appendChild(s);
+        });
+      }));
+
+      var bank = window.BANK_SOAL_MASTER || {};
+      var kataKunci = namaMapel.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(function (k) { return k.length > 2; });
+      var kumpulan = [];
+
+      Object.keys(bank).forEach(function (key) {
+        var kLow = key.toLowerCase();
+        if (kLow.indexOf(jenjang + "_") !== 0) return;
+        var keyNorm = kLow.replace(/_/g, " ");
+        var cocok = kataKunci.every(function (k) { return keyNorm.indexOf(k) !== -1; });
+        if (cocok && Array.isArray(bank[key])) kumpulan = kumpulan.concat(bank[key]);
+      });
+
+      if (kumpulan.length === 0) {
+        Object.keys(bank).forEach(function (key) {
+          if (key.toLowerCase().indexOf(jenjang + "_") === 0 && Array.isArray(bank[key])) {
+            kumpulan = kumpulan.concat(bank[key]);
+          }
+        });
+      }
+
+      if (kumpulan.length === 0) {
+        if (btn) { btn.disabled = false; btn.textContent = "🚀 Mulai Ujian Akhir 100 Soal"; }
+        alert("Soal untuk " + namaMapel + " belum tersedia di bank soal.");
+        return;
+      }
+
+      for (var i = kumpulan.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = kumpulan[i]; kumpulan[i] = kumpulan[j]; kumpulan[j] = tmp;
+      }
+      var soalFinal = kumpulan.slice(0, 100);
+
+      window._stUjianMapel = {
+        nama: nama,
+        judul: "Ujian Akhir " + namaMapel,
+        soal: soalFinal,
+        idx: 0,
+        jwb: new Array(soalFinal.length).fill(null),
+        detik: soalFinal.length * 60
+      };
+
+      clearInterval(window._tmrUjianMapel);
+      window._tmrUjianMapel = setInterval(function () {
+        var st = window._stUjianMapel;
+        if (!st) return clearInterval(window._tmrUjianMapel);
+        st.detik--;
+        var el = document.getElementById("tmr-ujian-mapel");
+        if (el) el.textContent = "⏱️ " + String(Math.floor(Math.max(0, st.detik) / 60)).padStart(2, "0") + ":" + String(Math.max(0, st.detik) % 60).padStart(2, "0");
+        if (st.detik <= 0) window._selesaiUjianMapel(true);
+      }, 1000);
+
+      window._renderUjianMapel();
+    };
+  </script>
+  <script>
+    // === LAYAR PENGERJAAN UJIAN AKHIR MAPEL (100 SOAL) & SERTIFIKAT ===
+    window.pilihJwbMapel = function (i) {
+      if (window._stUjianMapel) { window._stUjianMapel.jwb[window._stUjianMapel.idx] = i; window._renderUjianMapel(); }
+    };
+    window.lompatJwbMapel = function (i) {
+      if (window._stUjianMapel) { window._stUjianMapel.idx = i; window._renderUjianMapel(); }
+    };
+
+    window._renderUjianMapel = function () {
+      var st = window._stUjianMapel;
+      var w = document.querySelector(".form-box")?.parentNode;
+      if (!st || !w) return;
+      var q = st.soal[st.idx], abjad = ["A", "B", "C", "D"];
+      var terisi = st.jwb.filter(function (x) { return x !== null; }).length;
+      var m = String(Math.floor(Math.max(0, st.detik) / 60)).padStart(2, "0");
+      var d = String(Math.max(0, st.detik) % 60).padStart(2, "0");
+
+      var gridHtml = st.soal.map(function (_, i) {
+        var cls = i === st.idx ? "num-box current" : (st.jwb[i] !== null ? "num-box answered" : "num-box");
+        return '<button type="button" class="' + cls + '" onclick="lompatJwbMapel(' + i + ')">' + (i + 1) + '</button>';
+      }).join("");
+
+      var opsiHtml = (q.p || []).map(function (p, i) {
+        var aktif = st.jwb[st.idx] === i ? "opt-selected" : "";
+        var cek = st.jwb[st.idx] === i ? "✅" : "";
+        return '<button type="button" class="list-item ' + aktif + '" style="width:100%;text-align:left;" onclick="pilihJwbMapel(' + i + ')"><span><b style="color:#d97706;">(' + abjad[i] + ')</b> ' + esc(p) + '</span><span>' + cek + '</span></button>';
+      }).join("");
+
+      var navBawah = (st.idx > 0 ? '<button type="button" class="btn-back" style="margin:0;flex:1;" onclick="lompatJwbMapel(' + (st.idx - 1) + ')">⬅ Sebelumnya</button>' : '<div style="flex:1;"></div>') +
+                     (st.idx < st.soal.length - 1 ? '<button type="button" class="btn-primary" style="flex:1;" onclick="lompatJwbMapel(' + (st.idx + 1) + ')">Selanjutnya ➔</button>' : '<button type="button" class="btn-pdf" style="margin:0;flex:1;" onclick="window._selesaiUjianMapel(false)">✅ Selesai & Lihat Nilai</button>');
+
+      w.innerHTML =
+        '<div class="form-box ujian-satu-layar">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+            '<span style="font-size:0.78rem;font-weight:800;color:#b45309;">🏆 ' + esc(st.judul) + ' (' + (st.idx + 1) + '/' + st.soal.length + ')</span>' +
+            '<span id="tmr-ujian-mapel" style="font-size:0.82rem;font-weight:800;color:#b45309;background:#fef3c7;padding:2px 9px;border-radius:6px;">⏱️ ' + m + ':' + d + '</span>' +
+          '</div>' +
+          '<div style="font-size:0.74rem;color:#15803d;font-weight:700;margin-bottom:6px;">Terjawab: ' + terisi + ' / ' + st.soal.length + ' soal</div>' +
+          '<div class="nav-soal-grid" style="max-height:82px;overflow-y:auto;">' + gridHtml + '</div>' +
+          (q.svg ? '<div style="margin:8px 0;text-align:center;">' + q.svg + '</div>' : '') +
+          '<p style="font-size:0.95rem;font-weight:600;margin-bottom:12px;line-height:1.55;white-space:pre-line;">' + esc(q.q || "") + '</p>' +
+          '<div class="list-menu">' + opsiHtml + '</div>' +
+          '<div class="quiz-footer">' + navBawah + '</div>' +
+          '<button type="button" class="btn-pdf" style="margin-top:8px;background:#334155;" onclick="window._selesaiUjianMapel(false)">🏁 Akhiri Ujian Akhir Mapel</button>' +
+        '</div>';
+    };
+
+    window._selesaiUjianMapel = function (auto) {
+      var st = window._stUjianMapel;
+      var w = document.querySelector(".form-box")?.parentNode;
+      if (!st || !w) return;
+      var kosong = st.jwb.filter(function (x) { return x === null; }).length;
+      if (!auto && kosong > 0 && !confirm("Masih ada " + kosong + " soal belum dijawab. Yakin selesai sekarang?")) return;
+      clearInterval(window._tmrUjianMapel);
+
+      var benar = 0;
+      var rev = st.soal.map(function (q, i) {
+        var ok = st.jwb[i] === q.b;
+        if (ok) benar++;
+        return { q: q.q, u: st.jwb[i] !== null ? q.p[st.jwb[i]] : "(Kosong)", b: q.p[q.b], ok: ok, bahas: q.bahas || "" };
+      });
+      var skor = Math.round((benar / Math.max(1, st.soal.length)) * 100);
+      var tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+      var tombolSertif = (skor >= 80 && typeof unduhSertifikatKelulusan === "function")
+        ? '<button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border:none;margin-bottom:8px;" data-nama="' + esc(st.nama) + '" data-ujian="' + esc(st.judul) + '" data-skor="' + skor + '" data-tgl="' + esc(tgl) + '" onclick="unduhSertifikatKelulusan(this)">🎓 Unduh Sertifikat Kelulusan Mapel (PNG)</button>'
+        : '<div style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;padding:10px;border-radius:10px;font-size:0.82rem;margin-bottom:10px;">🔒 Raih nilai minimal <b>80</b> (kurang <b>' + Math.max(1, 80 - skor) + ' poin</b> lagi) untuk membuka <b>Sertifikat Kelulusan Mapel</b>!</div>';
+
+      var revHtml = rev.map(function (r, i) {
+        return '<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:0.85rem;"><b>' + (i + 1) + '. ' + esc(r.q) + '</b><br>' +
+               '<span style="color:' + (r.ok ? "#16a34a" : "#dc2626") + ';font-weight:600;">Jawabanmu: ' + esc(r.u) + '</span>' +
+               (!r.ok ? ' • Benar: <b style="color:#16a34a;">' + esc(r.b) + '</b>' : '') +
+               '<br><small style="color:#64748b;">💡 ' + esc(r.bahas) + '</small></div>';
+      }).join("");
+
+      w.innerHTML =
+        '<div class="form-box" style="text-align:center;border:2px solid #d97706;">' +
+          '<span style="background:#fef3c7;color:#b45309;font-size:0.75rem;font-weight:800;padding:4px 12px;border-radius:99px;">HASIL UJIAN AKHIR MAPEL</span>' +
+          '<h2 style="font-size:2.4rem;color:#1e1b4b;margin:8px 0;">' + skor + '</h2>' +
+          '<p style="font-size:0.84rem;color:#475569;margin-bottom:12px;">Benar <b>' + benar + '</b> dari <b>' + st.soal.length + '</b> soal</p>' +
+          tombolSertif +
+          '<button type="button" class="btn-back" style="width:100%;margin:0;" onclick="bukaMenu(document.querySelector(\'.nav-item.active\')?.getAttribute(\'data-menu\') || \'home\')">⬅ Kembali ke Daftar Bab</button>' +
+        '</div>' +
+        '<div class="form-box"><h3 style="font-size:1rem;margin-bottom:8px;">📋 Kunci Jawaban & Pembahasan</h3>' + revHtml + '</div>';
+    };
   </script>
 </body>
 </html>
