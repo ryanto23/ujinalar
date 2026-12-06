@@ -3753,7 +3753,7 @@
       var skor = Math.round((benar / Math.max(1, st.soal.length)) * 100);
       var tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-      var tombolSertif = (skor >= 0 && typeof unduhSertifikatKelulusan === "function")
+      var tombolSertif = (skor >= 80 && typeof unduhSertifikatKelulusan === "function")
         ? '<button type="button" class="btn-primary" style="background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;border:none;margin-bottom:8px;" data-nama="' + esc(st.nama) + '" data-ujian="' + esc(st.judul) + '" data-skor="' + skor + '" data-tgl="' + esc(tgl) + '" onclick="unduhSertifikatKelulusan(this)">🎓 Unduh Sertifikat Kelulusan Mapel (PNG)</button>'
         : '<div style="background:#fffbeb;border:1px dashed #f59e0b;color:#92400e;padding:10px;border-radius:10px;font-size:0.82rem;margin-bottom:10px;">🔒 Raih nilai minimal <b>80</b> (kurang <b>' + Math.max(1, 80 - skor) + ' poin</b> lagi) untuk membuka <b>Sertifikat Kelulusan Mapel</b>!</div>';
 
