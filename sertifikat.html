@@ -162,12 +162,15 @@
         `Sertifikat bernomor <b>${nomorSeri}</b> atas nama <b>${namaBersih}</b> dinyatakan <b>SAH &amp; TERCATAT</b> pada sistem Ujinalar Edukasi (${judulUjianTampil} • Skor: <b>${skor}</b> • Terbit: ${tgl}).`;
     }
 
+    // Muat logo dari URL penuh GitHub Pages & cadangan relatif agar 100% tampil
     const imgLogo = new Image();
-    imgLogo.src = "./banner.jpeg";
+    imgLogo.crossOrigin = "anonymous";
+    imgLogo.src = "https://github.io" + Date.now();
 
+    // Muat QR Code asli resolusi tinggi dari Google/QuickChart API (cepat & tajam)
     const imgQR = new Image();
     imgQR.crossOrigin = "anonymous";
-    imgQR.src = "https://qrserver.com" + encodeURIComponent(urlVerif.toString());
+    imgQR.src = "https://quickchart.io" + encodeURIComponent(urlVerif.toString());
 
     let logoSiap = false, qrSiap = false;
 
@@ -298,35 +301,43 @@
 
       if (qrSiap && imgQR.naturalWidth > 0) {
         ctx.drawImage(imgQR, 249, 640, 90, 90);
-      } else {
-        ctx.fillStyle = "#0f172a";
-        for (let r = 0; r < 9; r++) {
-          for (let c = 0; c < 9; c++) {
-            if ((r + c + namaBersih.length) % 2 === 0 || (r < 3 && c < 3) || (r < 3 && c > 5) || (r > 5 && c < 3)) {
-              ctx.fillRect(253 + c * 9, 644 + r * 9, 7, 7);
-            }
-          }
-        }
       }
       ctx.fillStyle = "#1e1b4b";
       ctx.font = "bold 14px sans-serif";
       ctx.fillText("Scan Validasi", 294, 753);
 
-      // 9. Kanan Bawah: Tanggal Penerbitan & Link URL Resmi (Tanpa TTD Kaligrafi)
+      // 9. Kanan Bawah: Tanggal, Nama & Jabatan Pengelola + Link Lengkap
       ctx.textAlign = "right";
       ctx.fillStyle = "#334155";
-      ctx.font = "20px sans-serif";
-      ctx.fillText(`Diterbitkan pada: ${tgl}`, 1065, 678);
+      ctx.font = "19px sans-serif";
+      ctx.fillText(`Diterbitkan pada: ${tgl}`, 1065, 656);
 
       ctx.fillStyle = "#1e1b4b";
-      ctx.font = "bold 21px sans-serif";
-      ctx.fillText("https://github.io", 1065, 718);
+      ctx.font = "bold 23px Georgia, serif";
+      ctx.fillText("RUSDIYANTO, S.Pd.", 1065, 690);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 716);
+
+      ctx.fillStyle = "#475569";
+      ctx.font = "16px sans-serif";
+      ctx.fillText("https://github.io", 1065, 744);
     }
 
     imgLogo.onload = () => { logoSiap = true; gambarSertifikat(); };
-    imgLogo.onerror = () => { logoSiap = false; gambarSertifikat(); };
+    imgLogo.onerror = () => {
+      // Cadangan muat lokal jika crossOrigin ditolak browser
+      const imgLokal = new Image();
+      imgLokal.src = "./banner.jpeg";
+      imgLokal.onload = () => {
+        imgLogo.src = imgLokal.src;
+        logoSiap = true;
+        gambarSertifikat();
+      };
+    };
+
     imgQR.onload = () => { qrSiap = true; gambarSertifikat(); };
-    imgQR.onerror = () => { qrSiap = false; gambarSertifikat(); };
     gambarSertifikat();
 
     function unduhPNG() {
