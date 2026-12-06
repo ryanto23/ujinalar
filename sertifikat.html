@@ -92,7 +92,6 @@
     <img id="sumber-qr" alt="" crossorigin="anonymous" style="display:none;">
   </div>
 
-  <script src="https://jsdelivr.net"></script>
     <script>
     function rapikanNamaGelar(raw) {
       let teks = String(raw || "PESERTA UJINALAR").trim().replace(/\s+/g, " ");
@@ -156,13 +155,21 @@
     urlVerif.searchParams.set("ujian", judulUjianTampil);
     urlVerif.searchParams.set("skor", String(skor));
     urlVerif.searchParams.set("tgl", tgl);
-const elQr = document.getElementById("sumber-qr");
-if (elQr) {
-  elQr.onload = gambarSertifikat;
-  elQr.src = "https://qrserver.com" + encodeURIComponent(urlVerif.toString());
-}
 
-    function gambarSertifikat() {
+    if (params.get("verifikasi") === "1") {
+      const banner = document.getElementById("banner-verifikasi");
+      banner.style.display = "block";
+      document.getElementById("detail-verifikasi").innerHTML =
+        `Sertifikat bernomor <b>${nomorSeri}</b> atas nama <b>${namaBersih}</b> dinyatakan <b>SAH &amp; TERCATAT</b> pada sistem Ujinalar Edukasi (${judulUjianTampil} • Skor: <b>${skor}</b> • Terbit: ${tgl}).`;
+    }
+
+    // Muat QR Code tanpa crossOrigin agar tidak pernah diblokir browser/PWA
+    const qrLoader = new Image();
+    qrLoader.onload = function () { gambarSertifikat(qrLoader); };
+    qrLoader.onerror = function () { gambarSertifikat(null); };
+    qrLoader.src = "https://qrserver.com" + encodeURIComponent(urlVerif.toString());
+
+    function gambarSertifikat(qrImgObj) {
       const canvas = document.getElementById("kanvas-sertifikat");
       const ctx = canvas.getContext("2d");
       ctx.imageSmoothingEnabled = true;
@@ -189,7 +196,7 @@ if (elQr) {
       ctx.lineWidth = 3;
       ctx.strokeRect(54, 54, 1092, 742);
 
-      // 4. Logo Resmi banner.jpeg Berbentuk Oval Tajam & Cerah di Tengah Atas
+      // 4. Logo Resmi banner.jpg Berbentuk Oval Tajam & Cerah di Tengah Atas
       const elLogo = document.getElementById("sumber-logo");
       if (elLogo && elLogo.complete && elLogo.naturalWidth > 0) {
         const rasio = elLogo.naturalWidth / elLogo.naturalHeight;
@@ -270,32 +277,27 @@ if (elQr) {
       ctx.font = "bold 18px sans-serif";
       ctx.fillText(teksPredikat, 600, 576);
 
-           // Kotak QR Code Scan Validasi
+      // 8. Kiri Bawah: Lencana Emas TERVERIFIKASI + QR Code Scan Validasi
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath(); ctx.arc(175, 694, 46, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#92400e";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px sans-serif";
+      ctx.fillText("TERVERI-", 175, 690);
+      ctx.fillText("FIKASI", 175, 708);
+
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(245, 636, 98, 98);
       ctx.strokeStyle = "#1e1b4b";
       ctx.lineWidth = 2;
       ctx.strokeRect(245, 636, 98, 98);
 
-      const qrImg = document.getElementById("sumber-qr");
-      if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
-        ctx.drawImage(qrImg, 248, 639, 92, 92);
-      } else if (typeof qrcode === "function") {
-        const qr = qrcode(0, "M");
-        qr.addData(urlVerif.toString());
-        qr.make();
-        const jmlModul = qr.getModuleCount();
-        const ukuranSel = 88 / jmlModul;
-        ctx.fillStyle = "#0f172a";
-        for (let r = 0; r < jmlModul; r++) {
-          for (let c = 0; c < jmlModul; c++) {
-            if (qr.isDark(r, c)) {
-              ctx.fillRect(250 + c * ukuranSel, 641 + r * ukuranSel, Math.ceil(ukuranSel), Math.ceil(ukuranSel));
-            }
-          }
-        }
+      if (qrImgObj && qrImgObj.complete && qrImgObj.naturalWidth > 0) {
+        ctx.drawImage(qrImgObj, 249, 640, 90, 90);
       }
-
 
       ctx.fillStyle = "#1e1b4b";
       ctx.font = "bold 14px sans-serif";
@@ -321,19 +323,23 @@ if (elQr) {
     }
 
     const imgEl = document.getElementById("sumber-logo");
-    if (imgEl.complete) gambarSertifikat();
-    else imgEl.onload = gambarSertifikat;
-    window.addEventListener("load", gambarSertifikat);
+    if (imgEl && imgEl.complete) gambarSertifikat(qrLoader.complete ? qrLoader : null);
+    else if (imgEl) imgEl.onload = () => gambarSertifikat(qrLoader.complete ? qrLoader : null);
+    window.addEventListener("load", () => gambarSertifikat(qrLoader.complete ? qrLoader : null));
 
     function unduhPNG() {
       const canvas = document.getElementById("kanvas-sertifikat");
       const link = document.createElement("a");
       const namaFile = namaBersih.replace(/[^A-Z0-9]+/g, "_");
       link.download = `Sertifikat_Ujinalar_${namaFile}_${skor}.png`;
-      link.href = canvas.toDataURL("image/png");
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      try {
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {
+        window.print();
+      }
     }
   </script>
 </body>
