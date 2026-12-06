@@ -381,9 +381,10 @@
     }
 
     const imgEl = document.getElementById("sumber-logo");
-    if (imgEl && imgEl.complete) gambarSertifikat(qrLoader.complete ? qrLoader : null);
-    else if (imgEl) imgEl.onload = () => gambarSertifikat(qrLoader.complete ? qrLoader : null);
-    window.addEventListener("load", () => gambarSertifikat(qrLoader.complete ? qrLoader : null));
+ if (imgEl && imgEl.complete) gambarSertifikat();
+ else if (imgEl) imgEl.onload = gambarSertifikat;
+ window.addEventListener("load", gambarSertifikat);
+ gambarSertifikat();
 
     function unduhPNG() {
       const canvas = document.getElementById("kanvas-sertifikat");
