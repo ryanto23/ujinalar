@@ -3954,6 +3954,38 @@
       <div class="form-box"><h3 style="font-size:1rem;margin-bottom:8px;">📋 Kunci Jawaban & Pembahasan</h3>${rev.map((r, i) => `<div style="border-bottom:1px solid #e2e8f0;padding:8px 0;font-size:0.85rem;"><b>${i + 1}. ${esc(r.q)}</b><br><span style="color:${r.ok ? "#16a34a" : "#dc2626"};font-weight:600;">Jawabanmu: ${esc(r.u)}</span>${!r.ok ? ` • Benar: <b style="color:#16a34a;">${esc(r.b)}</b>` : ""}<br><small style="color:#64748b;">💡 ${esc(r.bahas)}</small></div>`).join("")}</div>`;
     };
   </script>
+  <script>
+    setInterval(function () {
+      if (document.getElementById("box-ujian-akhir-mapel")) return;
+      var btns = document.querySelectorAll("button, .list-item");
+      var target = null;
+      for (var i = 0; i < btns.length; i++) {
+        if ((btns[i].textContent || "").indexOf("UAS 2") !== -1) {
+          target = btns[i];
+        }
+      }
+      if (!target) return;
 
+      var teks = (document.body.innerText || "").toLowerCase();
+      var jenjang = teks.indexOf("smp") !== -1 || teks.indexOf("kelas 7") !== -1 || teks.indexOf("kelas 8") !== -1 || teks.indexOf("kelas 9") !== -1 ? "smp" :
+                    (teks.indexOf("sma") !== -1 || teks.indexOf("smk") !== -1 || teks.indexOf("kelas 10") !== -1 || teks.indexOf("kelas 11") !== -1 || teks.indexOf("kelas 12") !== -1 ? "sma" : "sd");
+      var hEl = document.querySelector(".form-box h2, .form-box h3, h2, h3");
+      var mapel = hEl ? hEl.textContent.replace(/Pilih\s*(Bab|Topik|Materi)\s*/i, "").trim() : "Mata Pelajaran";
+
+      var box = document.createElement("div");
+      box.id = "box-ujian-akhir-mapel";
+      box.style.cssText = "margin-top:12px;padding:12px;border-radius:12px;border:2px solid #d97706;background:linear-gradient(135deg,#fffbeb,#ffffff);text-align:left;";
+      box.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
+          '<span style="background:#d97706;color:#fff;font-size:0.68rem;font-weight:800;padding:2px 8px;border-radius:99px;">UJIAN AKHIR MAPEL</span>' +
+          '<span style="font-size:0.72rem;font-weight:700;color:#b45309;">🎓 Sertifikat Kelulusan</span>' +
+        '</div>' +
+        '<div style="font-size:0.94rem;font-weight:800;color:#1e1b4b;margin-bottom:8px;">🏆 Ujian Akhir ' + mapel + ' (100 Soal Acak)</div>' +
+        '<input type="text" id="inp-nama-ujian-mapel" placeholder="Ketik Nama Lengkap untuk Sertifikat..." style="width:100%;padding:8px 11px;border-radius:9px;border:1px solid #cbd5e1;margin-bottom:8px;font-size:0.84rem;box-sizing:border-box;">' +
+        '<button type="button" id="btn-mulai-100-mapel" class="btn-primary" style="width:100%;background:linear-gradient(135deg,#d97706,#f59e0b);border:none;padding:10px;font-size:0.84rem;" onclick="mulaiUjianAkhirMapel(\'' + jenjang + '\', \'' + mapel.replace(/'/g, "") + '\')">🚀 Mulai Ujian Akhir 100 Soal</button>';
+
+      target.parentNode.insertBefore(box, target.nextSibling);
+    }, 350);
+  </script>
 </body>
 </html>
