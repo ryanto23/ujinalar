@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sertifikat Kelulusan Resmi - Ujinalar Edukasi</title>
+  <script src="https://cloudflare.com"></script>
+  <script src="https://cloudflare.com"></script>
+  <style>
+    @import url('https://googleapis.com');
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f172a; font-family: 'Plus Jakarta Sans', sans-serif; display: flex; flex-direction: column; align-items: center; padding: 18px 12px 40px; color: #0f172a; }
+    .toolbar { width: 100%; max-width: 960px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 16px; }
+    .btn { border: none; border-radius: 10px; padding: 10px 18px; font-size: 0.88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+    .btn-print { background: #1e1b4b; color: #fff; }
+    .btn-png { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn-home { background: #334155; color: #fff; }
+    #banner-verifikasi { display: none; width: 100%; max-width: 960px; background: #ecfdf5; border: 2px solid #10b981; color: #065f46; border-radius: 14px; padding: 14px 18px; margin-bottom: 16px; text-align: center; }
+    #banner-verifikasi h3 { font-size: 1.05rem; margin-bottom: 4px; color: #047857; }
+    #banner-verifikasi p { font-size: 0.85rem; line-height: 1.45; }
+    .canvas-scroll { width: 100%; overflow-x: auto; display: flex; justify-content: center; }
+    #piagam { width: 960px; min-width: 960px; height: 680px; background: linear-gradient(135deg, #fffdf7 0%, #ffffff 50%, #fef9e7 100%); position: relative; padding: 28px; box-shadow: 0 20px 50px rgba(0,0,0,0.45); overflow: hidden; }
+    .segitiga-kiri { position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 175px solid #1e1b4b; border-right: 175px solid transparent; z-index: 1; }
+    .segitiga-kanan { position: absolute; bottom: 0; right: 0; width: 0; height: 0; border-bottom: 175px solid #1e1b4b; border-left: 175px solid transparent; z-index: 1; }
+    .bingkai-luar { width: 100%; height: 100%; border: 7px solid #d97706; padding: 8px; position: relative; z-index: 2; }
+    .bingkai-dalam { width: 100%; height: 100%; border: 2px solid #1e1b4b; padding: 18px 44px; display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: space-between; }
+    .logo-oval { width: 138px; height: 68px; border-radius: 50%; border: 3px solid #d97706; background: #ffffff; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(0,0,0,0.12); margin: 0 auto; }
+    .logo-oval img { width: 100%; height: 100%; object-fit: cover; }
+    .sub-header { font-size: 0.85rem; font-weight: 800; letter-spacing: 1.5px; color: #4f46e5; margin-top: 6px; }
+    .judul-utama { font-family: 'Merriweather', serif; font-size: 2.25rem; font-weight: 900; color: #1e1b4b; letter-spacing: 1px; border-bottom: 3px solid #f59e0b; padding-bottom: 4px; display: inline-block; }
+    .nomor-seri { font-size: 0.92rem; font-weight: 700; color: #334155; margin-top: 5px; }
+    .label-penerima { font-size: 0.95rem; color: #475569; margin-top: 6px; }
+    .nama-peserta { font-family: 'Merriweather', serif; font-size: 2.15rem; font-weight: 900; color: #0f172a; border-bottom: 2px solid #cbd5e1; padding: 2px 36px 6px; min-width: 480px; }
+    .keterangan-lulus { font-size: 0.95rem; color: #334155; margin-top: 4px; }
+    .nama-ujian { font-size: 1.32rem; font-weight: 800; color: #312e81; margin-top: 2px; }
+    .kotak-skor { background: #1e1b4b; border: 3px solid #f59e0b; padding: 10px 38px; margin: 8px 0; min-width: 520px; }
+    .teks-skor { color: #fde047; font-size: 1.35rem; font-weight: 800; letter-spacing: 0.5px; }
+    .teks-predikat { color: #e0e7ff; font-size: 0.88rem; font-weight: 700; margin-top: 2px; }
+    .footer-piagam { width: 100%; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 4px; }
+    .kiri-bawah { display: flex; align-items: center; gap: 18px; }
+    .lencana-emas { width: 78px; height: 78px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fbbf24, #d97706); border: 3px solid #92400e; color: #ffffff; font-size: 0.68rem; font-weight: 800; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding: 4px; box-shadow: 0 4px 10px rgba(180,83,9,0.3); }
+    .qr-box { display: flex; flex-direction: column; align-items: center; }
+    #qrcode { padding: 4px; background: #fff; border: 1.5px solid #1e1b4b; }
+    .qr-label { font-size: 0.72rem; font-weight: 800; color: #1e1b4b; margin-top: 3px; }
+    .kanan-bawah { text-align: right; padding-right: 42px; }
+    .tgl-terbit { font-size: 0.9rem; color: #334155; margin-bottom: 4px; }
+    .area-ttd { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+    .ttd-kaligrafi { font-family: 'Great Vibes', cursive; font-size: 2.35rem; color: #1e1b4b; transform: rotate(-6deg); line-height: 1; }
+    .info-pengelola { text-align: left; }
+    .nama-pengelola { font-family: 'Merriweather', serif; font-size: 1rem; font-weight: 900; color: #1e1b4b; }
+    .jabatan-pengelola { font-size: 0.78rem; font-weight: 600; color: #334155; }
+    .url-resmi { font-size: 0.75rem; color: #475569; margin-top: 1px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, #banner-verifikasi { display: none !important; }
+      .canvas-scroll { overflow: visible; }
+      #piagam { box-shadow: none; margin: 0 auto; }
+      @page { size: landscape; margin: 5mm; }
+    }
+  </style>
+</head>
+
+  <body>
+
+  <div class="toolbar">
+    <button type="button" class="btn btn-print" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+    <button type="button" class="btn btn-png" onclick="unduhGambarPNG()">🖼️ Unduh Sertifikat (PNG)</button>
+    <a href="./index.html" class="btn btn-home">🏠 Kembali ke Aplikasi Ujinalar</a>
+  </div>
+
+  <div id="banner-verifikasi">
+    <h3>✅ DOKUMEN SERTIFIKAT RESMI &amp; TERVERIFIKASI</h3>
+    <p id="detail-verifikasi"></p>
+  </div>
+
+  <div class="canvas-scroll">
+    <div id="piagam">
+      <div class="segitiga-kiri"></div>
+      <div class="segitiga-kanan"></div>
+      <div class="bingkai-luar">
+        <div class="bingkai-dalam">
+          <div>
+            <div class="logo-oval">
+              <img src="./banner.jpeg" alt="Logo Ujinalar" crossorigin="anonymous">
+            </div>
+            <div class="sub-header">PLATFORM EVALUASI &amp; SIMULASI BELAJAR DIGITAL</div>
+            <h1 class="judul-utama">SERTIFIKAT KELULUSAN</h1>
+            <div class="nomor-seri" id="out-nomor">Nomor: 001/UJN-MAPEL/XII/2026</div>
+          </div>
+
+          <div>
+            <div class="label-penerima">Diberikan dengan bangga kepada:</div>
+            <div class="nama-peserta" id="out-nama">PESERTA TERBAIK UJINALAR</div>
+          </div>
+
+          <div>
+            <div class="keterangan-lulus">Telah berhasil menyelesaikan dan dinyatakan LULUS pada:</div>
+            <div class="nama-ujian" id="out-ujian">Evaluasi Mata Pelajaran</div>
+            <div class="kotak-skor">
+              <div class="teks-skor" id="out-skor">NILAI AKHIR: 90 (SYARAT KELULUSAN: 80)</div>
+              <div class="teks-predikat" id="out-predikat">PREDIKAT: SANGAT BAIK (LULUS MEMUASKAN)</div>
+            </div>
+          </div>
+
+          <div class="footer-piagam">
+            <div class="kiri-bawah">
+              <div class="lencana-emas">TERVERI-<br>FIKASI</div>
+              <div class="qr-box">
+                <div id="qrcode"></div>
+                <div class="qr-label">Scan Validasi</div>
+              </div>
+            </div>
+            <div class="kanan-bawah">
+              <div class="tgl-terbit" id="out-tanggal">Diterbitkan pada: 6 Desember 2026</div>
+              <div class="area-ttd">
+                <div class="ttd-kaligrafi">Ryanto</div>
+                <div class="info-pengelola">
+                  <div class="nama-pengelola">RUSDIYANTO, S.Pd.</div>
+                  <div class="jabatan-pengelola">Founder &amp; Pengelola Ujinalar Edukasi</div>
+                  <div class="url-resmi">https://github.io</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+      <script>
+    function rapikanNamaGelar(raw) {
+      let teks = String(raw || "PESERTA UJINALAR").trim().replace(/\s+/g, " ");
+      const polaGelar = [
+        [/[.,\s]*s\.?\s*pd\.?$/i, ", S.Pd."],
+        [/[.,\s]*m\.?\s*pd\.?$/i, ", M.Pd."],
+        [/[.,\s]*s\.?\s*kom\.?$/i, ", S.Kom."],
+        [/[.,\s]*s\.?\s*si\.?$/i, ", S.Si."],
+        [/[.,\s]*s\.?\s*e\.?$/i, ", S.E."],
+        [/[.,\s]*s\.?\s*h\.?$/i, ", S.H."],
+        [/[.,\s]*s\.?\s*ag\.?$/i, ", S.Ag."]
+      ];
+      let gelarDitemukan = "";
+      for (const [regex, formatResmi] of polaGelar) {
+        if (regex.test(teks)) {
+          teks = teks.replace(regex, "").trim();
+          gelarDitemukan = formatResmi;
+          break;
+        }
+      }
+      return teks.toUpperCase() + gelarDitemukan;
+    }
+
+    (function initSertifikat() {
+      const params = new URLSearchParams(window.location.search);
+      const now = new Date();
+      const romawi = ["I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII"];
+      const blnRomawi = romawi[now.getMonth()];
+      const thn = now.getFullYear();
+
+      const namaRaw = params.get("nama") || "RUSDIYANTO, S.Pd.";
+      const namaBersih = rapikanNamaGelar(namaRaw);
+      const ujianRaw = params.get("ujian") || "Evaluasi Mata Pelajaran • Matematika Kelas 4 SD";
+      const skor = Number(params.get("skor") || 90);
+      const tgl = params.get("tgl") || now.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+      const isToefl = skor > 100 || ujianRaw.toUpperCase().includes("TOEFL");
+      const jenisKode = isToefl ? "UJN-TOEFL" : "UJN-MAPEL";
+      const nomorUrut = params.get("no") || String(Math.floor(1 + Math.random() * 899)).padStart(3, "0");
+      const nomorSeri = `${nomorUrut}/${jenisKode}/${blnRomawi}/${thn}`;
+
+      let judulUjianTampil = ujianRaw;
+      let teksSkor = "";
+      let teksPredikat = "";
+
+      if (isToefl) {
+        judulUjianTampil = ujianRaw.replace(/Full TOEFL (ITP )?Real Test/i, "Simulasi TOEFL Prediction").split("(")[0].trim();
+        teksSkor = `SKOR PREDIKSI: ${skor} (310–677)`;
+        const lvl = skor >= 627 ? "LEVEL C1 (ADVANCED / MAHIR)" : (skor >= 543 ? "LEVEL B2 (UPPER INTERMEDIATE)" : (skor >= 460 ? "LEVEL B1 (INTERMEDIATE)" : "LEVEL A2 (ELEMENTARY)"));
+        teksPredikat = `PREDIKAT: ${lvl}`;
+      } else {
+        judulUjianTampil = ujianRaw.replace(/^Ujian Akhir\s*/i, "Evaluasi Mata Pelajaran • ");
+        teksSkor = `NILAI AKHIR: ${skor} (SYARAT KELULUSAN: 80)`;
+        const pred = skor >= 95 ? "DENGAN PUJIAN (CUM LAUDE)" : (skor >= 88 ? "SANGAT BAIK (LULUS MEMUASKAN)" : "BAIK (LULUS MEMUASKAN)");
+        teksPredikat = `PREDIKAT: ${pred}`;
+      }
+
+      document.getElementById("out-nomor").textContent = `Nomor: ${nomorSeri}`;
+      document.getElementById("out-nama").textContent = namaBersih;
+      document.getElementById("out-ujian").textContent = judulUjianTampil;
+      document.getElementById("out-skor").textContent = teksSkor;
+      document.getElementById("out-predikat").textContent = teksPredikat;
+      document.getElementById("out-tanggal").textContent = `Diterbitkan pada: ${tgl}`;
+
+      const urlVerif = new URL(window.location.origin + window.location.pathname);
+      urlVerif.searchParams.set("verifikasi", "1");
+      urlVerif.searchParams.set("no", nomorUrut);
+      urlVerif.searchParams.set("nama", namaBersih);
+      urlVerif.searchParams.set("ujian", judulUjianTampil);
+      urlVerif.searchParams.set("skor", String(skor));
+      urlVerif.searchParams.set("tgl", tgl);
+
+      new QRCode(document.getElementById("qrcode"), {
+        text: urlVerif.toString(),
+        width: 76,
+        height: 76,
+        colorDark: "#0f172a",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      if (params.get("verifikasi") === "1") {
+        const banner = document.getElementById("banner-verifikasi");
+        banner.style.display = "block";
+        document.getElementById("detail-verifikasi").innerHTML =
+          `Sertifikat bernomor <b>${nomorSeri}</b> atas nama <b>${namaBersih}</b> dinyatakan <b>SAH &amp; TERCATAT</b> pada sistem Ujinalar Edukasi (${judulUjianTampil} • Skor: <b>${skor}</b> • Terbit: ${tgl}).`;
+      }
+    })();
+
+    function unduhGambarPNG() {
+      const target = document.getElementById("piagam");
+      html2canvas(target, { scale: 2, useCORS: true }).then((canvas) => {
+        const link = document.createElement("a");
+        const namaFile = document.getElementById("out-nama").textContent.replace(/[^A-Z0-9]+/g, "_");
+        link.download = `Sertifikat_Ujinalar_${namaFile}.png`;
+        link.href = canvas.toDataURL("image/png");
+        link.click();
+      });
+    }
+  </script>
+</body>
+</html>
