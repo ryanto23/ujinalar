@@ -305,24 +305,28 @@
       ctx.font = "bold 14px sans-serif";
       ctx.fillText("Scan Validasi", 294, 753);
 
-      // 9. Kanan Bawah: Tanggal, Nama & Jabatan Pengelola + Link Lengkap
+           // 9. Kanan Bawah: Pengesahan Profesional (Tanpa URL & Dengan Ruang Jeda)
       ctx.textAlign = "right";
       ctx.fillStyle = "#334155";
       ctx.font = "19px sans-serif";
-      ctx.fillText(`Diterbitkan pada: ${tgl}`, 1065, 656);
+      ctx.fillText(`Diterbitkan pada: ${tgl}`, 1065, 646);
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(815, 694);
+      ctx.lineTo(1065, 694);
+      ctx.stroke();
 
       ctx.fillStyle = "#1e1b4b";
       ctx.font = "bold 23px Georgia, serif";
-      ctx.fillText("RUSDIYANTO, S.Pd.", 1065, 690);
-
-      ctx.fillStyle = "#334155";
-      ctx.font = "bold 17px sans-serif";
-      ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 716);
+      ctx.fillText("RUSDIYANTO, S.Pd.", 1065, 722);
 
       ctx.fillStyle = "#475569";
-      ctx.font = "16px sans-serif";
-      ctx.fillText("https://ryanto23.github.io/ujinalar/", 1065, 744);
+      ctx.font = "bold 17px sans-serif";
+      ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 748);
     }
+
 
        const imgEl = document.getElementById("sumber-logo");
     const qrEl = document.getElementById("sumber-qr");
