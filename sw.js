@@ -1,10 +1,10 @@
-const CACHE_NAME = "ujinalar-pwa-v32";
+const CACHE_NAME = "ujinalar-pwa-v33";
 const ASET_INTI = [
   "./",
   "./index.html",
   "./sertifikat.html",
   "./manifest.json",
-  "./banner.jpeg"
+  "./banner.jpg"
 ];
 
 
