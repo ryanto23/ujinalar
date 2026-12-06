@@ -1,10 +1,12 @@
-const CACHE_NAME = "ujinalar-pwa-v27";
+const CACHE_NAME = "ujinalar-pwa-v28";
 const ASET_INTI = [
   "./",
   "./index.html",
+  "./sertifikat.html",
   "./manifest.json",
   "./banner.jpeg"
 ];
+
 
 // 1. Install Service Worker & simpan aset utama
 self.addEventListener("install", (event) => {
