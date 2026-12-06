@@ -2616,9 +2616,9 @@
       const skor = btnEl?.getAttribute("data-skor") || "90";
       const tgl = btnEl?.getAttribute("data-tgl") || new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-      const urutTerakhir = Number(localStorage.getItem("ujn_cert_seq") || 0) + 1;
-      localStorage.setItem("ujn_cert_seq", String(urutTerakhir));
-      const noSeri = String(urutTerakhir).padStart(3, "0");
+        const tglKode = String(new Date().getDate()).padStart(2, "0");
+   const acak4 = String(Math.floor(1000 + Math.random() * 9000));
+   const noSeri = `${tglKode}${acak4}`;
 
       const url = `./sertifikat.html?no=${encodeURIComponent(noSeri)}&nama=${encodeURIComponent(nama)}&ujian=${encodeURIComponent(ujian)}&skor=${encodeURIComponent(skor)}&tgl=${encodeURIComponent(tgl)}`;
       window.open(url, "_blank");
