@@ -3577,7 +3577,14 @@
   <script>
     // === BAGIAN 2: MULAI UJIAN, TIMER SEKSI & AUDIO ===
     window.mulaiFullToeflReal = async function (paket) {
-      const nama = (document.getElementById("inp-nama-toefl")?.value || "").trim() || "Peserta TOEFL Ujinalar";
+           const inpNamaToefl = document.getElementById("inp-nama-toefl");
+      const nama = (inpNamaToefl ? inpNamaToefl.value : "").trim();
+      if (!nama) {
+        alert("⚠️ Silakan isi Nama Lengkap Anda (nama akan dicetak pada Sertifikat TOEFL Prediction).");
+        if (inpNamaToefl) inpNamaToefl.focus();
+        return;
+      }
+
       window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
       await new Promise((res) => {
         const s = document.createElement("script");
