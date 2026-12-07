@@ -3007,24 +3007,27 @@
         <button type="button" class="btn-pdf" onclick="eksekusiUnduhPDF('rek-filter-kode','rek-filter-kelas','rek-filter-mapel')">🖨️ Cetak / Download PDF Hasil Filter Ini</button>
         <button type="button" class="btn-danger" onclick="hapusRekapTerfilter()">🧹 Hapus Data Hasil Filter Ini</button>`;
     }
-
     function hapusRekapTerfilter() {
       const fKode = document.getElementById("rek-filter-kode").value;
       const fKelas = document.getElementById("rek-filter-kelas").value;
       const fMapel = document.getElementById("rek-filter-mapel").value;
       const hasil = dapatkanRekapTersaring("rek-filter-kode", "rek-filter-kelas", "rek-filter-mapel");
-      if (!confirm(`Yakin ingin menghapus ${hasil.length} data nilai yang sedang ditampilkan ini?`)) return;
-
-      const data = JSON.parse(localStorage.getItem("rim_rekap") || "[]");
-      const sisa = data.filter(d => {
-        const kdItem = String(d.kode || "TANPA-KODE").trim();
-        const klsItem = String(d.kelas || "-").trim();
-        const mplItem = String(d.mapel || "-").trim();
-        const cocok = (fKode === "SEMUA" || kdItem === fKode) && (fKelas === "SEMUA" || klsItem === fKelas) && (fMapel === "SEMUA" || mplItem === fMapel);
-        return !cocok;
-      });
-      localStorage.setItem("rim_rekap", JSON.stringify(sisa));
-      tampilkanRekapTerfilter();
+      const eksekusiHapus = function () {
+        const data = JSON.parse(localStorage.getItem("rim_rekap") || "[]");
+        const sisa = data.filter(d => {
+          const kdItem = String(d.kode || "TANPA-KODE").trim();
+          const klsItem = String(d.kelas || "-").trim();
+          const mplItem = String(d.mapel || "-").trim();
+          const cocok = (fKode === "SEMUA" || kdItem === fKode) && (fKelas === "SEMUA" || klsItem === fKelas) && (fMapel === "SEMUA" || mplItem === fMapel);
+          return !cocok;
+        });
+        localStorage.setItem("rim_rekap", JSON.stringify(sisa));
+        tampilkanRekapTerfilter();
+      };
+      if (typeof ujnKonfirmasi === "function") {
+        return ujnKonfirmasi(`Yakin ingin menghapus ${hasil.length} data nilai yang sedang ditampilkan ini?`, eksekusiHapus);
+      }
+      eksekusiHapus();
     }
 
     function bukaModalPDF() {
