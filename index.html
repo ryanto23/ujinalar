@@ -3962,17 +3962,37 @@
     }, 350);
   </script>
   <script>
+       // ============================================================================
+    // 1. PEMFORMAT MATEMATIKA LENGKAP (PANGKAT ^{...}, PECAHAN, AKAR, PERSEN \%)
     // ============================================================================
-    // 1. PEMBERSIH SIMBOL MATEMATIKA ($ / LATEX) AGAR BERSIH & MUDAH DIPAHAMI
-    // ============================================================================
-    window.rapikanMatematika = function (teks) {
+    window.formatMatematikaHTML = function (teks) {
       if (!teks) return "";
       let s = String(teks);
-      // Ubah pecahan \frac{a}{b} menjadi a/b
-      s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2");
-      // Ubah akar \sqrt{x} menjadi √(x) atau √x
-      s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√$1");
-      // Ubah simbol operasi & relasi matematika umum
+
+      s = s.replace(/\$\$/g, "").replace(/\$/g, "");
+      s = s.replace(/\\%/g, "%");
+
+      for (let i = 0; i < 3; i++) {
+        s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, function (_, pembilang, penyebut) {
+          const p1 = pembilang.trim();
+          const p2 = penyebut.trim();
+          const butuhKurung1 = /[+\-*/]/.test(p1) && p1.length > 2;
+          const butuhKurung2 = /[+\-*/]/.test(p2) && p2.length > 2;
+          return (butuhKurung1 ? "(" + p1 + ")" : p1) + "/" + (butuhKurung2 ? "(" + p2 + ")" : p2);
+        });
+      }
+
+      s = s.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "<sup>$1</sup>√($2)");
+      s = s.replace(/\\sqrt\{([^{}]+)\}/g, function (_, isi) {
+        return isi.trim().length === 1 ? "√" + isi.trim() : "√(" + isi.trim() + ")";
+      });
+
+      s = s.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+      s = s.replace(/\^(-?[a-zA-Z0-9])/g, "<sup>$1</sup>");
+
+      s = s.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+      s = s.replace(/([a-zA-Z])_([a-zA-Z0-9])/g, "$1<sub>$2</sub>");
+
       s = s.replace(/\\times/g, "×")
            .replace(/\\cdot/g, "·")
            .replace(/\\div/g, ":")
@@ -3981,17 +4001,41 @@
            .replace(/\\geq?/g, "≥")
            .replace(/\\neq/g, "≠")
            .replace(/\\approx/g, "≈")
+           .replace(/\\equiv/g, "≡")
+           .replace(/\\infty/g, "∞")
            .replace(/\\pi/g, "π")
-           .replace(/\\degree|\^\\circ|\^\{\\circ\}/g, "°");
-      // Ubah pangkat sederhana seperti ^2, ^3, ^{2} menjadi ², ³
-      s = s.replace(/\^\{?2\}?/g, "²")
-           .replace(/\^\{?3\}?/g, "³");
-      // Hapus seluruh pembungkus simbol $ dan sisa backslash LaTeX yang tidak perlu
-      s = s.replace(/\$\$/g, "")
-           .replace(/\$/g, "")
+           .replace(/\\theta/g, "θ")
+           .replace(/\\alpha/g, "α")
+           .replace(/\\beta/g, "β")
+           .replace(/\\gamma/g, "γ")
+           .replace(/\\Delta/g, "Δ")
+           .replace(/\\Sigma/g, "Σ")
+           .replace(/\\rightarrow|\\to/g, "→")
+           .replace(/\\Rightarrow/g, "⇒")
+           .replace(/\\leftrightarrow/g, "↔")
+           .replace(/\\degree|\^\\circ|<sup>\\circ<\/sup>/g, "°")
+           .replace(/\\angle/g, "∠")
+           .replace(/\\triangle/g, "△")
+           .replace(/\\perp/g, "⊥")
+           .replace(/\\parallel/g, "∥")
+           .replace(/\\cup/g, "∪")
+           .replace(/\\cap/g, "∩")
+           .replace(/\\in/g, "∈")
+           .replace(/\\notin/g, "∉")
+           .replace(/\\subset/g, "⊂")
+           .replace(/\\emptyset/g, "∅")
+           .replace(/\\log/g, "log")
+           .replace(/\\ln/g, "ln")
+           .replace(/\\sin/g, "sin")
+           .replace(/\\cos/g, "cos")
+           .replace(/\\tan/g, "tan")
+           .replace(/\\lim/g, "lim")
            .replace(/\\left|\\right/g, "")
            .replace(/\\text\{([^{}]+)\}/g, "$1")
+           .replace(/\\mathrm\{([^{}]+)\}/g, "$1")
+           .replace(/\\mathbf\{([^{}]+)\}/g, "<b>$1</b>")
            .replace(/\\([a-zA-Z]+)/g, "$1");
+
       return s.replace(/\s{2,}/g, " ").trim();
     };
 
@@ -4036,22 +4080,28 @@
       });
       return hasil;
     };
-
     // ============================================================================
-    // 3. OTOMATIS BERSIHKAN SIMBOL $ PADA SOAL, PILIHAN JAWABAN & PEMBAHASAN DI LAYAR
+    // 3. OTOMATIS RAPIKAN SELURUH TEKS SOAL, OPSI JAWABAN & PEMBAHASAN DI LAYAR
     // ============================================================================
     setInterval(function () {
-      const target = document.querySelectorAll("#app-content, .form-box, .soal-box, .opsi-btn, .bahas-box");
-      target.forEach(function (el) {
-        if (el.innerHTML && el.innerHTML.indexOf("$") !== -1) {
-          // Hanya bersihkan teks di dalam node teks (tidak merusak atribut HTML/onclick)
-          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
-          let node;
-          while ((node = walker.nextNode())) {
-            if (node.nodeValue && (node.nodeValue.indexOf("$") !== -1 || node.nodeValue.indexOf("\\frac") !== -1 || node.nodeValue.indexOf("\\times") !== -1)) {
-              node.nodeValue = window.rapikanMatematika(node.nodeValue);
-            }
-          }
+      const polaMath = /(\$|\\[%a-zA-Z]|\^\{|\^[a-zA-Z0-9-]|_\{|[a-zA-Z]_[a-zA-Z0-9])/;
+      const wadah = document.getElementById("app-content") || document.body;
+      const walker = document.createTreeWalker(wadah, NodeFilter.SHOW_TEXT, null, false);
+      const daftarNode = [];
+      let node;
+      while ((node = walker.nextNode())) {
+        const parentTag = node.parentElement ? node.parentElement.tagName : "";
+        if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "TEXTAREA" || parentTag === "INPUT") continue;
+        if (node.nodeValue && polaMath.test(node.nodeValue)) {
+          daftarNode.push(node);
+        }
+      }
+      daftarNode.forEach(function (txtNode) {
+        const hasilHtml = window.formatMatematikaHTML(txtNode.nodeValue);
+        if (hasilHtml !== txtNode.nodeValue && txtNode.parentNode) {
+          const span = document.createElement("span");
+          span.innerHTML = hasilHtml;
+          txtNode.parentNode.replaceChild(span, txtNode);
         }
       });
     }, 250);
