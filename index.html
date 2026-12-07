@@ -3745,14 +3745,17 @@
         '</div>';
     };
 
-    window._selesaiUjianMapel = function (auto) {
+        window._selesaiUjianMapel = function (auto) {
       var st = window._stUjianMapel;
       var w = document.querySelector(".form-box")?.parentNode;
       if (!st || !w) return;
       var kosong = st.jwb.filter(function (x) { return x === null; }).length;
-      if (!auto && kosong > 0 && !confirm("Masih ada " + kosong + " soal belum dijawab. Yakin selesai sekarang?")) return;
+      if (!auto && kosong > 0 && typeof ujnKonfirmasi === "function") {
+        return ujnKonfirmasi("Masih ada " + kosong + " soal belum dijawab. Yakin selesai sekarang?", function () {
+          window._selesaiUjianMapel(true);
+        });
+      }
       clearInterval(window._tmrUjianMapel);
-
       var benar = 0;
       var rev = st.soal.map(function (q, i) {
         var ok = st.jwb[i] === q.b;
