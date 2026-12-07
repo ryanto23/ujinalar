@@ -3105,7 +3105,10 @@
    * 2. ALGORITMA PENGACAK (FISHER-YATES SHUFFLE)
    * Mengacak array secara adil tanpa mengubah array aslinya
    */
-  function acakArray(arr) {
+   function acakArray(arr) {
+    if (Array.isArray(arr) && arr.length > 0 && arr[0] && typeof arr[0] === "object" && "q" in arr[0] && typeof window.acakSoalAman === "function") {
+      return window.acakSoalAman(arr);
+    }
     const hasil = [...arr];
     for (let i = hasil.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -3113,6 +3116,7 @@
     }
     return hasil;
   }
+
 
   /**
    * 3. PENGACAK SOAL & OPSI JAWABAN (A, B, C, D) OTOMATIS
@@ -3922,6 +3926,101 @@
 
       wadah.appendChild(box);
     }, 350);
+  </script>
+  <script>
+    // ============================================================================
+    // 1. PEMBERSIH SIMBOL MATEMATIKA ($ / LATEX) AGAR BERSIH & MUDAH DIPAHAMI
+    // ============================================================================
+    window.rapikanMatematika = function (teks) {
+      if (!teks) return "";
+      let s = String(teks);
+      // Ubah pecahan \frac{a}{b} menjadi a/b
+      s = s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "$1/$2");
+      // Ubah akar \sqrt{x} menjadi √(x) atau √x
+      s = s.replace(/\\sqrt\{([^{}]+)\}/g, "√$1");
+      // Ubah simbol operasi & relasi matematika umum
+      s = s.replace(/\\times/g, "×")
+           .replace(/\\cdot/g, "·")
+           .replace(/\\div/g, ":")
+           .replace(/\\pm/g, "±")
+           .replace(/\\leq?/g, "≤")
+           .replace(/\\geq?/g, "≥")
+           .replace(/\\neq/g, "≠")
+           .replace(/\\approx/g, "≈")
+           .replace(/\\pi/g, "π")
+           .replace(/\\degree|\^\\circ|\^\{\\circ\}/g, "°");
+      // Ubah pangkat sederhana seperti ^2, ^3, ^{2} menjadi ², ³
+      s = s.replace(/\^\{?2\}?/g, "²")
+           .replace(/\^\{?3\}?/g, "³");
+      // Hapus seluruh pembungkus simbol $ dan sisa backslash LaTeX yang tidak perlu
+      s = s.replace(/\$\$/g, "")
+           .replace(/\$/g, "")
+           .replace(/\\left|\\right/g, "")
+           .replace(/\\text\{([^{}]+)\}/g, "$1")
+           .replace(/\\([a-zA-Z]+)/g, "$1");
+      return s.replace(/\s{2,}/g, " ").trim();
+    };
+
+    // ============================================================================
+    // 2. PENGUNCI SOAL BERKELANJUTAN AGAR TIDAK TERPISAH SAAT DIACAK
+    // ============================================================================
+    window.acakSoalAman = function (daftarSoal) {
+      if (!Array.isArray(daftarSoal)) return [];
+      const kelompok = [];
+      const polaRujukan = /(perhatikan\s+(soal|teks|bacaan|tabel|data|grafik|cerita)\s*(nomor|no\.?|di\s+atas)|berdasarkan\s+(soal|teks|bacaan|cerita)\s*(nomor|no\.?|di\s+atas)|lanjutan\s+soal)/i;
+
+      for (let i = 0; i < daftarSoal.length; i++) {
+        const item = daftarSoal[i];
+        const teksSoal = String(item.q || "");
+        // Jika soal ini merujuk soal sebelumnya dan bukan soal pertama, gabungkan ke kelompok sebelumnya
+        if (i > 0 && polaRujukan.test(teksSoal)) {
+          kelompok[kelompok.length - 1].push(item);
+        } else {
+          kelompok.push([item]);
+        }
+      }
+
+      // Acak antar-kelompok (bukan memisah isi di dalam satu kelompok)
+      for (let i = kelompok.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const temp = kelompok[i];
+        kelompok[i] = kelompok[j];
+        kelompok[j] = temp;
+      }
+
+      // Gabungkan kembali dan perbaiki referensi nomor jika berkelanjutan
+      const hasil = [];
+      kelompok.forEach(function (grup) {
+        grup.forEach(function (soal, idxDalamGrup) {
+          const salinan = Object.assign({}, soal);
+          if (idxDalamGrup > 0 && typeof salinan.q === "string") {
+            const noInduk = hasil.length; // Nomor urut soal induk tepat di atasnya
+            salinan.q = salinan.q.replace(/(soal\s*(?:nomor|no\.?)\s*)\d+/gi, "$1" + noInduk);
+          }
+          hasil.push(salinan);
+        });
+      });
+      return hasil;
+    };
+
+    // ============================================================================
+    // 3. OTOMATIS BERSIHKAN SIMBOL $ PADA SOAL, PILIHAN JAWABAN & PEMBAHASAN DI LAYAR
+    // ============================================================================
+    setInterval(function () {
+      const target = document.querySelectorAll("#app-content, .form-box, .soal-box, .opsi-btn, .bahas-box");
+      target.forEach(function (el) {
+        if (el.innerHTML && el.innerHTML.indexOf("$") !== -1) {
+          // Hanya bersihkan teks di dalam node teks (tidak merusak atribut HTML/onclick)
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+          let node;
+          while ((node = walker.nextNode())) {
+            if (node.nodeValue && (node.nodeValue.indexOf("$") !== -1 || node.nodeValue.indexOf("\\frac") !== -1 || node.nodeValue.indexOf("\\times") !== -1)) {
+              node.nodeValue = window.rapikanMatematika(node.nodeValue);
+            }
+          }
+        }
+      });
+    }, 250);
   </script>
 </body>
 </html>
