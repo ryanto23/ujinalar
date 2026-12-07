@@ -93,10 +93,11 @@
     <p id="detail-verifikasi"></p>
   </div>
   <div class="wadah-kanvas">
-    <canvas id="kanvas-sertifikat" width="1200" height="850"></canvas>
-    <img id="sumber-logo" src="./banner.jpg" alt="" style="display:none;">
-    <img id="sumber-qr" src="./barcode.jpg" alt="" style="display:none;">
-  </div>
+  <canvas id="kanvas-sertifikat" width="1200" height="850"></canvas>
+  <img id="sumber-logo" src="./banner.jpg" alt="" style="display:none;">
+  <img id="sumber-qr" src="./barcode.jpg" alt="" style="display:none;">
+  <img id="sumber-stempel" src="./stempel.png" alt="" style="display:none;">
+</div>
 
     <script>
     function rapikanNamaGelar(raw) {
@@ -342,41 +343,35 @@
       ctx.font = "bold 16px sans-serif";
       ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 748);
 
-      // 10. Stempel Digital Resmi Lembaga di Antara Kedua Nama Pejabat
-      ctx.save();
-      ctx.translate(775, 694);
-      ctx.rotate(-0.18);
-      ctx.globalAlpha = 0.28;
-      ctx.strokeStyle = "#312e81";
-      ctx.fillStyle = "#312e81";
+           // 10. Stempel Resmi Lembaga (Otomatis Latar Putih Transparan & Potong Tengah Bulat)
+      const elStempel = document.getElementById("sumber-stempel");
+      if (elStempel && elStempel.complete && elStempel.naturalWidth > 0) {
+        const sisi = Math.min(elStempel.naturalWidth, elStempel.naturalHeight);
+        const sx = (elStempel.naturalWidth - sisi) / 2;
+        const sy = (elStempel.naturalHeight - sisi) / 2;
 
-      ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.stroke();
-      ctx.lineWidth = 1.5;
-      ctx.beginPath(); ctx.arc(0, 0, 45, 0, Math.PI * 2); ctx.stroke();
-
-      ctx.beginPath(); ctx.moveTo(-43, -11); ctx.lineTo(43, -11); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-43, 11); ctx.lineTo(43, 11); ctx.stroke();
-
-      ctx.textAlign = "center";
-      ctx.font = "bold 9px sans-serif";
-      ctx.fillText("PLATFORM DIGITAL", 0, -22);
-      ctx.font = "900 13px sans-serif";
-      ctx.fillText("UJINALAR", 0, 5);
-      ctx.font = "bold 9px sans-serif";
-      ctx.fillText("TERAKREDITASI", 0, 26);
-      ctx.restore();
+        ctx.save();
+        ctx.translate(775, 694);
+        ctx.rotate(-0.14); // Miring alami seperti cap stempel asli
+        ctx.globalAlpha = 0.82;
+        ctx.globalCompositeOperation = "multiply"; // Hilangkan background putih stempel
+        ctx.drawImage(elStempel, sx, sy, sisi, sisi, -56, -56, 112, 112);
+        ctx.restore();
+ }
     }
 
-       const imgEl = document.getElementById("sumber-logo");
+
+    const imgEl = document.getElementById("sumber-logo");
     const qrEl = document.getElementById("sumber-qr");
+    const stempelEl = document.getElementById("sumber-stempel");
     if (imgEl && imgEl.complete) gambarSertifikat();
     else if (imgEl) imgEl.onload = gambarSertifikat;
     if (qrEl && qrEl.complete) gambarSertifikat();
     else if (qrEl) qrEl.onload = gambarSertifikat;
+    if (stempelEl && stempelEl.complete) gambarSertifikat();
+    else if (stempelEl) stempelEl.onload = gambarSertifikat;
     window.addEventListener("load", gambarSertifikat);
     gambarSertifikat();
-
 
     function unduhPNG() {
       const canvas = document.getElementById("kanvas-sertifikat");
