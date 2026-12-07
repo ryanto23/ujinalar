@@ -3511,17 +3511,24 @@
       const st = window._stToefl;
       if (!st) return;
       window.speechSynthesis.cancel();
-      const akhir = st.sIdx >= st.list.length - 1;
-      if (!auto && !confirm(akhir ? "Akhiri tes & hitung Skor Prediksi TOEFL (310–677)?" : "Lanjut ke Section berikutnya? (Tidak bisa kembali ke Section ini).")) return;
-      if (!akhir) {
-        st.sIdx++; st.qIdx = 0; st.detik = st.list[st.sIdx].detik;
-        window._renderRToefl();
-      } else {
-        clearInterval(window._tmrToefl);
-        window._hasilRToefl();
-      }
-    };
-
+        const akhir = st.sIdx >= st.list.length - 1;
+   const lanjutProses = function () {
+     if (!akhir) {
+       st.sIdx++; st.qIdx = 0; st.detik = st.list[st.sIdx].detik;
+       window._renderRToefl();
+     } else {
+       clearInterval(window._tmrToefl);
+       window._hasilRToefl();
+     }
+   };
+   if (!auto && typeof ujnKonfirmasi === "function") {
+     return ujnKonfirmasi(
+       akhir ? "Akhiri tes & hitung Skor Prediksi TOEFL (310–677)?" : "Lanjut ke Section berikutnya? (Tidak bisa kembali ke Section ini).",
+       lanjutProses
+     );
+   }
+   lanjutProses();
+ };
     window._renderRToefl = function () {
       const w = window._wadahToefl || document.querySelector(".form-box")?.parentNode;
       const st = window._stToefl;
