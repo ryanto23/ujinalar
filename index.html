@@ -2633,13 +2633,14 @@
     }
 
 
-          function selesaiKuis(otomatis) {
-      hentikanTimerUAS();
-
+           function selesaiKuis(otomatis) {
       const belumDijawab = jawabanUser.filter(j => j === null).length;
-      if (!otomatis && belumDijawab > 0) {
-        if (!confirm(`Masih ada ${belumDijawab} soal yang belum dijawab. Yakin ingin menyelesaikan ujian sekarang?`)) return;
+      if (!otomatis && belumDijawab > 0 && typeof ujnKonfirmasi === "function") {
+        return ujnKonfirmasi(`Masih ada ${belumDijawab} soal yang belum dijawab. Yakin ingin menyelesaikan ujian sekarang?`, function () {
+          selesaiKuis(true);
+        });
       }
+      hentikanTimerUAS();
 
       let skor = 0;
       daftarSoalSalahTerakhir = [];
