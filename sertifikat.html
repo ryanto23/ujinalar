@@ -304,7 +304,7 @@
       ctx.fillStyle = "#1e1b4b";
       ctx.font = "bold 14px sans-serif";
       ctx.fillText("Scan Validasi", 294, 753);
-      // 8B. Tengah Bawah: Penanggung Jawab Akademik (Dosen)
+           // 8B. Tengah Bawah: Penanggung Jawab Akademik (Dosen) - Ukuran Huruf Disamakan
       ctx.textAlign = "center";
       ctx.strokeStyle = "#cbd5e1";
       ctx.lineWidth = 1.5;
@@ -321,7 +321,7 @@
       ctx.font = "bold 16px sans-serif";
       ctx.fillText("Dewan Akademik Ujinalar", 590, 748);
 
-           // 9. Kanan Bawah: Pengesahan Profesional (Tanpa URL & Dengan Ruang Jeda)
+      // 9. Kanan Bawah: Pengelola Platform (Ukuran Huruf Disamakan)
       ctx.textAlign = "right";
       ctx.fillStyle = "#334155";
       ctx.font = "19px sans-serif";
@@ -335,14 +335,38 @@
       ctx.stroke();
 
       ctx.fillStyle = "#1e1b4b";
-      ctx.font = "bold 23px Georgia, serif";
+      ctx.font = "bold 21px Georgia, serif";
       ctx.fillText("RUSDIYANTO, S.Pd.", 1065, 722);
 
       ctx.fillStyle = "#475569";
-      ctx.font = "bold 17px sans-serif";
+      ctx.font = "bold 16px sans-serif";
       ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 748);
-    }
 
+      // 10. Stempel Digital Resmi Lembaga di Antara Kedua Nama Pejabat
+      ctx.save();
+      ctx.translate(775, 694);
+      ctx.rotate(-0.18);
+      ctx.globalAlpha = 0.28;
+      ctx.strokeStyle = "#312e81";
+      ctx.fillStyle = "#312e81";
+
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(0, 0, 52, 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(0, 0, 45, 0, Math.PI * 2); ctx.stroke();
+
+      ctx.beginPath(); ctx.moveTo(-43, -11); ctx.lineTo(43, -11); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-43, 11); ctx.lineTo(43, 11); ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText("PLATFORM DIGITAL", 0, -22);
+      ctx.font = "900 13px sans-serif";
+      ctx.fillText("UJINALAR", 0, 5);
+      ctx.font = "bold 9px sans-serif";
+      ctx.fillText("TERAKREDITASI", 0, 26);
+      ctx.restore();
+    }
 
        const imgEl = document.getElementById("sumber-logo");
     const qrEl = document.getElementById("sumber-qr");
