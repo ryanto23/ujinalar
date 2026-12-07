@@ -343,7 +343,7 @@
       ctx.font = "bold 16px sans-serif";
       ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 748);
 
-           // 10. Stempel Resmi Lembaga (Otomatis Latar Putih Transparan & Potong Tengah Bulat)
+               // 10. Stempel Resmi Lembaga (Posisi Ideal di Area Pengesahan Kanan)
       const elStempel = document.getElementById("sumber-stempel");
       if (elStempel && elStempel.complete && elStempel.naturalWidth > 0) {
         const sisi = Math.min(elStempel.naturalWidth, elStempel.naturalHeight);
@@ -351,13 +351,13 @@
         const sy = (elStempel.naturalHeight - sisi) / 2;
 
         ctx.save();
-        ctx.translate(775, 694);
-        ctx.rotate(-0.14); // Miring alami seperti cap stempel asli
-        ctx.globalAlpha = 0.82;
-        ctx.globalCompositeOperation = "multiply"; // Hilangkan background putih stempel
-        ctx.drawImage(elStempel, sx, sy, sisi, sisi, -56, -56, 112, 112);
+        ctx.translate(855, 672); // Digeser ke kanan atas agar tidak menabrak M.Pd. & Founder
+        ctx.rotate(-0.14);
+        ctx.globalAlpha = 0.65;
+        ctx.globalCompositeOperation = "multiply";
+        ctx.drawImage(elStempel, sx, sy, sisi, sisi, -48, -48, 96, 96);
         ctx.restore();
- }
+      }
     }
 
 
