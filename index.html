@@ -4130,5 +4130,198 @@
       });
     }, 250);
   </script>
+  <script>
+    (function () {
+      const WA_ADMIN = "628999910186";
+      const HARGA_PAKET = "Rp10.000";
+      const KUNCI_RAHASIA = "UJINALAR-PRO-2026-RYANTO";
+
+      window.getDeviceId = function () {
+        let id = localStorage.getItem("ujn_device_id");
+        if (!id) {
+          const acak = Math.random().toString(36).substring(2, 6).toUpperCase();
+          const angka = String(Math.floor(1000 + Math.random() * 9000));
+          id = "UJN-" + angka + "-" + acak;
+          localStorage.setItem("ujn_device_id", id);
+        }
+        return id;
+      };
+
+      function hitungHash(teks) {
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < teks.length; i++) {
+          const ch = teks.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        return (h1 >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+      }
+
+      window.buatKodeAktivasiAdmin = function (deviceId, hariAktif) {
+        const dev = String(deviceId || "").trim().toUpperCase();
+        const durasi = parseInt(hariAktif || 30, 10);
+        const tglAkhir = new Date(Date.now() + durasi * 86400000);
+        const y = tglAkhir.getFullYear();
+        const m = String(tglAkhir.getMonth() + 1).padStart(2, "0");
+        const d = String(tglAkhir.getDate()).padStart(2, "0");
+        const expStr = "" + y + m + d;
+        const sig = hitungHash(dev + "|" + expStr + "|" + KUNCI_RAHASIA);
+        return "PRO-" + expStr + "-" + sig;
+      };
+
+      window.cekStatusPro = function () {
+        try {
+          const data = JSON.parse(localStorage.getItem("ujn_pro_status") || "null");
+          if (!data || !data.kode || !data.exp) return { aktif: false };
+          const dev = window.getDeviceId();
+          const bagian = String(data.kode).split("-");
+          if (bagian.length !== 3 || bagian[0] !== "PRO") return { aktif: false };
+          const expStr = bagian[1];
+          const sigAsli = hitungHash(dev + "|" + expStr + "|" + KUNCI_RAHASIA);
+          if (bagian[2] !== sigAsli) return { aktif: false };
+          const thn = parseInt(expStr.slice(0, 4), 10);
+          const bln = parseInt(expStr.slice(4, 6), 10) - 1;
+          const tgl = parseInt(expStr.slice(6, 8), 10);
+          const batas = new Date(thn, bln, tgl, 23, 59, 59).getTime();
+          if (Date.now() > batas) return { aktif: false };
+          const sisaHari = Math.max(1, Math.ceil((batas - Date.now()) / 86400000));
+          return { aktif: true, expStr: String(tgl).padStart(2, "0") + "-" + String(bln + 1).padStart(2, "0") + "-" + thn, sisaHari: sisaHari };
+        } catch (e) { return { aktif: false }; }
+      };
+
+      window.aktifkanKodePro = function () {
+        const input = document.getElementById("input-kode-pro");
+        const kode = String(input ? input.value : "").trim().toUpperCase();
+        if (!kode) return alert("Silakan masukkan Kode Aktivasi terlebih dahulu!");
+        const dev = window.getDeviceId();
+        const bagian = kode.split("-");
+        if (bagian.length !== 3 || bagian[0] !== "PRO" || bagian[1].length !== 8) {
+          return alert("Format Kode Aktivasi tidak valid. Contoh: PRO-20270108-XXXXXX");
+        }
+        const expStr = bagian[1];
+        if (bagian[2] !== hitungHash(dev + "|" + expStr + "|" + KUNCI_RAHASIA)) {
+          return alert("Kode Aktivasi salah atau tidak cocok untuk ID Perangkat ini (" + dev + ").");
+        }
+        const thn = parseInt(expStr.slice(0, 4), 10);
+        const bln = parseInt(expStr.slice(4, 6), 10) - 1;
+        const tgl = parseInt(expStr.slice(6, 8), 10);
+        const batas = new Date(thn, bln, tgl, 23, 59, 59).getTime();
+        if (Date.now() > batas) return alert("Masa berlaku kode ini sudah habis.");
+        localStorage.setItem("ujn_pro_status", JSON.stringify({ kode: kode, exp: batas }));
+        alert("Selamat! Paket Pro Ujinalar aktif 30 hari di perangkat ini!");
+        location.reload();
+      };
+      window._UJN_WA = WA_ADMIN;
+      window._UJN_HARGA = HARGA_PAKET;
+    })();
+  </script>
+  <script>
+    (function () {
+      window.bukaModalLangganan = function (namaSesi) {
+        const lama = document.getElementById("modal-paywall-ujn");
+        if (lama) lama.remove();
+        const dev = window.getDeviceId();
+        const harga = window._UJN_HARGA || "Rp10.000";
+        const pesanWa = encodeURIComponent(
+          "Halo Admin Ujinalar, saya ingin berlangganan Paket Pro 30 Hari (" + harga + ").\n\n" +
+          "ID Perangkat Saya: *" + dev + "*\n" +
+          "Mohon info pembayaran QRIS/Transfer dan Kode Aktivasinya. Terima kasih."
+        );
+        const urlWa = "https://" + "wa.me/" + window._UJN_WA + "?text=" + pesanWa;
+
+        const overlay = document.createElement("div");
+        overlay.id = "modal-paywall-ujn";
+        overlay.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+        overlay.innerHTML =
+          '<div style="background:#fff;max-width:420px;width:100%;border-radius:18px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.3);border:2px solid #f59e0b;text-align:left;max-height:92vh;overflow-y:auto;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<span style="background:#fef3c7;color:#b45309;font-size:0.74rem;font-weight:800;padding:4px 10px;border-radius:20px;">🔒 AKSES PAKET PRO 30 HARI</span>' +
+              '<button type="button" onclick="document.getElementById(\'modal-paywall-ujn\').remove()" style="background:#f1f5f9;border:none;border-radius:8px;padding:4px 9px;font-weight:800;cursor:pointer;color:#475569;">✕</button>' +
+            '</div>' +
+            '<h3 style="font-size:1.08rem;color:#1e1b4b;margin-bottom:6px;">Buka Semua Sesi & Simulasi Ujian</h3>' +
+            '<p style="font-size:0.82rem;color:#475569;line-height:1.5;margin-bottom:10px;"><b>Sesi 1 / Paket 1</b> tersedia <b>100% GRATIS</b> di semua Bab &amp; mapel. Untuk membuka <b>' + (namaSesi || "Sesi 2 ke atas") + '</b> selama <b>30 Hari penuh</b>, cukup berlangganan <b>' + harga + ' / perangkat</b>.</p>' +
+            '<div style="background:#eff6ff;border:1.5px dashed #3b82f6;border-radius:12px;padding:10px 12px;margin-bottom:12px;">' +
+              '<div style="font-size:0.72rem;color:#1d4ed8;font-weight:700;">ID PERANGKAT ANDA:</div>' +
+              '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">' +
+                '<span style="font-family:monospace;font-size:1.02rem;font-weight:900;color:#1e1b4b;">' + dev + '</span>' +
+                '<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + dev + '\');alert(\'ID Perangkat disalin!\');" style="background:#dbeafe;color:#1e40af;border:none;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-weight:700;cursor:pointer;">📋 Salin ID</button>' +
+              '</div>' +
+            '</div>' +
+            '<a href="' + urlWa + '" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#16a34a;margin-bottom:12px;padding:11px;font-size:0.86rem;">💬 Pesan Kode via WhatsApp (' + harga + ' / 30 Hari)</a>' +
+            '<div style="border-top:1px solid #e2e8f0;padding-top:10px;">' +
+              '<label style="display:block;font-size:0.76rem;font-weight:700;color:#334155;margin-bottom:5px;">Sudah punya Kode Aktivasi? Masukkan di sini:</label>' +
+              '<div style="display:flex;gap:6px;">' +
+                '<input id="input-kode-pro" type="text" placeholder="PRO-20270108-XXXXXX" style="flex:1;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:0.82rem;text-transform:uppercase;">' +
+                '<button type="button" onclick="window.aktifkanKodePro()" class="btn-primary" style="width:auto;margin:0;padding:9px 14px;font-size:0.82rem;">Aktifkan</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(overlay);
+      };
+
+      setInterval(function () {
+        const status = window.cekStatusPro();
+        const appEl = document.getElementById("app-content");
+        if (appEl && !document.getElementById("badge-status-pro-ujn")) {
+          const bar = document.createElement("div");
+          bar.id = "badge-status-pro-ujn";
+          bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;margin-bottom:10px;border-radius:10px;font-size:0.76rem;" +
+            (status.aktif ? "background:#dcfce7;border:1px solid #86efac;color:#166534;" : "background:#fffbeb;border:1px solid #fde68a;color:#92400e;");
+          bar.innerHTML = status.aktif
+            ? "<span>👑 <b>PAKET PRO AKTIF</b> (Sisa " + status.sisaHari + " hr • s.d. " + status.expStr + ")</span><span style='font-family:monospace;font-weight:700;'>" + window.getDeviceId() + "</span>"
+            : "<span>🆓 <b>Mode Gratis:</b> Sesi 1 Gratis • Sesi 2+ Pro (" + window._UJN_HARGA + "/30hr)</span><button type='button' onclick=\"window.bukaModalLangganan('Semua Sesi 2 ke Atas')\" style='background:#f59e0b;color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:0.72rem;font-weight:800;cursor:pointer;white-space:nowrap;'>🔓 Buka Pro</button>";
+          appEl.insertBefore(bar, appEl.firstChild);
+        }
+        if (status.aktif) return;
+
+        document.querySelectorAll(".list-menu button.list-item, .list-menu .list-item").forEach(function (btn) {
+          const teks = (btn.innerText || "").trim();
+          if (/^[A-E]\.\s/.test(teks) || btn.hasAttribute("data-opsi")) return;
+          const adalahSesi1 = /\b(sesi|paket)\s*0?1\b/i.test(teks);
+          const adalahBerbayar = /\b(sesi|paket)\s*([2-9]|[1-9][0-9]+)\b/i.test(teks) || /\b(uas\s*[12]|ujian\s+akhir|simulasi\s+cat\s+akbar|tryout\s+akbar)\b/i.test(teks);
+
+          if (adalahSesi1 && !btn.dataset.ujnGratis) {
+            btn.dataset.ujnGratis = "1";
+            const tag = document.createElement("span");
+            tag.style.cssText = "background:#dcfce7;color:#15803d;font-size:0.68rem;font-weight:800;padding:2px 7px;border-radius:12px;margin-left:6px;";
+            tag.textContent = "GRATIS";
+            btn.appendChild(tag);
+          } else if (adalahBerbayar && !btn.dataset.ujnLocked) {
+            btn.dataset.ujnLocked = "1";
+            btn.style.opacity = "0.88";
+            const tagPro = document.createElement("span");
+            tagPro.style.cssText = "background:#fef3c7;color:#b45309;border:1px solid #fcd34d;font-size:0.68rem;font-weight:800;padding:2px 7px;border-radius:12px;margin-left:6px;";
+            tagPro.textContent = "🔒 PRO";
+            btn.appendChild(tagPro);
+            btn.addEventListener("click", function (e) {
+              if (!window.cekStatusPro().aktif) {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                window.bukaModalLangganan((btn.innerText || "").replace("🔒 PRO", "").trim());
+              }
+            }, true);
+          }
+        });
+      }, 300);
+
+      // Panel Rahasia Admin: Klik 5x Logo/Banner Ujinalar (PIN: 10186)
+      let klik = 0, tmr = null;
+      document.addEventListener("click", function (e) {
+        if (!e.target || !e.target.closest("header, .header, .brand, img[src*='banner']")) return;
+        klik++;
+        clearTimeout(tmr);
+        tmr = setTimeout(function () { klik = 0; }, 1800);
+        if (klik >= 5) {
+          klik = 0;
+          if (prompt("Masukkan PIN Admin Ujinalar:") !== "10186") return alert("PIN Admin salah.");
+          const devPembeli = prompt("Masukkan ID Perangkat Pembeli (contoh: UJN-8492-A7):");
+          if (!devPembeli) return;
+          const durasi = prompt("Masa aktif dalam hari (ketik 30 untuk 1 bulan):", "30") || "30";
+          prompt("Kode Aktivasi " + durasi + " Hari untuk " + devPembeli.toUpperCase() + ":", window.buatKodeAktivasiAdmin(devPembeli, durasi));
+        }
+      });
+    })();
+  </script>
 </body>
 </html>
