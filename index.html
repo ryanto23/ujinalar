@@ -2321,8 +2321,10 @@
       let blokAudioPlayer = "";
       let teksTampil = teksMentah;
 
-          if (adalahListening) {
-        teksTampil = teksMentah;
+               if (adalahListening) {
+        const bagianSoal = teksMentah.split("Question:");
+        const naskahDialog = bagianSoal[0].replace("[AUDIO SCRIPT]", "").trim();
+        teksTampil = "Question: " + (bagianSoal[1] || "").trim();
         const sisaPutar = Math.max(0, 2 - (audioPutarCount[idxSoal] || 0));
 
         blokAudioPlayer = `
@@ -2333,9 +2335,14 @@
                 ${sisaPutar > 0 ? `🔊 Putar Audio (Sisa ${sisaPutar}x)` : "🔇 Batas Putar Habis (0x)"}
               </button>
               <button type="button" class="btn-back" style="flex:1; margin:0; padding:10px; font-size:0.88rem;" onclick="hentikanAudioToefl()">⏹️ Stop</button>
+              <button type="button" class="btn-back" style="width:100%; margin:4px 0 0 0; padding:7px; font-size:0.78rem; background:#e0e7ff; color:#3730a3;" onclick="const b=document.getElementById('box-transkrip-sesi');b.style.display=b.style.display==='none'?'block':'none';">📄 Tampilkan Teks (Jika Perangkat Tidak Bersuara)</button>
+            </div>
+            <div id="box-transkrip-sesi" style="display:none; margin-top:8px; padding:10px; background:#ffffff; border-radius:8px; border:1px dashed #818cf8; font-size:0.84rem; color:#1e293b; line-height:1.55;">
+              <b>🎧 Transkrip Percakapan:</b><br>${formatTeksEdu(naskahDialog)}
             </div>
           </div>`;
       }
+
 
            app().innerHTML = `
                <div class="form-box ujian-satu-layar">
