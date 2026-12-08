@@ -4392,5 +4392,248 @@
       }, 400);
     })();
   </script>
+  <style>
+    /* 1. PENYELARASAN HEADER ATAS (MENYATU DENGAN TEMA & SEJAJAR) */
+    header, .header, .top-bar, .navbar {
+      background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%) !important;
+      color: #ffffff !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.16) !important;
+    }
+    header *, .header *, .top-bar *, .navbar * {
+      vertical-align: middle;
+    }
+
+    /* 2. BANNER STATUS PAKET PRO RAMPING SATU BARIS (RESPONSIF SEMUA PERANGKAT) */
+    #badge-status-pro-ujn {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      padding: 6px 10px !important;
+      margin-bottom: 10px !important;
+      border-radius: 10px !important;
+      font-size: clamp(0.68rem, 2.5vw, 0.78rem) !important;
+      line-height: 1.25 !important;
+      white-space: nowrap !important;
+      overflow-x: auto !important;
+      scrollbar-width: none !important;
+    }
+    #badge-status-pro-ujn::-webkit-scrollbar {
+      display: none !important;
+    }
+    #badge-status-pro-ujn .ujn-pro-kiri {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    #badge-status-pro-ujn .ujn-pro-kanan {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
+    /* 3. FOOTER HAK CIPTA & PRIVACY POLICY (KHUSUS BERANDA) */
+    #footer-hak-cipta-ujn {
+      margin-top: 18px;
+      padding: 12px 10px 6px 10px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+      line-height: 1.5;
+    }
+    #footer-hak-cipta-ujn a {
+      color: #4f46e5;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    #footer-hak-cipta-ujn a:hover {
+      text-decoration: underline;
+    }
+  </style>
+
+  <script>
+    // ============================================================================
+    // PENGATUR BANNER PRO RAMPING (HANYA BERANDA) & FOOTER PRIVACY POLICY
+    // ============================================================================
+    (function () {
+      function sedangDiBeranda() {
+        const navAktif = document.querySelector(".nav-item.active, .tab-active, [aria-current='page']");
+        if (navAktif) {
+          const t = (navAktif.textContent || "").trim();
+          return /beranda|home/i.test(t);
+        }
+        const teks = document.body ? (document.body.innerText || "") : "";
+        const sedangKuis = document.querySelector(".ujian-satu-layar, #box-transkrip-darurat, #box-transkrip-sesi");
+        if (sedangKuis) return false;
+        return teks.indexOf("Selamat Datang") !== -1 || teks.indexOf("Pilih Jenjang") !== -1 || teks.indexOf("Ujian Akhir Mapel") !== -1;
+      }
+
+      window.bukaPrivacyPolicy = function () {
+        const lama = document.getElementById("modal-privacy-ujn");
+        if (lama) lama.remove();
+        const modal = document.createElement("div");
+        modal.id = "modal-privacy-ujn";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;";
+        modal.innerHTML =
+          '<div style="background:#fff;max-width:440px;width:100%;border-radius:16px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,0.28);border:1.5px solid #cbd5e1;text-align:left;max-height:86vh;overflow-y:auto;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+              '<h3 style="font-size:1rem;color:#1e1b4b;margin:0;">🔒 Privacy Policy — UjiNalar</h3>' +
+              '<button type="button" onclick="document.getElementById(\'modal-privacy-ujn\').remove()" style="background:#f1f5f9;border:none;border-radius:8px;padding:4px 9px;font-weight:800;cursor:pointer;color:#475569;">✕</button>' +
+            '</div>' +
+            '<div style="font-size:0.8rem;color:#475569;line-height:1.55;">' +
+              '<p style="margin-bottom:8px;"><b>1. Penyimpanan Data Lokal:</b> UjiNalar menyimpan riwayat nilai latihan, nama peserta sertifikat, ID Perangkat, dan status Paket Pro secara lokal di browser perangkat Anda (<i>LocalStorage</i>) tanpa mengirim data pribadi ke pihak ketiga.</p>' +
+              '<p style="margin-bottom:8px;"><b>2. Keamanan & Transaksi:</b> Aktivasi Paket Pro dilakukan secara langsung oleh pengguna dengan verifikasi kode unik per perangkat. Kami tidak pernah meminta kata sandi akun pribadi atau PIN perbankan Anda.</p>' +
+              '<p style="margin-bottom:8px;"><b>3. Hak Cipta Konten:</b> Seluruh soal latihan, pembahasan, desain sertifikat, dan sistem aplikasi dilindungi hak cipta <b>© 2026 UjiNalar Edukasi</b>.</p>' +
+              '<p style="margin:0;"><b>4. Kontak Resmi:</b> Pertanyaan terkait privasi maupun layanan pendidikan dapat menghubungi WhatsApp Admin resmi di <b>0899-9910-186</b>.</p>' +
+            '</div>' +
+          '</div>';
+        document.body.appendChild(modal);
+      };
+
+      setInterval(function () {
+        const appEl = document.getElementById("app-content");
+        if (!appEl) return;
+        const diBeranda = sedangDiBeranda();
+
+        // A. Atur Banner Status Pro: Ramping Satu Baris & HANYA muncul di Beranda
+        const bar = document.getElementById("badge-status-pro-ujn");
+        if (bar) {
+          if (!diBeranda) {
+            bar.style.setProperty("display", "none", "important");
+          } else {
+            bar.style.setProperty("display", "flex", "important");
+            const status = window.cekStatusPro ? window.cekStatusPro() : { aktif: false };
+            const dev = window.getDeviceId ? window.getDeviceId() : "";
+            const c = window._UJN_CFG || { harga: "Rp10.000", hari: 15 };
+            const kunciRender = status.aktif ? ("PRO_" + status.sisaHari + "_" + dev) : ("FREE_" + dev);
+
+            if (bar.dataset.ujnSlim !== kunciRender) {
+              bar.dataset.ujnSlim = kunciRender;
+              if (status.aktif) {
+                bar.innerHTML =
+                  '<span class="ujn-pro-kiri">👑 <b>PRO AKTIF</b> (' + status.sisaHari + ' hr)</span>' +
+                  '<span class="ujn-pro-kanan">' +
+                    '<code style="background:#bbf7d0;color:#14532d;padding:2px 6px;border-radius:6px;font-weight:800;font-size:0.72rem;">' + dev + '</code>' +
+                    '<button type="button" onclick="window.cadangkanAksesPro()" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:0.68rem;font-weight:800;cursor:pointer;">💾 Simpan</button>' +
+                  '</span>';
+              } else {
+                bar.innerHTML =
+                  '<span class="ujn-pro-kiri">🆓 <b>Sesi 1 Gratis</b> • Pro ' + c.harga + '/' + c.hari + 'hr</span>' +
+                  '<span class="ujn-pro-kanan">' +
+                    '<code style="background:#fef3c7;color:#92400e;padding:2px 5px;border-radius:6px;font-weight:700;font-size:0.68rem;">' + dev + '</code>' +
+                    '<button type="button" onclick="window.bukaModalLangganan(\'Semua Sesi 2 ke Atas\')" style="background:#f59e0b;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔓 Pro</button>' +
+                  '</span>';
+              }
+            }
+          }
+        }
+
+         <style>
+    /* FOOTER HAK CIPTA & PRIVACY POLICY RAPI (KHUSUS BERANDA) */
+    #footer-hak-cipta-ujn {
+      margin-top: 20px;
+      padding: 14px 12px 8px 12px;
+      border-top: 1px solid #e2e8f0;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #64748b;
+      line-height: 1.65;
+    }
+    #footer-hak-cipta-ujn .ujn-dev-credit {
+      color: #475569;
+      font-weight: 500;
+    }
+    #footer-hak-cipta-ujn .ujn-footer-links {
+      margin-top: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    #footer-hak-cipta-ujn button.ujn-link-btn {
+      background: #eef2ff;
+      color: #4f46e5;
+      border: 1px solid #c7d2fe;
+      border-radius: 20px;
+      padding: 3px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    #footer-hak-cipta-ujn button.ujn-link-btn:hover {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    #footer-hak-cipta-ujn a.ujn-wa-btn {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+      border-radius: 20px;
+      padding: 3px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    #footer-hak-cipta-ujn a.ujn-wa-btn:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+  </style>
+
+  <script>
+    (function () {
+      const TAHUN_SEKARANG = new Date().getFullYear();
+      const WA_RESMI = "628999910186";
+      const PESAN_WA = encodeURIComponent("Halo Rusdiyanto (Admin UjiNalar), saya ingin bertanya mengenai layanan & kebijakan aplikasi UjiNalar.");
+      const LINK_WA = "https://" + "wa.me/" + WA_RESMI + "?text=" + PESAN_WA;
+
+      // Pop-up Privacy Policy (Kebijakan Privasi) Lengkap + Tombol WhatsApp
+      window.bukaPrivacyPolicy = function () {
+        const lama = document.getElementById("modal-privacy-ujn");
+        if (lama) lama.remove();
+
+        const modal = document.createElement("div");
+        modal.id = "modal-privacy-ujn";
+        modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.72);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);";
+        modal.innerHTML =
+          '<div style="background:#ffffff;max-width:450px;width:100%;border-radius:18px;padding:20px;box-shadow:0 20px 45px rgba(0,0,0,0.28);border:1.5px solid #cbd5e1;text-align:left;max-height:88vh;overflow-y:auto;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;">' +
+              '<h3 style="font-size:1.02rem;color:#1e1b4b;margin:0;">🔒 Privacy Policy (Kebijakan Privasi)</h3>' +
+              '<button type="button" onclick="document.getElementById(\'modal-privacy-ujn\').remove()" style="background:#f1f5f9;border:none;border-radius:8px;padding:4px 10px;font-weight:800;cursor:pointer;color:#475569;">✕</button>' +
+            '</div>' +
+            '<div style="font-size:0.81rem;color:#475569;line-height:1.6;">' +
+              '<p style="margin-bottom:8px;"><b>1. Penyimpanan Data Lokal:</b> Aplikasi <b>UjiNalar</b> menyimpan riwayat skor latihan, nama peserta sertifikat, ID Perangkat, dan status langganan secara lokal di browser perangkat pengguna (<i>LocalStorage</i>) tanpa mengumpulkan atau menjual data pribadi ke pihak ketiga.</p>' +
+              '<p style="margin-bottom:8px;"><b>2. Keamanan Transaksi:</b> Pembayaran Paket Pro dilakukan secara transparan dengan aktivasi kode unik per perangkat. Pengembang tidak pernah meminta kata sandi akun, OTP, atau PIN perbankan pengguna.</p>' +
+              '<p style="margin-bottom:8px;"><b>3. Hak Cipta & Kepemilikan:</b> Seluruh bank soal, pembahasan, sistem evaluasi, dan desain sertifikat merupakan karya dan hak cipta <b>© ' + TAHUN_SEKARANG + ' UjiNalar — Dikembangkan oleh Rusdiyanto</b>.</p>' +
+              '<p style="margin-bottom:12px;"><b>4. Layanan Bantuan Resmi:</b> Apabila membutuhkan bantuan pemulihan akses, sertifikat, atau pertanyaan kebijakan privasi, silakan hubungi pengembang langsung melalui WhatsApp resmi di bawah ini.</p>' +
+            '</div>' +
+            '<a href="' + LINK_WA + '" target="_blank" style="display:block;text-align:center;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:700;font-size:0.84rem;padding:10px 14px;border-radius:10px;">💬 Hubungi Pengembang via WhatsApp (0899-9910-186)</a>' +
+          '</div>';
+        document.body.appendChild(modal);
+      };
+
+      // Perbarui isi footer secara otomatis agar tahun selalu mengikuti kalender & hanya tampil di Beranda
+      setInterval(function () {
+        const footer = document.getElementById("footer-hak-cipta-ujn");
+        if (!footer || footer.dataset.ujnUpdated === String(TAHUN_SEKARANG)) return;
+        footer.dataset.ujnUpdated = String(TAHUN_SEKARANG);
+        footer.innerHTML =
+          '<div>© ' + TAHUN_SEKARANG + ' <b>UjiNalar</b>. Hak Cipta Dilindungi.</div>' +
+          '<div class="ujn-dev-credit">Dikembangkan oleh <b>Rusdiyanto</b></div>' +
+          '<div class="ujn-footer-links">' +
+            '<button type="button" class="ujn-link-btn" onclick="window.bukaPrivacyPolicy()">🔒 Privacy Policy</button>' +
+            '<a href="' + LINK_WA + '" target="_blank" class="ujn-wa-btn">💬 Hubungi Admin</a>' +
+          '</div>';
+      }, 300);
+    })();
+  </script>
 </body>
 </html>
