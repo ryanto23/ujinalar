@@ -4337,5 +4337,60 @@
       });
     })();
   </script>
+  <script>
+    // ============================================================================
+    // FITUR CADANGKAN & PULIHKAN AKSES PAKET PRO MANDIRI
+    // ============================================================================
+    (function () {
+      // 1. Fungsi Salin Paket Cadangan (ID Perangkat + Kode Pro)
+      window.cadangkanAksesPro = function () {
+        try {
+          const data = JSON.parse(localStorage.getItem("ujn_pro_status") || "null");
+          if (!data || !data.kode) return alert("Paket Pro belum aktif di perangkat ini.");
+          const tokenBackup = window.getDeviceId() + "#" + data.kode;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(tokenBackup).catch(function () {});
+          }
+          prompt(
+            "SIMPAN KODE CADANGAN INI (ke WhatsApp / Catatan HP Anda).\nJika aplikasi terhapus, tempel kode lengkap ini di kolom Aktivasi untuk memulihkan akses gratis:",
+            tokenBackup
+          );
+        } catch (e) {}
+      };
+
+      // 2. Perluas fungsi aktifkanKodePro agar bisa menerima Kode Biasa MAUPUN Kode Cadangan (ID#PRO-...)
+      const aktifkanAsli = window.aktifkanKodePro;
+      window.aktifkanKodePro = function () {
+        const input = document.getElementById("input-kode-pro");
+        const mentah = String(input ? input.value : "").trim().toUpperCase();
+        if (mentah.indexOf("#") !== -1) {
+          const bagianBackup = mentah.split("#");
+          const idLama = (bagianBackup[0] || "").trim();
+          const kodePro = (bagianBackup[1] || "").trim();
+          if (/^UJN-\d{4}-[A-Z0-9]{4}$/.test(idLama) && kodePro.startsWith("PRO-")) {
+            localStorage.setItem("ujn_device_id", idLama);
+            if (input) input.value = kodePro;
+          }
+        }
+        if (typeof aktifkanAsli === "function") return aktifkanAsli();
+      };
+
+      // 3. Tambahkan tombol "💾 Cadangkan" pada lencana hijau PAKET PRO AKTIF
+      setInterval(function () {
+        const bar = document.getElementById("badge-status-pro-ujn");
+        if (!bar || document.getElementById("btn-backup-pro-ujn")) return;
+        const status = window.cekStatusPro ? window.cekStatusPro() : { aktif: false };
+        if (status.aktif) {
+          const btnBackup = document.createElement("button");
+          btnBackup.id = "btn-backup-pro-ujn";
+          btnBackup.type = "button";
+          btnBackup.onclick = window.cadangkanAksesPro;
+          btnBackup.style.cssText = "background:#16a34a;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:0.7rem;font-weight:800;cursor:pointer;white-space:nowrap;";
+          btnBackup.textContent = "💾 Cadangkan";
+          bar.appendChild(btnBackup);
+        }
+      }, 400);
+    })();
+  </script>
 </body>
 </html>
