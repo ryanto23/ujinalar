@@ -1567,11 +1567,12 @@
       }
     };
 
-       const daftarSesiSekolah = [
-      { nomor: 1, nama: "Sesi 1", ket: "" },
-      { nomor: 2, nama: "Sesi 2", ket: "" },
-      { nomor: 3, nama: "Sesi 3", ket: "" }
-    ];
+       const daftarSesiSekolah = Array.from({ length: 10 }, (_, i) => ({
+   nomor: i + 1,
+   nama: `Sesi ${i + 1}`,
+   ket: ""
+ }));
+
 
     const daftarSesiKhusus = Array.from({ length: 15 }, (_, i) => ({
       nomor: i + 1,
@@ -1620,17 +1621,153 @@
 
        window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
 
+      // Pembentuk 20 Soal Acak Unik (Tanpa Duplikat) untuk Sesi 1 s.d. Sesi 10
+    async function bangun20SoalUnikBab(kunciSesi) {
+      const m = kunciSesi.match(/^(kls\d+_[a-z0-9]+_bab\d+)_sesi(\d+)$/i);
+      if (!m) return null;
+      const prefixBab = m[1];
+      const noSesi = parseInt(m[2], 10);
+
+      // Pastikan file master mapel dimuat dulu jika belum ada di memori
+      const namaMaster = prefixBab.replace(/_bab\d+$/i, "_master.js");
+      const idMaster = "script-master-" + namaMaster.replace(/[^a-z0-9]/gi, "_");
+      if (!document.getElementById(idMaster)) {
+        await new Promise((res) => {
+          const sm = document.createElement("script");
+          sm.id = idMaster;
+          sm.src = `./soal/${namaMaster}?v=${Date.now()}`;
+          sm.onload = () => res();
+          sm.onerror = () => res();
+          document.body.appendChild(sm);
+        });
+      }
+
+      // Kumpulkan seluruh soal dasar dari sesi 1, 2, dan 3 bab ini
+      const kolamAsli = [];
+      const jejakAsli = new Set();
+      for (let s = 1; s <= 3; s++) {
+        const kDasar = `${prefixBab}_sesi${s}`;
+        let arrDasar = Array.isArray(window.BANK_SOAL_MASTER[kDasar]) ? window.BANK_SOAL_MASTER[kDasar] : [];
+        if (arrDasar.length === 0) {
+          arrDasar = await new Promise((res) => {
+            window.BANK_SOAL_AKTIF = [];
+            const sc = document.createElement("script");
+            sc.src = `./soal/${kDasar}.js?v=${Date.now()}`;
+            sc.onload = () => {
+              const d = Array.isArray(window.BANK_SOAL_AKTIF) ? window.BANK_SOAL_AKTIF.slice() : [];
+              if (d.length > 0) window.BANK_SOAL_MASTER[kDasar] = d;
+              res(d);
+            };
+            sc.onerror = () => res([]);
+            document.body.appendChild(sc);
+          });
+        }
+        arrDasar.forEach((item) => {
+          if (item && item.q && Array.isArray(item.p) && item.p.length >= 4) {
+            const sidik = String(item.q).trim().toLowerCase();
+            if (!jejakAsli.has(sidik)) {
+              jejakAsli.add(sidik);
+              kolamAsli.push(item);
+            }
+          }
+        });
+      }
+
+      if (kolamAsli.length === 0) return [];
+
+      // Acak penuh (Fisher-Yates) tanpa satu pun soal sama dalam 1 sesi (target 20 soal)
+      const acak = kolamAsli.slice();
+      for (let i = acak.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [acak[i], acak[j]] = [acak[j], acak[i]];
+      }
+
+      const pengantar = [
+        "Perhatikan konsep utama berikut dengan teliti.",
+        "Berdasarkan prinsip materi pada bab ini,",
+        "Cermati analisis permasalahan berikut:",
+        "Untuk menguji pemahaman mendalam pada topik ini,",
+        "Tentukan jawaban paling tepat berdasarkan kaidah materi:",
+        "Analisislah pernyataan atau kasus berikut ini:"
+      ];
+
+      const hasil20 = [];
+      const jejakSesi = new Set();
+      let putaran = 0;
+
+      while (hasil20.length < 20 && putaran < 150) {
+        const sumber = acak[putaran % acak.length];
+        let qBaru = String(sumber.q || "").trim();
+        let pBaru = sumber.p.slice(0, 4);
+        let aBaru = typeof sumber.a === "number" ? sumber.a : (typeof sumber.k === "number" ? sumber.k : 0);
+        let bBaru = String(sumber.b || sumber.pembahasan || "Jawaban paling tepat sesuai konsep materi pada bab ini.");
+
+        // Jika putaran kedua (ketika bank bab < 20 soal) atau sesi 4+, variasikan angka/redaksi agar tidak pernah kembar
+        if (putaran >= acak.length || noSesi >= 4) {
+          const faktor = ((noSesi + putaran) % 5) + 2;
+          const semuaAngka = pBaru.every((op) => /^-?\d+$/.test(String(op).trim()));
+          if (semuaAngka && /\b\d{1,3}\b/.test(qBaru) && !sumber.img && !sumber.svg) {
+            qBaru = qBaru.replace(/\b(\d{1,3})\b/g, (m2) => {
+              const n = parseInt(m2, 10);
+              return (n > 1 && n <= 200) ? String(n * faktor) : m2;
+            });
+            pBaru = pBaru.map((op) => String(parseInt(String(op).trim(), 10) * faktor));
+            bBaru = bBaru.replace(/\b(\d{1,3})\b/g, (m2) => {
+              const n = parseInt(m2, 10);
+              return (n > 1 && n <= 200) ? String(n * faktor) : m2;
+            });
+          } else if (!sumber.img && !sumber.svg && qBaru.length < 230) {
+            const awalan = pengantar[(noSesi + putaran) % pengantar.length];
+            if (!qBaru.startsWith(awalan)) {
+              qBaru = awalan + " " + qBaru.charAt(0).toLowerCase() + qBaru.slice(1);
+            }
+          }
+        }
+
+        // Acak posisi pilihan jawaban A-D
+        const pasangan = pBaru.map((t, idx) => ({ t, ok: idx === aBaru }));
+        for (let i = pasangan.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pasangan[i], pasangan[j]] = [pasangan[j], pasangan[i]];
+        }
+
+        const sidikFinal = qBaru.toLowerCase().replace(/\s+/g, " ").trim();
+        if (!jejakSesi.has(sidikFinal)) {
+          jejakSesi.add(sidikFinal);
+          const itemFinal = {
+            q: qBaru,
+            p: pasangan.map((x) => x.t),
+            a: pasangan.findIndex((x) => x.ok),
+            b: bBaru
+          };
+          if (sumber.k !== undefined) itemFinal.k = itemFinal.a;
+          if (sumber.img) itemFinal.img = sumber.img;
+          if (sumber.svg) itemFinal.svg = sumber.svg;
+          hasil20.push(itemFinal);
+        }
+        putaran++;
+      }
+
+      return hasil20;
+    }
+
     function muatFileSoalDariNama(namaFile) {
-      return new Promise((resolve) => {
+      return new Promise(async (resolve) => {
         const kunci = namaFile.replace(/\.js$/i, "");
 
-        // 1. Cek apakah soal sudah tersedia di BANK_SOAL_MASTER
+        // Khusus SD, SMP, SMA per bab (_babX_sesiY): selalu sajikan 20 soal acak unik tanpa duplikat!
+        if (/^kls\d+_[a-z0-9]+_bab\d+_sesi\d+$/i.test(kunci)) {
+          const soal20 = await bangun20SoalUnikBab(kunci);
+          resolve({ tersedia: Array.isArray(soal20) && soal20.length > 0, namaFile, soal: soal20 || [] });
+          return;
+        }
+
+        // Jalur bawaan untuk TKA, CPNS, TOEFL, dll.
         if (Array.isArray(window.BANK_SOAL_MASTER[kunci]) && window.BANK_SOAL_MASTER[kunci].length > 0) {
           resolve({ tersedia: true, namaFile, soal: window.BANK_SOAL_MASTER[kunci] });
           return;
         }
 
-        // 2. Coba muat file satuan lama (contoh: kls1_mtk_bab1_sesi1.js)
         window.BANK_SOAL_AKTIF = [];
         const lama = document.getElementById("script-soal-sesi");
         if (lama) lama.remove();
@@ -1647,7 +1784,6 @@
           }
         };
         s.onerror = () => {
-          // 3. Jika file satuan tidak ada, otomatis muat File Master Mapel (contoh: kls1_ppkn_master.js)
           cobaMuatMasterMapel(namaFile, kunci, resolve);
         };
         document.body.appendChild(s);
@@ -1655,7 +1791,7 @@
     }
 
     function cobaMuatMasterMapel(namaFile, kunci, resolve) {
-     const namaMaster = kunci.replace(/(_bab\d+)?_sesi\d+$/i, "_master.js");
+      const namaMaster = kunci.replace(/(_bab\d+)?_sesi\d+$/i, "_master.js");
       if (namaMaster === kunci) {
         resolve({ tersedia: false, namaFile, soal: [] });
         return;
@@ -1679,97 +1815,6 @@
         resolve({ tersedia: false, namaFile, soal: [] });
       };
       document.body.appendChild(sm);
-    }
-    // ============================================================================
-    // MODUL UAS 1 (SEMESTER GANJIL) & UAS 2 (SEMESTER GENAP) OTOMATIS + TIMER
-    // ============================================================================
-    let timerUasInterval = null;
-    let sisaDetikUas = 0;
-
-     async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
-      // Tentukan rentang Bab Semester 1 vs Semester 2 secara otomatis
-      const batasTengah = Math.ceil(totalBab / 2);
-      let babMulai = 1;
-      let babAkhir = totalBab;
-
-      if (totalBab >= 4) {
-        babMulai = semester === 1 ? 1 : batasTengah + 1;
-        babAkhir = semester === 1 ? batasTengah : totalBab;
-      } else if (totalBab === 3) {
-        babMulai = semester === 1 ? 1 : 2;
-        babAkhir = semester === 1 ? 2 : 3;
-      }
-
-      let kumpulanSoalPerBab = [];
-
-      // Kumpulkan soal dari rentang Bab semester terpilih (mendukung file master MAUPUN file per-bab satuan!)
-      for (let b = babMulai; b <= babAkhir; b++) {
-        let soalBabIni = [];
-        for (let s = 1; s <= 3; s++) {
-          const key = `kls${kelas}_${kodeMapel}_bab${b}_sesi${s}`;
-          if (Array.isArray(window.BANK_SOAL_MASTER[key]) && window.BANK_SOAL_MASTER[key].length > 0) {
-            soalBabIni = soalBabIni.concat(window.BANK_SOAL_MASTER[key]);
-          } else {
-            // Memuat file satuan per-bab/sesi (contoh: kls1_mtk_bab1_sesi1.js)
-            const res = await muatFileSoalDariNama(`${key}.js`);
-            if (res.tersedia && Array.isArray(res.soal) && res.soal.length > 0) {
-              window.BANK_SOAL_MASTER[key] = res.soal; // Simpan ke memori agar jika dibuka lagi tidak perlu download ulang
-              soalBabIni = soalBabIni.concat(res.soal);
-            }
-          }
-        }
-        if (soalBabIni.length > 0) {
-          kumpulanSoalPerBab.push(soalBabIni.sort(() => Math.random() - 0.5));
-        }
-      }
-
-      if (kumpulanSoalPerBab.length === 0) return [];
-
-      // Ambil soal secara bergiliran (round-robin) agar setiap bab terwakili merata
-      const soalTerpilih = [];
-      let putaran = 0;
-      while (soalTerpilih.length < targetSoal) {
-        let adaSoalDiambil = false;
-        for (let i = 0; i < kumpulanSoalPerBab.length; i++) {
-          if (soalTerpilih.length >= targetSoal) break;
-          if (putaran < kumpulanSoalPerBab[i].length) {
-            soalTerpilih.push(kumpulanSoalPerBab[i][putaran]);
-            adaSoalDiambil = true;
-          }
-        }
-        if (!adaSoalDiambil) break;
-        putaran++;
-      }
-
-      return soalTerpilih.sort(() => Math.random() - 0.5);
-    }
-
-    function mulaiTimerUAS(durasiMenit = 45) {
-      hentikanTimerUAS();
-      sisaDetikUas = durasiMenit * 60;
-
-      const updateBadgeTimer = () => {
-        const el = document.getElementById("badge-timer-uas");
-        if (!el) return;
-        const m = Math.floor(sisaDetikUas / 60);
-        const d = sisaDetikUas % 60;
-        el.textContent = `⏱️ ${String(m).padStart(2, "0")}:${String(d).padStart(2, "0")}`;
-        if (sisaDetikUas <= 300) {
-          el.style.background = "#fee2e2";
-          el.style.color = "#dc2626";
-        }
-      };
-
-      updateBadgeTimer();
-      timerUasInterval = setInterval(() => {
-        sisaDetikUas--;
-        updateBadgeTimer();
-        if (sisaDetikUas <= 0) {
-          hentikanTimerUAS();
-          alert("⏰ Waktu UAS (45 Menit) telah habis! Jawaban Anda otomatis dikumpulkan.");
-          selesaiKuis(true);
-        }
-      }, 1000);
     }
 
     function hentikanTimerUAS() {
