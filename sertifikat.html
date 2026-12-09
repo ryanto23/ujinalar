@@ -72,12 +72,41 @@
    display: block;
  }
 
-    @media print {
-      body { background: #fff; padding: 0; }
-      .toolbar, #banner-verifikasi { display: none !important; }
-      .wadah-kanvas { box-shadow: none; max-width: 100%; }
-      @page { size: landscape; margin: 5mm; }
+       @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0mm;
+      }
+      html, body {
+        width: 297mm;
+        height: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+      }
+      .toolbar, #banner-verifikasi {
+        display: none !important;
+      }
+      .wadah-kanvas {
+        width: 297mm !important;
+        height: 210mm !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+      }
+      #kanvas-sertifikat {
+        width: 297mm !important;
+        height: 210mm !important;
+        max-width: 297mm !important;
+        max-height: 210mm !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        object-fit: contain;
+      }
     }
+
   </style>
 </head>
 <body>
