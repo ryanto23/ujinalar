@@ -1819,6 +1819,86 @@
 
     let timerUasInterval = null;
     let sisaDetikUas = 0;
+    async function buatSoalUAS(kelas, kodeMapel, totalBab, semester = 1, targetSoal = 30) {
+      // 1. Pastikan file master mapel dimuat lebih dulu
+      const namaMaster = `kls${kelas}_${kodeMapel}_master.js`;
+      const idMaster = "script-master-" + namaMaster.replace(/[^a-z0-9]/gi, "_");
+      if (!document.getElementById(idMaster)) {
+        await new Promise((res) => {
+          const sm = document.createElement("script");
+          sm.id = idMaster;
+          sm.src = `./soal/${namaMaster}?v=${Date.now()}`;
+          sm.onload = () => res();
+          sm.onerror = () => res();
+          document.body.appendChild(sm);
+        });
+      }
+
+      // 2. Tentukan rentang Bab Semester 1 vs Semester 2
+      const batasTengah = Math.ceil(totalBab / 2);
+      let babMulai = 1;
+      let babAkhir = totalBab;
+
+      if (totalBab >= 4) {
+        babMulai = semester === 1 ? 1 : batasTengah + 1;
+        babAkhir = semester === 1 ? batasTengah : totalBab;
+      } else if (totalBab === 3) {
+        babMulai = semester === 1 ? 1 : 2;
+        babAkhir = semester === 1 ? 2 : 3;
+      }
+
+      let kumpulanSoalPerBab = [];
+
+      // 3. Kumpulkan soal dari tiap bab (mendukung file master & ekspansi 20 soal/sesi)
+      for (let b = babMulai; b <= babAkhir; b++) {
+        let soalBabIni = [];
+        for (let s = 1; s <= 3; s++) {
+          const key = `kls${kelas}_${kodeMapel}_bab${b}_sesi${s}`;
+          if (Array.isArray(window.BANK_SOAL_MASTER[key]) && window.BANK_SOAL_MASTER[key].length > 0) {
+            soalBabIni = soalBabIni.concat(window.BANK_SOAL_MASTER[key]);
+          } else {
+            const soal20 = await bangun20SoalUnikBab(key);
+            if (Array.isArray(soal20) && soal20.length > 0) {
+              soalBabIni = soalBabIni.concat(soal20);
+            }
+          }
+        }
+        // Tambahkan variasi sesi 4 bila butuh cadangan soal untuk Ujian Akhir 100 Soal
+        if (soalBabIni.length > 0 && soalBabIni.length < 30) {
+          const ekstra = await bangun20SoalUnikBab(`kls${kelas}_${kodeMapel}_bab${b}_sesi4`);
+          if (Array.isArray(ekstra)) soalBabIni = soalBabIni.concat(ekstra);
+        }
+        if (soalBabIni.length > 0) {
+          kumpulanSoalPerBab.push(soalBabIni.sort(() => Math.random() - 0.5));
+        }
+      }
+
+      if (kumpulanSoalPerBab.length === 0) return [];
+
+      // 4. Ambil soal merata antar-bab (round-robin) tanpa duplikat
+      const soalTerpilih = [];
+      const jejakUas = new Set();
+      let putaran = 0;
+      while (soalTerpilih.length < targetSoal && putaran < 80) {
+        let adaSoalDiambil = false;
+        for (let i = 0; i < kumpulanSoalPerBab.length; i++) {
+          if (soalTerpilih.length >= targetSoal) break;
+          if (putaran < kumpulanSoalPerBab[i].length) {
+            const kandidat = kumpulanSoalPerBab[i][putaran];
+            const sidik = String(kandidat.q || "").trim().toLowerCase();
+            if (!jejakUas.has(sidik)) {
+              jejakUas.add(sidik);
+              soalTerpilih.push(kandidat);
+            }
+            adaSoalDiambil = true;
+          }
+        }
+        if (!adaSoalDiambil) break;
+        putaran++;
+      }
+
+      return soalTerpilih.sort(() => Math.random() - 0.5);
+    }
 
     function hentikanTimerUAS() {
       if (timerUasInterval) {
@@ -2129,8 +2209,8 @@
         return;
       }
 
-      const targetMaks = sesi.tipe === "uas" ? 30 : 20;
-      const jumlahTampil = Math.min(bankSoalMentah.length, targetMaks);
+    const targetMaks = sesi.tipe === "uas" ? 30 : (bankSoalMentah.length > 20 ? bankSoalMentah.length : 20);
+       const jumlahTampil = Math.min(bankSoalMentah.length, targetMaks);
       const infoWaktu = sesi.tipe === "uas" ? `<br>Waktu Pengerjaan: <b>45 Menit (Hitung Mundur)</b>` : "";
 
       app().innerHTML = `
