@@ -1906,6 +1906,33 @@
         timerUasInterval = null;
       }
     }
+    function mulaiTimerUAS(durasiMenit = 45) {
+      hentikanTimerUAS();
+      sisaDetikUas = durasiMenit * 60;
+
+      const updateBadgeTimer = () => {
+        const el = document.getElementById("badge-timer-uas");
+        if (!el) return;
+        const m = Math.floor(sisaDetikUas / 60);
+        const d = sisaDetikUas % 60;
+        el.textContent = `⏱️ ${String(m).padStart(2, "0")}:${String(d).padStart(2, "0")}`;
+        if (sisaDetikUas <= 300) {
+          el.style.background = "#fee2e2";
+          el.style.color = "#dc2626";
+        }
+      };
+
+      updateBadgeTimer();
+      timerUasInterval = setInterval(() => {
+        sisaDetikUas--;
+        updateBadgeTimer();
+        if (sisaDetikUas <= 0) {
+          hentikanTimerUAS();
+          alert("⏰ Waktu UAS (45 Menit) telah habis! Jawaban Anda otomatis dikumpulkan.");
+          selesaiKuis(true);
+        }
+      }, 1000);
+    }
 
     async function siapkanUASSekolah(semester) {
       const dKelas = kurikulumSekolah[sesi.jenjang].kelas[sesi.nomorKelas];
