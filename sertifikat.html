@@ -343,22 +343,48 @@
       ctx.font = "bold 16px sans-serif";
       ctx.fillText("Founder & Pengelola Ujinalar Edukasi", 1065, 748);
 
-               // 10. Stempel Resmi Lembaga (Posisi Ideal di Area Pengesahan Kanan)
+                    // 10. Stempel Resmi Lembaga (Ukuran Stempel Basah Asli ~3,8 cm & Tinta Biru-Ungu Pekat)
       const elStempel = document.getElementById("sumber-stempel");
       if (elStempel && elStempel.complete && elStempel.naturalWidth > 0) {
         const sisi = Math.min(elStempel.naturalWidth, elStempel.naturalHeight);
         const sx = (elStempel.naturalWidth - sisi) / 2;
         const sy = (elStempel.naturalHeight - sisi) / 2;
 
+        // Olah warna gambar stempel menjadi tinta biru-ungu stempel basah asli (#24288a)
+        const cStempel = document.createElement("canvas");
+        cStempel.width = 240;
+        cStempel.height = 240;
+        const sCtx = cStempel.getContext("2d");
+        sCtx.drawImage(elStempel, sx, sy, sisi, sisi, 0, 0, 240, 240);
+
+        try {
+          const imgData = sCtx.getImageData(0, 0, 240, 240);
+          const d = imgData.data;
+          for (let i = 0; i < d.length; i += 4) {
+            const kecerahan = (d[i] + d[i + 1] + d[i + 2]) / 3;
+            if (d[i + 3] > 20 && kecerahan < 235) {
+              // Ubah bagian garis/huruf stempel menjadi biru-ungu tinta basah (#24288a)
+              const pekat = Math.min(255, Math.round((245 - kecerahan) * 1.45));
+              d[i] = 36;      // R
+              d[i + 1] = 40;  // G
+              d[i + 2] = 138; // B (Biru-Ungu Stempel Basah)
+              d[i + 3] = Math.max(d[i + 3] > 180 ? pekat : d[i + 3], 170);
+            } else {
+              // Jadikan latar belakang stempel 100% transparan
+              d[i + 3] = 0;
+            }
+          }
+          sCtx.putImageData(imgData, 0, 0);
+        } catch (e) {}
+
         ctx.save();
-        ctx.translate(855, 672); // Digeser ke kanan atas agar tidak menabrak M.Pd. & Founder
-        ctx.rotate(-0.14);
-        ctx.globalAlpha = 0.65;
+        ctx.translate(825, 678); // Posisi menumpuk sebagian kiri tanda tangan seperti stempel basah asli
+        ctx.rotate(-0.15);
+        ctx.globalAlpha = 0.88;
         ctx.globalCompositeOperation = "multiply";
-        ctx.drawImage(elStempel, sx, sy, sisi, sisi, -48, -48, 96, 96);
+        ctx.drawImage(cStempel, -82, -82, 164, 164); // Ukuran 164x164 px (~3,8 cm saat diprint A4)
         ctx.restore();
       }
-    }
 
 
     const imgEl = document.getElementById("sumber-logo");
