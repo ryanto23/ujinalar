@@ -1817,6 +1817,9 @@
       document.body.appendChild(sm);
     }
 
+    let timerUasInterval = null;
+    let sisaDetikUas = 0;
+
     function hentikanTimerUAS() {
       if (timerUasInterval) {
         clearInterval(timerUasInterval);
