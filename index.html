@@ -4374,22 +4374,6 @@
         }
         if (typeof aktifkanAsli === "function") return aktifkanAsli();
       };
-
-      // 3. Tambahkan tombol "💾 Cadangkan" pada lencana hijau PAKET PRO AKTIF
-      setInterval(function () {
-        const bar = document.getElementById("badge-status-pro-ujn");
-        if (!bar || document.getElementById("btn-backup-pro-ujn")) return;
-        const status = window.cekStatusPro ? window.cekStatusPro() : { aktif: false };
-        if (status.aktif) {
-          const btnBackup = document.createElement("button");
-          btnBackup.id = "btn-backup-pro-ujn";
-          btnBackup.type = "button";
-          btnBackup.onclick = window.cadangkanAksesPro;
-          btnBackup.style.cssText = "background:#16a34a;color:#fff;border:none;border-radius:6px;padding:3px 8px;font-size:0.7rem;font-weight:800;cursor:pointer;white-space:nowrap;";
-          btnBackup.textContent = "💾 Cadangkan";
-          bar.appendChild(btnBackup);
-        }
-      }, 400);
     })();
   </script>
    <style>
