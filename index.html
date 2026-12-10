@@ -4753,5 +4753,193 @@
       }, 250);
     })();
   </script>
+  <style>
+    /* 1. Kosongkan area di bawah BISMILLAH */
+    #badge-status-pro-ujn {
+      display: none !important;
+    }
+
+    /* 2. Kartu Keanggotaan Tunggal Ramping (Pas 1 Layar Penuh Semua Perangkat) */
+    #kartu-paket-beranda-ujn {
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin: 8px 0;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .ujn-tier-free {
+      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #1e293b;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
+    }
+    .ujn-tier-15h {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 1.5px solid #7dd3fc;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+    }
+    .ujn-tier-30h {
+      background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+    .ujn-tier-180h {
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #c026d3 100%);
+      color: #ffffff;
+      border: 1.5px solid #e879f9;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    }
+    .ujn-tier-365h {
+      background: linear-gradient(135deg, #090d16 0%, #1e1b4b 55%, #422006 100%);
+      color: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .ujn-tier-bg-icon {
+      position: absolute;
+      right: 8px;
+      top: 4px;
+      font-size: 3rem;
+      opacity: 0.15;
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+
+  <script>
+    (function () {
+      function deteksiTierPaket(status) {
+        if (!status || !status.aktif) {
+          return {
+            kelasCss: "ujn-tier-free",
+            ikonBesar: "🎓",
+            lencana: "🆓 REGULER GRATIS (Rp0)",
+            warnaLencana: "background:#cbd5e1;color:#1e293b;",
+            judul: "Akses Dasar Sesi 1 Semua Mapel",
+            deskripsi: "Gratis penuh Sesi 1 / Paket 1 di semua jenjang (SD–SMA, TKA, CPNS, TOEFL) + pembahasan.",
+            warnaTeksSub: "#475569",
+            gratis: true
+          };
+        }
+        const sisa = parseInt(status.sisaHari || 15, 10);
+        if (sisa <= 15) {
+          return {
+            kelasCss: "ujn-tier-15h",
+            ikonBesar: "⚡",
+            lencana: "⚡ PAKET PRO 15 HARI",
+            warnaLencana: "background:rgba(255,255,255,0.22);color:#ffffff;",
+            judul: "Akselerasi Belajar Intensif",
+            deskripsi: "Semua Sesi 2–10 (200 soal/bab), UAS 1 & 2, serta Tryout terbuka penuh.",
+            warnaTeksSub: "#e0f2fe",
+            gratis: false
+          };
+        } else if (sisa <= 30) {
+          return {
+            kelasCss: "ujn-tier-30h",
+            ikonBesar: "⭐",
+            lencana: "⭐ PAKET PRO 30 HARI",
+            warnaLencana: "background:rgba(255,255,255,0.22);color:#ffffff;",
+            judul: "Member Pro Bulanan Penuh",
+            deskripsi: "Akses 1 bulan penuh ribuan soal acak, simulasi berwaktu, & sertifikat A4.",
+            warnaTeksSub: "#d1fae5",
+            gratis: false
+          };
+        } else if (sisa <= 180) {
+          return {
+            kelasCss: "ujn-tier-180h",
+            ikonBesar: "💎",
+            lencana: "💎 PAKET VIP 6 BULAN",
+            warnaLencana: "background:rgba(255,255,255,0.22);color:#ffffff;",
+            judul: "VIP Akademik 1 Semester",
+            deskripsi: "Pendamping 180 hari untuk Ujian Akhir 100 Soal, TKA, CPNS, & TOEFL ITP.",
+            warnaTeksSub: "#f3e8ff",
+            gratis: false
+          };
+        } else {
+          return {
+            kelasCss: "ujn-tier-365h",
+            ikonBesar: "👑",
+            lencana: "👑 VVIP PLATINUM 1 TAHUN",
+            warnaLencana: "background:linear-gradient(90deg,#f59e0b,#d97706);color:#ffffff;",
+            judul: "Member Eksklusif Sepanjang Tahun",
+            deskripsi: "Akses tertinggi 365 hari tanpa batas ke seluruh bank soal & sertifikat resmi.",
+            warnaTeksSub: "#fde68a",
+            gratis: false
+          };
+        }
+      }
+
+      setInterval(function () {
+        const appEl = document.getElementById("app-content");
+        if (!appEl) return;
+
+        const topBar = document.getElementById("badge-status-pro-ujn");
+        if (topBar) topBar.style.setProperty("display", "none", "important");
+
+        const semuaDiv = appEl.querySelectorAll("div");
+        let kartuXp = null;
+        for (let i = 0; i < semuaDiv.length; i++) {
+          const el = semuaDiv[i];
+          if (el.id === "kartu-paket-beranda-ujn") continue;
+          const txt = el.innerText || "";
+          if (txt.indexOf("LEVEL 1") !== -1 && txt.indexOf("Total XP") !== -1 && el.children.length >= 2 && el.children.length <= 5) {
+            kartuXp = el;
+            break;
+          }
+        }
+        if (!kartuXp) return;
+
+        const status = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
+        const dev = typeof window.getDeviceId === "function" ? window.getDeviceId() : "UJN-0000";
+        const tier = deteksiTierPaket(status);
+        const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE") + "_" + dev;
+
+        let kartu = document.getElementById("kartu-paket-beranda-ujn");
+        if (!kartu) {
+          kartu = document.createElement("div");
+          kartu.id = "kartu-paket-beranda-ujn";
+          kartuXp.parentNode.insertBefore(kartu, kartuXp);
+        }
+        kartuXp.style.display = "none";
+
+        if (kartu.dataset.kunciRender === kunciRender) return;
+        kartu.dataset.kunciRender = kunciRender;
+        kartu.className = tier.kelasCss;
+
+        const infoSisaKecil = tier.gratis
+          ? ""
+          : '<span style="font-size:0.64rem;opacity:0.9;font-weight:700;">• Sisa ' + status.sisaHari + ' hr</span>';
+
+        const barisBawahHtml = tier.gratis
+          ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(15,23,42,0.14);">' +
+              '<span style="font-size:0.69rem;font-weight:700;color:#475569;">ID: <code style="font-family:monospace;font-weight:900;color:#0f172a;">' + dev + '</code></span>' +
+              '<button type="button" onclick="window.bukaModalLangganan(\'Semua Sesi 2 ke Atas\')" style="background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:none;border-radius:8px;padding:5px 11px;font-size:0.72rem;font-weight:800;cursor:pointer;">🚀 Upgrade Pro</button>' +
+            '</div>'
+          : '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
+              '<span style="font-family:monospace;font-size:0.7rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
+              '<div style="display:flex;gap:5px;">' +
+                '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">💾 Simpan</button>' +
+                '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Paket</button>' +
+              '</div>' +
+            '</div>';
+
+        kartu.innerHTML =
+          '<div class="ujn-tier-bg-icon">' + tier.ikonBesar + '</div>' +
+          '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
+            '<span style="' + tier.warnaLencana + 'font-size:0.64rem;font-weight:900;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;">' + tier.lencana + '</span>' +
+            infoSisaKecil +
+          '</div>' +
+          '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
+          '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
+          barisBawahHtml;
+      }, 250);
+    })();
+  </script>
 </body>
 </html>
