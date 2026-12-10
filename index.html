@@ -4845,10 +4845,11 @@
         }
       }
 
-      setInterval(function () {
+           function perbaruiKartuPaketBeranda() {
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
+        // Temukan kartu Level / XP bawaan di Beranda
         const semuaDiv = appEl.querySelectorAll("div");
         let kartuXp = null;
         for (let i = 0; i < semuaDiv.length; i++) {
@@ -4862,6 +4863,9 @@
         }
         if (!kartuXp) return;
 
+        // Langsung sembunyikan kartu XP bawaan seketika (0 ms) sebelum sempat terlihat
+        kartuXp.style.setProperty("display", "none", "important");
+
         const status = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
         const dev = typeof window.getDeviceId === "function" ? window.getDeviceId() : "UJN-0000";
         const tier = deteksiTierPaket(status);
@@ -4873,7 +4877,6 @@
           kartu.id = "kartu-paket-beranda-ujn";
           kartuXp.parentNode.insertBefore(kartu, kartuXp);
         }
-        kartuXp.style.display = "none";
 
         if (kartu.dataset.kunciRender === kunciRender) return;
         kartu.dataset.kunciRender = kunciRender;
@@ -4905,7 +4908,12 @@
           '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
           '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
           barisBawahHtml;
-      }, 250);
+      }
+
+      // Jalankan seketika setiap kali DOM berubah (0 ms tanpa jeda kedip)
+      perbaruiKartuPaketBeranda();
+      const pengamatBeranda = new MutationObserver(perbaruiKartuPaketBeranda);
+      pengamatBeranda.observe(document.body, { childList: true, subtree: true });
     })();
   </script>
 </body>
