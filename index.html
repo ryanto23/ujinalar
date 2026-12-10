@@ -4377,13 +4377,13 @@
   </script>
   <script>
     (function () {
-           window._PILIHAN_PAKET_UJN = [
-        { id: "15h", label: "15 Hari", hari: 15, harga: "Rp10.000", tag: "Hemat" },
-        { id: "30h", label: "30 Hari (1 Bln)", hari: 30, harga: "Rp15.000", tag: "Populer" },
-        { id: "180h", label: "6 Bulan (180 Hr)", hari: 180, harga: "Rp50.000", tag: "Diskon 58%" },
-        { id: "365h", label: "1 Tahun (365 Hr)", hari: 365, harga: "Rp100.000", tag: "Super Hemat" }
+               window._PILIHAN_PAKET_UJN = [
+        { id: "15h", label: "Paket 1 • 15 Hari", hari: 15, harga: "Rp10.000", tag: "Hemat" },
+        { id: "30h", label: "Paket 2 • 30 Hari", hari: 30, harga: "Rp15.000", tag: "Populer" },
+        { id: "180h", label: "Paket 3 • 6 Bulan", hari: 180, harga: "Rp60.000", tag: "Diskon 50%" },
+        { id: "365h", label: "Paket 4 • 1 Tahun", hari: 365, harga: "Rp100.000", tag: "Super Hemat" }
       ];
-      window._PAKET_TERPILIH_ID = "15h";
+      window._PAKET_TERPILIH_ID = "";
 
       window.pilihPaketLangganan = function (idPaket) {
         window._PAKET_TERPILIH_ID = idPaket;
@@ -4391,7 +4391,7 @@
         const dev = window.getDeviceId();
         const c = window._UJN_CFG;
 
-        // Sorot tombol paket yang sedang dipilih
+        // Sorot tombol paket yang dipilih
         window._PILIHAN_PAKET_UJN.forEach(function (p) {
           const el = document.getElementById("btn-paket-" + p.id);
           if (!el) return;
@@ -4404,12 +4404,15 @@
           }
         });
 
-        // Perbarui tampilan nominal transfer & link WhatsApp otomatis
+        // Tampilkan metode pembayaran Bank Jatim & tombol WhatsApp setelah paket dipilih
+        const areaBayar = document.getElementById("area-pembayaran-ujn");
+        if (areaBayar) areaBayar.style.display = "block";
+
         const elNom = document.getElementById("txt-nominal-transfer");
         if (elNom) elNom.textContent = paket.harga;
 
         const pesanWa = encodeURIComponent(
-          "Halo Admin Ujinalar, saya sudah transfer *" + paket.harga + "* untuk aktivasi Paket Pro *" + paket.label + " (" + paket.hari + " Hari)*.\n\n" +
+          "Halo Admin Ujinalar, saya sudah transfer *" + paket.harga + "* untuk aktivasi *" + paket.label + " (" + paket.hari + " Hari)*.\n\n" +
           "ID Perangkat: *" + dev + "*\n" +
           "Tujuan Transfer: " + c.bank + " - " + c.norek + " a.n. " + c.an + "\n\n" +
           "(Saya lampirkan bukti transfernya di chat ini. Mohon kirimkan Kode Aktivasinya, terima kasih.)"
@@ -4421,14 +4424,14 @@
       window.bukaModalLangganan = function (namaSesi) {
         const lama = document.getElementById("modal-paywall-ujn");
         if (lama) lama.remove();
-        const dev = window.getDeviceId();
+        window._PAKET_TERPILIH_ID = "";
         const c = window._UJN_CFG;
 
         const gridPaketHtml = window._PILIHAN_PAKET_UJN.map(function (p) {
-          return '<button type="button" id="btn-paket-' + p.id + '" onclick="window.pilihPaketLangganan(\'' + p.id + '\')" style="text-align:left;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#ffffff;cursor:pointer;position:relative;">' +
+          return '<button type="button" id="btn-paket-' + p.id + '" onclick="window.pilihPaketLangganan(\'' + p.id + '\')" style="text-align:left;padding:8px 10px;border-radius:10px;border:1.5px solid #cbd5e1;background:#ffffff;cursor:pointer;">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
-              '<span style="font-size:0.76rem;font-weight:800;color:#1e1b4b;">' + p.label + '</span>' +
-              '<span style="font-size:0.62rem;font-weight:800;background:#fef3c7;color:#b45309;padding:1px 5px;border-radius:6px;">' + p.tag + '</span>' +
+              '<span style="font-size:0.74rem;font-weight:800;color:#1e1b4b;">' + p.label + '</span>' +
+              '<span style="font-size:0.6rem;font-weight:800;background:#fef3c7;color:#b45309;padding:1px 5px;border-radius:6px;">' + p.tag + '</span>' +
             '</div>' +
             '<div style="font-size:0.86rem;font-weight:900;color:#4f46e5;margin-top:2px;">' + p.harga + '</div>' +
           '</button>';
@@ -4443,22 +4446,20 @@
               '<span style="background:#fef3c7;color:#b45309;font-size:0.72rem;font-weight:800;padding:4px 10px;border-radius:20px;">👑 PILIH PAKET PRO UJINALAR</span>' +
               '<button type="button" onclick="document.getElementById(\'modal-paywall-ujn\').remove()" style="background:#f1f5f9;border:none;border-radius:8px;padding:4px 9px;font-weight:800;cursor:pointer;color:#475569;">✕</button>' +
             '</div>' +
-            '<p style="font-size:0.78rem;color:#475569;line-height:1.4;margin-bottom:8px;"><b>Sesi 1 / Paket 1 GRATIS</b> di semua Bab &amp; mapel. Pilih durasi langganan untuk membuka <b>' + (namaSesi || "Semua Sesi 2 ke Atas") + '</b>:</p>' +
-            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px;">' + gridPaketHtml + '</div>' +
-            '<div style="background:#fefce8;border:1.5px solid #facc15;border-radius:12px;padding:9px 11px;margin-bottom:8px;">' +
-              '<div style="font-size:0.7rem;color:#854d0e;font-weight:800;">🏦 TRANSFER KE REKENING RESMI:</div>' +
-              '<div style="font-size:0.8rem;font-weight:700;color:#1e293b;margin-top:1px;">' + c.bank + '</div>' +
-              '<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0;">' +
-                '<span style="font-family:monospace;font-size:1.05rem;font-weight:900;color:#b91c1c;">' + c.norek + '</span>' +
-                '<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + c.norek + '\');alert(\'No. Rekening ' + c.norek + ' berhasil disalin!\');" style="background:#fef08a;color:#854d0e;border:none;border-radius:6px;padding:3px 8px;font-size:0.7rem;font-weight:800;cursor:pointer;">📋 Salin Norek</button>' +
+            '<p style="font-size:0.78rem;color:#475569;line-height:1.4;margin-bottom:8px;"><b>1. Pilih paket langganan</b> terlebih dahulu untuk memunculkan rekening pembayaran:</p>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;">' + gridPaketHtml + '</div>' +
+            '<div id="area-pembayaran-ujn" style="display:none;">' +
+              '<div style="background:#fefce8;border:1.5px solid #facc15;border-radius:12px;padding:9px 11px;margin-bottom:9px;">' +
+                '<div style="font-size:0.7rem;color:#854d0e;font-weight:800;">🏦 2. TRANSFER KE REKENING RESMI:</div>' +
+                '<div style="font-size:0.8rem;font-weight:700;color:#1e293b;margin-top:1px;">' + c.bank + '</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;margin:2px 0;">' +
+                  '<span style="font-family:monospace;font-size:1.05rem;font-weight:900;color:#b91c1c;">' + c.norek + '</span>' +
+                  '<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + c.norek + '\');alert(\'No. Rekening ' + c.norek + ' berhasil disalin!\');" style="background:#fef08a;color:#854d0e;border:none;border-radius:6px;padding:3px 8px;font-size:0.7rem;font-weight:800;cursor:pointer;">📋 Salin Norek</button>' +
+                '</div>' +
+                '<div style="font-size:0.76rem;color:#334155;">A.n. <b>' + c.an + '</b> • Nominal: <b id="txt-nominal-transfer" style="color:#b91c1c;font-size:0.86rem;">Rp10.000</b></div>' +
               '</div>' +
-              '<div style="font-size:0.76rem;color:#334155;">A.n. <b>' + c.an + '</b> • Nominal: <b id="txt-nominal-transfer" style="color:#b91c1c;font-size:0.86rem;">Rp10.000</b></div>' +
+              '<a id="btn-wa-konfirmasi-pro" href="#" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#16a34a;margin-bottom:10px;padding:10px;font-size:0.82rem;">📤 3. Kirim Bukti Transfer ke WhatsApp Admin</a>' +
             '</div>' +
-            '<div style="background:#eff6ff;border:1.5px dashed #3b82f6;border-radius:10px;padding:7px 11px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;">' +
-              '<span style="font-size:0.73rem;color:#1d4ed8;font-weight:700;">ID Perangkat: <b style="font-family:monospace;color:#1e1b4b;font-size:0.88rem;">' + dev + '</b></span>' +
-              '<button type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(\'' + dev + '\');alert(\'ID Perangkat disalin!\');" style="background:#dbeafe;color:#1e40af;border:none;border-radius:6px;padding:3px 7px;font-size:0.68rem;font-weight:700;cursor:pointer;">📋 Salin ID</button>' +
-            '</div>' +
-            '<a id="btn-wa-konfirmasi-pro" href="#" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#16a34a;margin-bottom:9px;padding:9px;font-size:0.82rem;">📤 Kirim Bukti Transfer ke WhatsApp Admin</a>' +
             '<div style="border-top:1px solid #e2e8f0;padding-top:8px;">' +
               '<label style="display:block;font-size:0.73rem;font-weight:700;color:#334155;margin-bottom:4px;">Masukkan Kode Aktivasi dari Admin:</label>' +
               '<div style="display:flex;gap:6px;">' +
@@ -4467,8 +4468,7 @@
               '</div>' +
             '</div>' +
           '</div>';
-        document.body.appendChild(overlay);
-        window.pilihPaketLangganan("15h");
+               document.body.appendChild(overlay);
       };
 
       setInterval(function () {
@@ -4516,6 +4516,7 @@
           }
         });
       }, 300);
+
 
       // Panel Rahasia Admin: Klik 5x Logo/Banner Ujinalar (PIN: 10186, Default: 15 Hari)
       let klik = 0, tmr = null;
