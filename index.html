@@ -4590,25 +4590,6 @@
       border-bottom: 1px solid var(--border, #334155) !important;
     }
 
-    /* 2. BANNER STATUS PAKET PRO RAMPING SATU BARIS (KHUSUS BERANDA) */
-    #badge-status-pro-ujn {
-      display: none;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 6px !important;
-      padding: 6px 10px !important;
-      margin-bottom: 10px !important;
-      border-radius: 10px !important;
-      font-size: clamp(0.68rem, 2.5vw, 0.78rem) !important;
-      line-height: 1.25 !important;
-      white-space: nowrap !important;
-      overflow-x: auto !important;
-      scrollbar-width: none !important;
-    }
-    #badge-status-pro-ujn::-webkit-scrollbar { display: none !important; }
-    #badge-status-pro-ujn .ujn-pro-kiri { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    #badge-status-pro-ujn .ujn-pro-kanan { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; margin-left: auto; }
-
     /* 3. FOOTER HAK CIPTA & KEBIJAKAN PRIVASI (KHUSUS MENU NILAI) */
     #footer-hak-cipta-ujn {
       margin-top: 18px;
@@ -4878,9 +4859,6 @@
       setInterval(function () {
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
-
-        const topBar = document.getElementById("badge-status-pro-ujn");
-        if (topBar) topBar.style.setProperty("display", "none", "important");
 
         const semuaDiv = appEl.querySelectorAll("div");
         let kartuXp = null;
