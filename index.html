@@ -4714,12 +4714,8 @@
         const elNom = document.getElementById("txt-nominal-transfer");
         if (elNom) elNom.textContent = paket.harga;
 
-        const pesanWa = encodeURIComponent(
-          "Halo Admin Ujinalar, saya sudah transfer *" + paket.harga + "* untuk aktivasi *" + paket.label + "*.\n\n" +
-          "ID Perangkat (ketuk kode untuk salin):\n" +
-          "```" + kodeSinkron + "```\n\n" +
-          "(Saya lampirkan bukti transfernya di chat ini. Mohon kirimkan Kode Aktivasinya, terima kasih.)"
-        );
+            const pesanWa = encodeURIComponent(kodeSinkron);
+
         const btnWa = document.getElementById("btn-wa-konfirmasi-pro");
         if (btnWa) btnWa.href = "https://" + "wa.me/" + c.wa + "?text=" + pesanWa;
       };
