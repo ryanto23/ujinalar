@@ -4945,66 +4945,84 @@
         }
       }
 
-      function perbaruiKartuPaketBeranda() {
+           function perbaruiKartuPaketBeranda() {
         kunciMenuPro();
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
-        const semuaDiv = appEl.querySelectorAll("div");
+        // 1. Tangkap kartu Level / Total XP bawaan secara langsung (tanpa batasan jumlah anak)
         let kartuXp = null;
-        for (let i = 0; i < semuaDiv.length; i++) {
-          const el = semuaDiv[i];
-          if (el.id === "kartu-paket-beranda-ujn") continue;
+        const kandidatBox = appEl.querySelectorAll(".form-box, div");
+        for (let i = 0; i < kandidatBox.length; i++) {
+          const el = kandidatBox[i];
+          if (el.id === "kartu-paket-beranda-ujn" || el.id === "app-content") continue;
           const txt = el.innerText || "";
-        if (el.classList && el.classList.contains("form-box") && txt.indexOf("Total XP:") !== -1) {
- 
+          if (txt.indexOf("LEVEL 1") !== -1 && txt.indexOf("Total XP:") !== -1 && txt.indexOf("Selamat Datang") === -1) {
             kartuXp = el;
             break;
           }
         }
-        if (!kartuXp) return;
 
-        kartuXp.style.setProperty("display", "none", "important");
+        if (kartuXp) {
+          kartuXp.style.setProperty("display", "none", "important");
 
-        const status = window.cekStatusPro();
-        const dev = window.getDeviceId();
-        const tier = deteksiTierPaket(status);
-        const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE_" + adabTerpilih.judul) + "_" + dev;
+          const status = window.cekStatusPro();
+          const dev = window.getDeviceId();
+          const tier = deteksiTierPaket(status);
+          const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE_" + adabTerpilih.judul) + "_" + dev;
 
-        let kartu = document.getElementById("kartu-paket-beranda-ujn");
-        if (!kartu) {
-          kartu = document.createElement("div");
-          kartu.id = "kartu-paket-beranda-ujn";
-          kartuXp.parentNode.insertBefore(kartu, kartuXp);
+          let kartu = document.getElementById("kartu-paket-beranda-ujn");
+          if (!kartu) {
+            kartu = document.createElement("div");
+            kartu.id = "kartu-paket-beranda-ujn";
+            kartuXp.parentNode.insertBefore(kartu, kartuXp);
+          }
+
+          if (kartu.dataset.kunciRender !== kunciRender) {
+            kartu.dataset.kunciRender = kunciRender;
+            kartu.className = tier.kelasCss;
+
+            const infoSisaKecil = tier.gratis
+              ? ""
+              : '<span style="font-size:0.64rem;opacity:0.9;font-weight:700;">• Sisa ' + status.sisaHari + ' hr</span>';
+
+            const barisBawahHtml = tier.gratis
+              ? ""
+              : '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
+                  '<span style="font-family:monospace;font-size:0.7rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
+                  '<div style="display:flex;gap:5px;">' +
+                    '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">💾 Simpan</button>' +
+                    '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Paket</button>' +
+                  '</div>' +
+                '</div>';
+
+            kartu.innerHTML =
+              '<div class="ujn-tier-bg-icon">' + tier.ikonBesar + '</div>' +
+              '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
+                '<span style="' + tier.warnaLencana + 'font-size:0.64rem;font-weight:900;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;">' + tier.lencana + '</span>' +
+                infoSisaKecil +
+              '</div>' +
+              '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
+              '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
+              barisBawahHtml;
+          }
         }
 
-        if (kartu.dataset.kunciRender === kunciRender) return;
-        kartu.dataset.kunciRender = kunciRender;
-        kartu.className = tier.kelasCss;
-
-        const infoSisaKecil = tier.gratis
-          ? ""
-          : '<span style="font-size:0.64rem;opacity:0.9;font-weight:700;">• Sisa ' + status.sisaHari + ' hr</span>';
-
-        const barisBawahHtml = tier.gratis
-          ? ""
-          : '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
-              '<span style="font-family:monospace;font-size:0.7rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
-              '<div style="display:flex;gap:5px;">' +
-                '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">💾 Simpan</button>' +
-                '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Paket</button>' +
-              '</div>' +
-            '</div>';
-
-        kartu.innerHTML =
-          '<div class="ujn-tier-bg-icon">' + tier.ikonBesar + '</div>' +
-          '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
-            '<span style="' + tier.warnaLencana + 'font-size:0.64rem;font-weight:900;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;">' + tier.lencana + '</span>' +
-            infoSisaKecil +
-          '</div>' +
-          '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
-          '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
-          barisBawahHtml;
+        // 2. Kembalikan Footer Resmi Kebijakan Privasi (khusus di halaman Beranda)
+        const teksHalaman = appEl.innerText || "";
+        const sedangDiBeranda = teksHalaman.indexOf("Selamat Datang") !== -1;
+        let footerPrivasi = document.getElementById("footer-privasi-ujn");
+        if (sedangDiBeranda) {
+          if (!footerPrivasi) {
+            footerPrivasi = document.createElement("div");
+            footerPrivasi.id = "footer-privasi-ujn";
+            footerPrivasi.style.cssText = "text-align:center;font-size:0.72rem;color:#64748b;margin:10px 0 4px;padding:4px 8px;";
+            footerPrivasi.innerHTML = '© 2026 <b>UjiNalar Edukasi</b> • <a href="privacy.html" style="color:#4f46e5;font-weight:700;text-decoration:none;">Kebijakan Privasi</a>';
+            appEl.appendChild(footerPrivasi);
+          }
+        } else if (footerPrivasi) {
+          footerPrivasi.remove();
+        }
       }
 
       perbaruiKartuPaketBeranda();
@@ -5012,5 +5030,6 @@
       pengamatBeranda.observe(document.body, { childList: true, subtree: true });
     })();
   </script>
+
 </body>
 </html>
