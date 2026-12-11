@@ -4955,7 +4955,8 @@
           const el = semuaDiv[i];
           if (el.id === "kartu-paket-beranda-ujn") continue;
           const txt = el.innerText || "";
-          if (txt.indexOf("LEVEL 1") !== -1 && txt.indexOf("Total XP") !== -1 && el.children.length >= 2 && el.children.length <= 5) {
+        if (el.classList && el.classList.contains("form-box") && txt.indexOf("Total XP:") !== -1) {
+ 
             kartuXp = el;
             break;
           }
