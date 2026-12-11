@@ -4610,16 +4610,18 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
         return (h1 >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
       }
 
-      window.buatKodeProAdmin = function (devId, hariAktif) {
+           window.buatKodeProAdmin = function (devId, hariAktif) {
         const cleanId = String(devId || "").trim().toUpperCase();
+        const durasi = parseInt(hariAktif, 10) || 15;
         const d = new Date();
-        d.setDate(d.getDate() + (parseInt(hariAktif, 10) || 15));
+        d.setDate(d.getDate() + durasi);
         const y = d.getFullYear();
         const m = String(d.getMonth() + 1).padStart(2, "0");
         const day = String(d.getDate()).padStart(2, "0");
         const expYmd = "" + y + m + day;
         const sig = hitungSignature(cleanId, expYmd);
-        return "PRO-" + expYmd + "-" + sig;
+        const tagPaket = durasi >= 365 ? "365H" : (durasi >= 180 ? "180H" : (durasi >= 30 ? "30H" : "15H"));
+        return "PRO-" + expYmd + "-" + sig + "-" + tagPaket;
       };
 
       window.cekStatusPro = function () {
@@ -4628,7 +4630,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
           if (!simpan || !simpan.kode || !simpan.exp) return { aktif: false };
           const dev = window.getDeviceId();
           const parts = String(simpan.kode).trim().toUpperCase().split("-");
-          if (parts.length !== 3 || parts[0] !== "PRO") return { aktif: false };
+          if (parts.length < 3 || parts[0] !== "PRO") return { aktif: false };
           const expYmd = parts[1];
           const sig = parts[2];
           if (hitungSignature(dev, expYmd) !== sig) return { aktif: false };
@@ -4640,9 +4642,14 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
           const skrg = new Date();
           if (skrg > batas) return { aktif: false };
 
-          const sisaHari = Math.max(1, Math.ceil((batas - skrg) / 86400000));
+          const awalHariIni = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate());
+          const akhirHariExp = new Date(y, m, d);
+          const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000));
           const expStr = String(d).padStart(2, "0") + "/" + String(m + 1).padStart(2, "0") + "/" + y;
-          return { aktif: true, sisaHari: sisaHari, expStr: expStr, kode: simpan.kode };
+
+          // Tentukan tier paket permanen dari tag kode (atau fallback dari sisaHari)
+          const tagKode = parts[3] || simpan.tier || (sisaHari > 180 ? "365H" : (sisaHari > 30 ? "180H" : (sisaHari > 15 ? "30H" : "15H")));
+          return { aktif: true, sisaHari: sisaHari, expStr: expStr, kode: simpan.kode, tier: tagKode };
         } catch (e) {
           return { aktif: false };
         }
@@ -4653,8 +4660,8 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
         const kode = (inp ? inp.value : "").trim().toUpperCase();
         if (!kode) return alert("Masukkan kode aktivasi terlebih dahulu!");
         const parts = kode.split("-");
-        if (parts.length !== 3 || parts[0] !== "PRO" || parts[1].length !== 8) {
-          return alert("Format kode salah! Contoh yang benar: PRO-20261224-XXXXXX");
+        if (parts.length < 3 || parts[0] !== "PRO" || parts[1].length !== 8) {
+          return alert("Format kode salah! Contoh yang benar: PRO-20261224-XXXXXX-15H");
         }
         const dev = window.getDeviceId();
         const expYmd = parts[1];
@@ -4662,7 +4669,8 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
         if (hitungSignature(dev, expYmd) !== sig) {
           return alert("Kode tidak cocok untuk ID Perangkat Anda (" + dev + ")!");
         }
-        localStorage.setItem("ujn_pro_status", JSON.stringify({ kode: kode, exp: expYmd, dev: dev }));
+        const tierSimpan = parts[3] || "15H";
+        localStorage.setItem("ujn_pro_status", JSON.stringify({ kode: kode, exp: expYmd, dev: dev, tier: tierSimpan }));
         const st = window.cekStatusPro();
         if (!st.aktif) {
           return alert("Kode aktivasi tersebut sudah kedaluwarsa!");
@@ -4878,7 +4886,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
       const adabTerpilih = daftarAdabBelajar[Math.floor(Math.random() * daftarAdabBelajar.length)];
 
       // 7. Kartu Beranda Dinamis: Adab Islami Saat Gratis, Kartu Eksklusif Saat Pro
-      function deteksiTierPaket(status) {
+          function deteksiTierPaket(status) {
         if (!status || !status.aktif) {
           return {
             kelasCss: "ujn-tier-free",
@@ -4891,8 +4899,8 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
             gratis: true
           };
         }
-        const sisa = parseInt(status.sisaHari || 15, 10);
-        if (sisa <= 15) {
+        const t = String(status.tier || "15H").toUpperCase();
+        if (t === "15H") {
           return {
             kelasCss: "ujn-tier-15h",
             ikonBesar: "⚡",
@@ -4903,7 +4911,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
             warnaTeksSub: "#e0f2fe",
             gratis: false
           };
-        } else if (sisa <= 30) {
+        } else if (t === "30H") {
           return {
             kelasCss: "ujn-tier-30h",
             ikonBesar: "⭐",
@@ -4914,7 +4922,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
             warnaTeksSub: "#d1fae5",
             gratis: false
           };
-        } else if (sisa <= 180) {
+        } else if (t === "180H") {
           return {
             kelasCss: "ujn-tier-180h",
             ikonBesar: "💎",
