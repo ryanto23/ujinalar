@@ -4511,6 +4511,177 @@
 
   <script>
     (function () {
+      <style>
+    /* 1. Kosongkan area di bawah BISMILLAH */
+    #badge-status-pro-ujn {
+      display: none !important;
+    }
+
+    /* 2. Kartu Keanggotaan Pro / Adab Belajar Beranda */
+    #kartu-paket-beranda-ujn {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    /* Mode Gratis: Kartu Adab & Pengingat Islami Hangat */
+    .ujn-tier-free {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      color: #14532d;
+      border: 1.5px solid #86efac;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.08);
+    }
+
+    /* Level 1: Paket 15 Hari - Rp10.000 (Biru Safir) */
+    .ujn-tier-15h {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 1.5px solid #7dd3fc;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Level 2: Paket 30 Hari - Rp15.000 (Hijau Zamrud) */
+    .ujn-tier-30h {
+      background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Level 3: Paket 6 Bulan - Rp60.000 (Ungu Berlian) */
+    .ujn-tier-180h {
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #c026d3 100%);
+      color: #ffffff;
+      border: 1.5px solid #e879f9;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    }
+
+    /* Level 4: Paket 1 Tahun - Rp100.000 (Black & Gold VVIP) */
+    .ujn-tier-365h {
+      background: linear-gradient(135deg, #090d16 0%, #1e1b4b 55%, #422006 100%);
+      color: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .ujn-tier-bg-icon {
+      position: absolute;
+      right: 10px;
+      top: 6px;
+      font-size: 2.9rem;
+      opacity: 0.14;
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+
+  <script>
+    (function () {
+      // 0. Konfigurasi & Mesin Inti Pro Ujinalar
+      window._UJN_CFG = {
+        bank: "Bank Jatim",
+        norek: "1683398116",
+        an: "RUSDIYANTO",
+        wa: "6282334433302",
+        secret: "UJN-PRO-SECRET-2026-RUSDIYANTO"
+      };
+
+      window.getDeviceId = function () {
+        let id = localStorage.getItem("ujn_device_id");
+        if (!id) {
+          const acak = Math.random().toString(36).substring(2, 6).toUpperCase();
+          const tgl = String(Date.now()).slice(-4);
+          id = "UJN-" + tgl + "-" + acak;
+          localStorage.setItem("ujn_device_id", id);
+        }
+        return id;
+      };
+
+      function hitungSignature(devId, expYmd) {
+        const teks = devId + "|" + expYmd + "|" + window._UJN_CFG.secret;
+        let h1 = 0x811c9dc5;
+        for (let i = 0; i < teks.length; i++) {
+          h1 ^= teks.charCodeAt(i);
+          h1 = Math.imul(h1, 0x01000193);
+        }
+        return (h1 >>> 0).toString(36).toUpperCase().padStart(6, "0").slice(0, 6);
+      }
+
+      window.buatKodeProAdmin = function (devId, hariAktif) {
+        const cleanId = String(devId || "").trim().toUpperCase();
+        const d = new Date();
+        d.setDate(d.getDate() + (parseInt(hariAktif, 10) || 15));
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        const expYmd = "" + y + m + day;
+        const sig = hitungSignature(cleanId, expYmd);
+        return "PRO-" + expYmd + "-" + sig;
+      };
+
+      window.cekStatusPro = function () {
+        try {
+          const simpan = JSON.parse(localStorage.getItem("ujn_pro_status") || "null");
+          if (!simpan || !simpan.kode || !simpan.exp) return { aktif: false };
+          const dev = window.getDeviceId();
+          const parts = String(simpan.kode).trim().toUpperCase().split("-");
+          if (parts.length !== 3 || parts[0] !== "PRO") return { aktif: false };
+          const expYmd = parts[1];
+          const sig = parts[2];
+          if (hitungSignature(dev, expYmd) !== sig) return { aktif: false };
+
+          const y = parseInt(expYmd.slice(0, 4), 10);
+          const m = parseInt(expYmd.slice(4, 6), 10) - 1;
+          const d = parseInt(expYmd.slice(6, 8), 10);
+          const batas = new Date(y, m, d, 23, 59, 59);
+          const skrg = new Date();
+          if (skrg > batas) return { aktif: false };
+
+          const sisaHari = Math.max(1, Math.ceil((batas - skrg) / 86400000));
+          const expStr = String(d).padStart(2, "0") + "/" + String(m + 1).padStart(2, "0") + "/" + y;
+          return { aktif: true, sisaHari: sisaHari, expStr: expStr, kode: simpan.kode };
+        } catch (e) {
+          return { aktif: false };
+        }
+      };
+
+      window.aktifkanKodePro = function () {
+        const inp = document.getElementById("input-kode-pro");
+        const kode = (inp ? inp.value : "").trim().toUpperCase();
+        if (!kode) return alert("Masukkan kode aktivasi terlebih dahulu!");
+        const parts = kode.split("-");
+        if (parts.length !== 3 || parts[0] !== "PRO" || parts[1].length !== 8) {
+          return alert("Format kode salah! Contoh yang benar: PRO-20261224-XXXXXX");
+        }
+        const dev = window.getDeviceId();
+        const expYmd = parts[1];
+        const sig = parts[2];
+        if (hitungSignature(dev, expYmd) !== sig) {
+          return alert("Kode tidak cocok untuk ID Perangkat Anda (" + dev + ")!");
+        }
+        localStorage.setItem("ujn_pro_status", JSON.stringify({ kode: kode, exp: expYmd, dev: dev }));
+        const st = window.cekStatusPro();
+        if (!st.aktif) {
+          return alert("Kode aktivasi tersebut sudah kedaluwarsa!");
+        }
+        const modal = document.getElementById("modal-paywall-ujn");
+        if (modal) modal.remove();
+        alert("🎉 Selamat! Paket Pro Ujinalar AKTIF selama " + st.sisaHari + " hari (s.d. " + st.expStr + ").");
+        location.reload();
+      };
+
+      window.cadangkanAksesPro = function () {
+        const st = window.cekStatusPro();
+        if (!st.aktif) return;
+        const teks = "CADANGAN AKSES PRO UJINALAR\nID Perangkat: " + window.getDeviceId() + "\nKode Aktivasi: " + st.kode + "\nBerlaku s.d.: " + st.expStr;
+        if (navigator.clipboard) navigator.clipboard.writeText(teks);
+        alert("💾 Token & Kode Pro berhasil disalin ke clipboard!\n\n" + teks);
+      };
+
       // 1. Daftar Paket Berlangganan Terbaru
       window._PILIHAN_PAKET_UJN = [
         { id: "15h", label: "Paket 1 • 15 Hari", hari: 15, harga: "Rp10.000", tag: "Hemat" },
@@ -4546,7 +4717,6 @@
         const elNom = document.getElementById("txt-nominal-transfer");
         if (elNom) elNom.textContent = paket.harga;
 
-        // Format ```KODE``` di WhatsApp agar Admin cukup 1x ketuk (tap) untuk langsung menyalin
         const pesanWa = encodeURIComponent(
           "Halo Admin Ujinalar, saya sudah transfer *" + paket.harga + "* untuk aktivasi *" + paket.label + "*.\n\n" +
           "ID Perangkat (ketuk kode untuk salin):\n" +
@@ -4557,7 +4727,7 @@
         if (btnWa) btnWa.href = "https://" + "wa.me/" + c.wa + "?text=" + pesanWa;
       };
 
-      // 3. Modal Pemilihan Paket Bertahap (Tanpa Tampilan ID Perangkat di Layar)
+      // 3. Modal Pemilihan Paket Bertahap
       window.bukaModalLangganan = function (namaSesi) {
         const lama = document.getElementById("modal-paywall-ujn");
         if (lama) lama.remove();
@@ -4609,7 +4779,7 @@
       };
 
       // 4. Pengunci Sesi Berbayar (Sesi 2-20, UAS, Ujian Akhir, CAT/Tryout Akbar)
-      setInterval(function () {
+      function kunciMenuPro() {
         const status = window.cekStatusPro();
         if (status.aktif) return;
 
@@ -4641,7 +4811,7 @@
             }, true);
           }
         });
-      }, 300);
+      }
 
       // 5. Panel Rahasia Admin (Klik 5x Logo): Otomatis Baca Jumlah Hari dari Kode ID Pembeli!
       let klik = 0, tmr = null;
@@ -4661,7 +4831,6 @@
             if (!rawInput) return;
 
             const bersih = rawInput.replace(/[`*\s]/g, "").toUpperCase();
-            // Deteksi otomatis durasi hari dari akhiran -15H, -30H, -180H, -365H
             const cocokPaket = bersih.match(/^(UJN-[A-Z0-9]+-[A-Z0-9]+)-(\d+)[HD]$/);
             let idPerangkatMurni = bersih;
             let durasiHari = 15;
@@ -4670,7 +4839,6 @@
               idPerangkatMurni = cocokPaket[1];
               durasiHari = parseInt(cocokPaket[2], 10) || 15;
             } else {
-              // Cadangan jika pembeli mengirim ID lama tanpa akhiran hari
               const tanyaHari = prompt("Durasi Paket (Hari) — ketik 15, 30, 180, atau 365:", "15");
               durasiHari = parseInt(tanyaHari || "15", 10) || 15;
             }
@@ -4777,6 +4945,7 @@
       }
 
       function perbaruiKartuPaketBeranda() {
+        kunciMenuPro();
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
@@ -4795,8 +4964,8 @@
 
         kartuXp.style.setProperty("display", "none", "important");
 
-        const status = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
-        const dev = typeof window.getDeviceId === "function" ? window.getDeviceId() : "UJN-0000";
+        const status = window.cekStatusPro();
+        const dev = window.getDeviceId();
         const tier = deteksiTierPaket(status);
         const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE_" + adabTerpilih.judul) + "_" + dev;
 
