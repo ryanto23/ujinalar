@@ -1762,10 +1762,73 @@
           return;
         }
 
-        // Jalur bawaan untuk TKA, CPNS, TOEFL, dll.
+              // Jalur untuk TKA, CPNS, TOEFL (mendukung penuh Sesi 1 s.d. Sesi 20)
         if (Array.isArray(window.BANK_SOAL_MASTER[kunci]) && window.BANK_SOAL_MASTER[kunci].length > 0) {
           resolve({ tersedia: true, namaFile, soal: window.BANK_SOAL_MASTER[kunci] });
           return;
+        }
+
+        const matchKhusus = kunci.match(/^(.+)_sesi(\d+)$/i);
+        if (matchKhusus) {
+          const prefixKhusus = matchKhusus[1];
+          const noSesiKhusus = parseInt(matchKhusus[2], 10);
+
+          // Pastikan file master khusus dimuat terlebih dahulu
+          await new Promise((resMaster) => {
+            cobaMuatMasterMapel(namaFile, kunci, () => resMaster());
+          });
+
+          if (Array.isArray(window.BANK_SOAL_MASTER[kunci]) && window.BANK_SOAL_MASTER[kunci].length > 0) {
+            resolve({ tersedia: true, namaFile, soal: window.BANK_SOAL_MASTER[kunci] });
+            return;
+          }
+
+          // Jika Sesi 16-20 belum ada di master, gabungkan & acak unik dari Sesi 1-15 modul tersebut
+          if (noSesiKhusus > 1) {
+            const kolamKhusus = [];
+            const jejakKhusus = new Set();
+            for (let sk = 1; sk <= 15; sk++) {
+              const arrK = window.BANK_SOAL_MASTER[`${prefixKhusus}_sesi${sk}`];
+              if (Array.isArray(arrK)) {
+                arrK.forEach((it) => {
+                  if (it && it.q) {
+                    const sd = String(it.q).trim().toLowerCase();
+                    if (!jejakKhusus.has(sd)) {
+                      jejakKhusus.add(sd);
+                      kolamKhusus.push(it);
+                    }
+                  }
+                });
+              }
+            }
+            if (kolamKhusus.length > 0) {
+              for (let i = kolamKhusus.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [kolamKhusus[i], kolamKhusus[j]] = [kolamKhusus[j], kolamKhusus[i]];
+              }
+              const hasilKhusus = kolamKhusus.slice(0, 20).map((sumber) => {
+                const pAsli = (sumber.p || []).slice(0, 4);
+                const aAsli = typeof sumber.a === "number" ? sumber.a : (typeof sumber.k === "number" ? sumber.k : 0);
+                const pasangan = pAsli.map((t, idx) => ({ t, ok: idx === aAsli }));
+                for (let i = pasangan.length - 1; i > 0; i--) {
+                  const j = Math.floor(Math.random() * (i + 1));
+                  [pasangan[i], pasangan[j]] = [pasangan[j], pasangan[i]];
+                }
+                const obj = {
+                  q: sumber.q,
+                  p: pasangan.map((x) => x.t),
+                  a: pasangan.findIndex((x) => x.ok),
+                  b: sumber.b || sumber.pembahasan || ""
+                };
+                if (sumber.k !== undefined) obj.k = obj.a;
+                if (sumber.img) obj.img = sumber.img;
+                if (sumber.svg) obj.svg = sumber.svg;
+                return obj;
+              });
+              resolve({ tersedia: true, namaFile, soal: hasilKhusus });
+              return;
+            }
+          }
         }
 
         window.BANK_SOAL_AKTIF = [];
@@ -1789,6 +1852,7 @@
         document.body.appendChild(s);
       });
     }
+
 
     function cobaMuatMasterMapel(namaFile, kunci, resolve) {
       const namaMaster = kunci.replace(/(_bab\d+)?_sesi\d+$/i, "_master.js");
@@ -4377,7 +4441,78 @@
   </script>
   <script>
     (function () {
-               window._PILIHAN_PAKET_UJN = [
+            <style>
+    /* 1. Kosongkan area di bawah BISMILLAH */
+    #badge-status-pro-ujn {
+      display: none !important;
+    }
+
+    /* 2. Kartu Keanggotaan Pro / Adab Belajar Beranda */
+    #kartu-paket-beranda-ujn {
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 8px 0;
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s ease;
+    }
+
+    /* Mode Gratis: Kartu Adab & Pengingat Islami Hangat */
+    .ujn-tier-free {
+      background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+      color: #14532d;
+      border: 1.5px solid #86efac;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.08);
+    }
+
+    /* Level 1: Paket 15 Hari - Rp10.000 (Biru Safir) */
+    .ujn-tier-15h {
+      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
+      color: #ffffff;
+      border: 1.5px solid #7dd3fc;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Level 2: Paket 30 Hari - Rp15.000 (Hijau Zamrud) */
+    .ujn-tier-30h {
+      background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+      color: #ffffff;
+      border: 1.5px solid #6ee7b7;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
+    }
+
+    /* Level 3: Paket 6 Bulan - Rp60.000 (Ungu Berlian) */
+    .ujn-tier-180h {
+      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #c026d3 100%);
+      color: #ffffff;
+      border: 1.5px solid #e879f9;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    }
+
+    /* Level 4: Paket 1 Tahun - Rp100.000 (Black & Gold VVIP) */
+    .ujn-tier-365h {
+      background: linear-gradient(135deg, #090d16 0%, #1e1b4b 55%, #422006 100%);
+      color: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
+    }
+
+    .ujn-tier-bg-icon {
+      position: absolute;
+      right: 10px;
+      top: 6px;
+      font-size: 2.9rem;
+      opacity: 0.14;
+      pointer-events: none;
+      user-select: none;
+    }
+  </style>
+
+  <script>
+    (function () {
+      // 1. Daftar Paket Berlangganan Terbaru
+      window._PILIHAN_PAKET_UJN = [
         { id: "15h", label: "Paket 1 • 15 Hari", hari: 15, harga: "Rp10.000", tag: "Hemat" },
         { id: "30h", label: "Paket 2 • 30 Hari", hari: 30, harga: "Rp15.000", tag: "Populer" },
         { id: "180h", label: "Paket 3 • 6 Bulan", hari: 180, harga: "Rp60.000", tag: "Diskon 50%" },
@@ -4385,13 +4520,14 @@
       ];
       window._PAKET_TERPILIH_ID = "";
 
+      // 2. Pilih Paket & Buat Kode Sinkron Tap-to-Copy WhatsApp (Contoh: UJN-3186-USE7-30H)
       window.pilihPaketLangganan = function (idPaket) {
         window._PAKET_TERPILIH_ID = idPaket;
         const paket = window._PILIHAN_PAKET_UJN.find(function (p) { return p.id === idPaket; }) || window._PILIHAN_PAKET_UJN[0];
         const dev = window.getDeviceId();
         const c = window._UJN_CFG;
+        const kodeSinkron = dev + "-" + paket.hari + "H";
 
-        // Sorot tombol paket yang dipilih
         window._PILIHAN_PAKET_UJN.forEach(function (p) {
           const el = document.getElementById("btn-paket-" + p.id);
           if (!el) return;
@@ -4404,22 +4540,24 @@
           }
         });
 
-        // Tampilkan metode pembayaran Bank Jatim & tombol WhatsApp setelah paket dipilih
         const areaBayar = document.getElementById("area-pembayaran-ujn");
         if (areaBayar) areaBayar.style.display = "block";
 
         const elNom = document.getElementById("txt-nominal-transfer");
         if (elNom) elNom.textContent = paket.harga;
 
+        // Format ```KODE``` di WhatsApp agar Admin cukup 1x ketuk (tap) untuk langsung menyalin
         const pesanWa = encodeURIComponent(
-          "Halo Admin Ujinalar, saya sudah transfer *" + paket.harga + "* untuk aktivasi *" + paket.label + " (" + paket.hari + " Hari)*.\n\n" +
-          "ID Perangkat: *" + dev + "*\n" +
+          "Halo Admin Ujinalar, saya sudah transfer *" + paket.harga + "* untuk aktivasi *" + paket.label + "*.\n\n" +
+          "ID Perangkat (ketuk kode untuk salin):\n" +
+          "```" + kodeSinkron + "```\n\n" +
           "(Saya lampirkan bukti transfernya di chat ini. Mohon kirimkan Kode Aktivasinya, terima kasih.)"
         );
         const btnWa = document.getElementById("btn-wa-konfirmasi-pro");
         if (btnWa) btnWa.href = "https://" + "wa.me/" + c.wa + "?text=" + pesanWa;
       };
 
+      // 3. Modal Pemilihan Paket Bertahap (Tanpa Tampilan ID Perangkat di Layar)
       window.bukaModalLangganan = function (namaSesi) {
         const lama = document.getElementById("modal-paywall-ujn");
         if (lama) lama.remove();
@@ -4467,12 +4605,12 @@
               '</div>' +
             '</div>' +
           '</div>';
-               document.body.appendChild(overlay);
+        document.body.appendChild(overlay);
       };
 
+      // 4. Pengunci Sesi Berbayar (Sesi 2-20, UAS, Ujian Akhir, CAT/Tryout Akbar)
       setInterval(function () {
         const status = window.cekStatusPro();
-        const c = window._UJN_CFG;
         if (status.aktif) return;
 
         document.querySelectorAll(".list-menu button.list-item, .list-menu .list-item").forEach(function (btn) {
@@ -4505,295 +4643,88 @@
         });
       }, 300);
 
-
-      // Panel Rahasia Admin: Klik 5x Logo/Banner Ujinalar (PIN: 10186, Default: 15 Hari)
+      // 5. Panel Rahasia Admin (Klik 5x Logo): Otomatis Baca Jumlah Hari dari Kode ID Pembeli!
       let klik = 0, tmr = null;
       document.addEventListener("click", function (e) {
-        if (!e.target || !e.target.closest("header, .header, .brand, img[src*='banner']")) return;
-        klik++;
-        clearTimeout(tmr);
-        tmr = setTimeout(function () { klik = 0; }, 1800);
-        if (klik >= 5) {
-          klik = 0;
-          if (prompt("Masukkan PIN Admin Ujinalar:") !== "10186") return alert("PIN Admin salah.");
-          const devPembeli = prompt("Masukkan ID Perangkat Pembeli (contoh: UJN-8492-A7):");
-          if (!devPembeli) return;
-          const durasi = prompt("Masa aktif dalam hari (default 15 hari):", "15") || "15";
-          prompt("Kode Aktivasi " + durasi + " Hari untuk " + devPembeli.toUpperCase() + ":", window.buatKodeAktivasiAdmin(devPembeli, durasi));
+        if (e.target && e.target.closest("img, h1, header")) {
+          klik++;
+          clearTimeout(tmr);
+          tmr = setTimeout(function () { klik = 0; }, 1500);
+          if (klik >= 5) {
+            klik = 0;
+            const pin = prompt("Panel Generator Kode Pro Admin\nMasukkan PIN Admin:");
+            if (pin !== "10186") {
+              if (pin !== null) alert("PIN Admin salah!");
+              return;
+            }
+            const rawInput = prompt("Tempel ID Perangkat dari WhatsApp Pembeli\n(Contoh: UJN-3186-USE7-30H):");
+            if (!rawInput) return;
+
+            const bersih = rawInput.replace(/[`*\s]/g, "").toUpperCase();
+            // Deteksi otomatis durasi hari dari akhiran -15H, -30H, -180H, -365H
+            const cocokPaket = bersih.match(/^(UJN-[A-Z0-9]+-[A-Z0-9]+)-(\d+)[HD]$/);
+            let idPerangkatMurni = bersih;
+            let durasiHari = 15;
+
+            if (cocokPaket) {
+              idPerangkatMurni = cocokPaket[1];
+              durasiHari = parseInt(cocokPaket[2], 10) || 15;
+            } else {
+              // Cadangan jika pembeli mengirim ID lama tanpa akhiran hari
+              const tanyaHari = prompt("Durasi Paket (Hari) — ketik 15, 30, 180, atau 365:", "15");
+              durasiHari = parseInt(tanyaHari || "15", 10) || 15;
+            }
+
+            const kodeJadi = window.buatKodeProAdmin(idPerangkatMurni, durasiHari);
+            prompt(
+              "✅ Kode Aktivasi Otomatis (" + durasiHari + " Hari) untuk " + idPerangkatMurni + ":\nSalin & kirimkan ke WhatsApp pembeli:",
+              kodeJadi
+            );
+          }
         }
       });
-    })();
-  </script>
-  <script>
-    // ============================================================================
-    // FITUR CADANGKAN & PULIHKAN AKSES PAKET PRO MANDIRI
-    // ============================================================================
-    (function () {
-      // 1. Fungsi Salin Paket Cadangan (ID Perangkat + Kode Pro)
-      window.cadangkanAksesPro = function () {
-        try {
-          const data = JSON.parse(localStorage.getItem("ujn_pro_status") || "null");
-          if (!data || !data.kode) return alert("Paket Pro belum aktif di perangkat ini.");
-          const tokenBackup = window.getDeviceId() + "#" + data.kode;
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(tokenBackup).catch(function () {});
-          }
-          prompt(
-            "SIMPAN KODE CADANGAN INI (ke WhatsApp / Catatan HP Anda).\nJika aplikasi terhapus, tempel kode lengkap ini di kolom Aktivasi untuk memulihkan akses gratis:",
-            tokenBackup
-          );
-        } catch (e) {}
-      };
 
-      // 2. Perluas fungsi aktifkanKodePro agar bisa menerima Kode Biasa MAUPUN Kode Cadangan (ID#PRO-...)
-      const aktifkanAsli = window.aktifkanKodePro;
-      window.aktifkanKodePro = function () {
-        const input = document.getElementById("input-kode-pro");
-        const mentah = String(input ? input.value : "").trim().toUpperCase();
-        if (mentah.indexOf("#") !== -1) {
-          const bagianBackup = mentah.split("#");
-          const idLama = (bagianBackup[0] || "").trim();
-          const kodePro = (bagianBackup[1] || "").trim();
-          if (/^UJN-\d{4}-[A-Z0-9]{4}$/.test(idLama) && kodePro.startsWith("PRO-")) {
-            localStorage.setItem("ujn_device_id", idLama);
-            if (input) input.value = kodePro;
-          }
+      // 6. Kumpulan Kutipan Adab & Pengingat Islami (Tampil Bergantian Saat Mode Gratis)
+      const daftarAdabBelajar = [
+        {
+          lencana: "🤲 ADAB MEMULAI BELAJAR",
+          judul: "Awali Setiap Langkah dengan Bismillah",
+          isi: "Jangan lupa membaca Bismillahirrahmanirrahim sebelum mulai mengerjakan soal agar ilmu mudah dipahami dan penuh keberkahan."
+        },
+        {
+          lencana: "📖 DOA MENUNTUT ILMU",
+          judul: "Rabbi Zidni 'Ilma Warzuqni Fahma",
+          isi: "Ya Allah, tambahkanlah aku ilmu dan berilah aku karunia pemahaman yang baik. Kerjakan dengan tenang dan penuh ketelitian."
+        },
+        {
+          lencana: "✨ NILAI KEJUJURAN UJIAN",
+          judul: "Jujur Melatih Ketangguhan Diri",
+          isi: "Nilai terbaik lahir dari usaha sendiri. Jadikan setiap soal latihan sebagai cermin untuk mengukur pemahamanmu secara jujur."
+        },
+        {
+          lencana: "🕌 ISTIQOMAH & KONSISTEN",
+          judul: "Sedikit demi Sedikit Menjadi Bukit",
+          isi: "Luangkan waktu berlatih secara rutin setiap hari. Kebiasaan belajar yang istiqomah akan memudahkanmu menghadapi ujian sesungguhnya."
+        },
+        {
+          lencana: "🌟 NIAT IKHLAS BELAJAR",
+          judul: "Menuntut Ilmu Bernilai Ibadah",
+          isi: "Niatkan belajar untuk mencari ridha Allah dan membanggakan orang tua. Selamat berlatih, semoga meraih hasil terbaik!"
         }
-        if (typeof aktifkanAsli === "function") return aktifkanAsli();
-      };
-    })();
-  </script>
-   <style>
-    /* 1. HEADER ATAS (BISMILLAH): TEMA TERANG PUTIH, TEMA GELAP IKUT BACKGROUND SELAMAT DATANG */
-    header, .header, .top-bar, .navbar {
-      background: var(--surface, #ffffff) !important;
-      color: var(--text, #0f172a) !important;
-      border-bottom: 1px solid var(--border, #e2e8f0) !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-    }
-    body.dark header, body.dark .header, body.dark .top-bar, body.dark .navbar,
-    body.dark-mode header, body.dark-mode .header, body.dark-mode .top-bar, body.dark-mode .navbar,
-    [data-theme="dark"] header, [data-theme="dark"] .header, [data-theme="dark"] .top-bar, [data-theme="dark"] .navbar {
-      background: var(--surface, #1e293b) !important;
-      color: var(--text, #f8fafc) !important;
-      border-bottom: 1px solid var(--border, #334155) !important;
-    }
+      ];
+      const adabTerpilih = daftarAdabBelajar[Math.floor(Math.random() * daftarAdabBelajar.length)];
 
-    /* 3. FOOTER HAK CIPTA & KEBIJAKAN PRIVASI (KHUSUS MENU NILAI) */
-    #footer-hak-cipta-ujn {
-      margin-top: 18px;
-      padding: 14px 10px 8px 10px;
-      border-top: 1px solid var(--border, #e2e8f0);
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--muted, #64748b);
-      line-height: 1.65;
-    }
-    #footer-hak-cipta-ujn button.ujn-privasi-link {
-      background: none;
-      border: none;
-      color: #4f46e5;
-      font-weight: 700;
-      font-size: 0.75rem;
-      text-decoration: underline;
-      cursor: pointer;
-      padding: 0 3px;
-    }
-  </style>
-
-  <script>
-    window._UJN_THN = new Date().getFullYear();
-    window._UJN_WA_LINK = "https://" + "wa.me/628999910186?text=" + encodeURIComponent("Halo Bapak Rusdiyanto, S.Pd. (Admin UjiNalar), saya ingin bertanya mengenai kebijakan privasi / layanan aplikasi UjiNalar.");
-
-    window.bukaKebijakanPrivasi = function () {
-      const lama = document.getElementById("modal-privacy-ujn");
-      if (lama) lama.remove();
-      const modal = document.createElement("div");
-      modal.id = "modal-privacy-ujn";
-      modal.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px);";
-      modal.innerHTML =
-        '<div style="background:#ffffff;max-width:450px;width:100%;border-radius:18px;padding:18px;box-shadow:0 20px 45px rgba(0,0,0,0.3);border:1.5px solid #cbd5e1;text-align:left;max-height:88vh;overflow-y:auto;">' +
-          '<h3 style="font-size:1.02rem;color:#1e1b4b;margin:0 0 10px 0;padding-bottom:8px;border-bottom:1px solid #e2e8f0;">🔒 Kebijakan Privasi — UjiNalar</h3>' +
-          '<div style="font-size:0.8rem;color:#475569;line-height:1.6;">' +
-            '<p style="margin-bottom:8px;"><b>1. Penyimpanan Data Lokal:</b> UjiNalar menyimpan riwayat skor latihan, nama peserta sertifikat, ID Perangkat, dan status langganan Paket Pro secara lokal pada browser perangkat pengguna (<i>LocalStorage</i>) tanpa mengirim atau menjual data pribadi ke pihak ketiga.</p>' +
-            '<p style="margin-bottom:8px;"><b>2. Keamanan Transaksi & Pembayaran:</b> Aktivasi Paket Pro dilakukan secara transparan dengan kode unik per perangkat. Pengembang tidak pernah meminta kata sandi akun, kode OTP, maupun PIN perbankan pengguna.</p>' +
-            '<p style="margin-bottom:8px;"><b>3. Penggunaan Konten & Hak Cipta:</b> Seluruh soal evaluasi, pembahasan, sistem simulasi, dan desain sertifikat merupakan karya serta hak cipta <b>© ' + window._UJN_THN + ' Rusdiyanto, S.Pd. All rights reserved.</b> Dilarang memperbanyak atau memperjualbelikan ulang tanpa izin tertulis.</p>' +
-            '<p style="margin-bottom:12px;"><b>4. Bantuan & Kontak Resmi:</b> Untuk pertanyaan mengenai kebijakan privasi, pemulihan akses Paket Pro, atau verifikasi sertifikat, hubungi pengembang langsung melalui WhatsApp resmi di bawah ini.</p>' +
-          '</div>' +
-          '<a href="' + window._UJN_WA_LINK + '" target="_blank" style="display:block;text-align:center;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:700;font-size:0.84rem;padding:10px 14px;border-radius:10px;margin-bottom:8px;">💬 Hubungi via WhatsApp (0899-9910-186)</a>' +
-          '<button type="button" onclick="document.getElementById(\'modal-privacy-ujn\').remove()" class="btn-back" style="width:100%;margin:0;padding:9px;font-size:0.82rem;font-weight:700;border-radius:10px;cursor:pointer;">⬅️ Kembali</button>' +
-        '</div>';
-      document.body.appendChild(modal);
-    };
-  </script>
-  <script>
-    (function () {
-      function sedangDiBeranda() {
-        if (document.querySelector(".ujian-satu-layar, #box-riwayat-sertifikat, #box-transkrip-darurat, #box-transkrip-sesi")) return false;
-        const semuaNav = document.querySelectorAll("nav button, nav a, .nav-item, .menu-btn, button");
-        for (let i = 0; i < semuaNav.length; i++) {
-          const el = semuaNav[i];
-          const txt = (el.textContent || "").trim();
-          const aktif = el.classList.contains("active") || el.classList.contains("tab-active") || el.getAttribute("aria-current") === "page";
-          if (aktif && /(sd|smp|sma|tka|cpns|toefl|nilai)/i.test(txt) && txt.length < 25) return false;
-          if (aktif && /beranda/i.test(txt)) return true;
-        }
-        const appEl = document.getElementById("app-content");
-        return !!(appEl && !appEl.querySelector(".btn-back"));
-      }
-
-      function sedangDiMenuNilai() {
-        if (document.getElementById("box-riwayat-sertifikat")) return true;
-        const navAktif = document.querySelector(".nav-item.active, .tab-active, [aria-current='page']");
-        if (navAktif && /nilai/i.test(navAktif.textContent || "")) return true;
-        const teks = document.body ? (document.body.innerText || "") : "";
-        return teks.indexOf("Riwayat Nilai") !== -1 || teks.indexOf("Statistik Belajar") !== -1;
-      }
-
-      setInterval(function () {
-        // 1. Sinkronkan warna background Header (BISMILLAH) dengan kartu Selamat Datang / tema aktif
-        const headerEl = document.querySelector("header, .header, .top-bar, .navbar");
-        const kartuSelamatDatang = document.querySelector("#app-content .form-box, #app-content .card");
-        if (headerEl) {
-          if (kartuSelamatDatang) {
-            const bgKartu = getComputedStyle(kartuSelamatDatang).backgroundColor;
-            const warnaTeksKartu = getComputedStyle(kartuSelamatDatang).color;
-            if (bgKartu && bgKartu !== "rgba(0, 0, 0, 0)" && bgKartu !== "transparent") {
-              headerEl.style.setProperty("background", bgKartu, "important");
-              headerEl.style.setProperty("color", warnaTeksKartu, "important");
-            }
-          }
-        }
-
-        const appEl = document.getElementById("app-content");
-        if (!appEl) return;
-
-        // 2. Banner Status Pro Ramping Satu Baris (HANYA di Beranda)
-        const diBeranda = sedangDiBeranda();
-        const bar = document.getElementById("badge-status-pro-ujn");
-        if (bar) {
-          if (!diBeranda) {
-            bar.style.setProperty("display", "none", "important");
-          } else {
-            bar.style.setProperty("display", "flex", "important");
-            const status = window.cekStatusPro ? window.cekStatusPro() : { aktif: false };
-            const dev = window.getDeviceId ? window.getDeviceId() : "";
-            const c = window._UJN_CFG || { harga: "Rp10.000", hari: 15 };
-            const kunciRender = status.aktif ? ("PRO_" + status.sisaHari + "_" + dev) : ("FREE_" + dev);
-
-            if (bar.dataset.ujnSlim !== kunciRender) {
-              bar.dataset.ujnSlim = kunciRender;
-              if (status.aktif) {
-                bar.innerHTML =
-                  '<span class="ujn-pro-kiri">👑 <b>PRO AKTIF</b> (' + status.sisaHari + ' hr)</span>' +
-                  '<span class="ujn-pro-kanan">' +
-                    '<code style="background:#bbf7d0;color:#14532d;padding:2px 6px;border-radius:6px;font-weight:800;font-size:0.72rem;">' + dev + '</code>' +
-                    '<button type="button" onclick="window.cadangkanAksesPro()" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:0.68rem;font-weight:800;cursor:pointer;">💾 Simpan</button>' +
-                  '</span>';
-              } else {
-                bar.innerHTML =
-                  '<span class="ujn-pro-kiri">🆓 <b>Sesi 1 Gratis</b> • Pro ' + c.harga + '/' + c.hari + 'hr</span>' +
-                  '<span class="ujn-pro-kanan">' +
-                    '<code style="background:#fef3c7;color:#92400e;padding:2px 5px;border-radius:6px;font-weight:700;font-size:0.68rem;">' + dev + '</code>' +
-                    '<button type="button" onclick="window.bukaModalLangganan(\'Semua Sesi 2 ke Atas\')" style="background:#f59e0b;color:#fff;border:none;border-radius:6px;padding:3px 7px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔓 Pro</button>' +
-                  '</span>';
-              }
-            }
-          }
-        }
-
-        // 3. Footer Hak Cipta & Kebijakan Privasi (HANYA di paling bawah menu Nilai)
-        const diNilai = sedangDiMenuNilai();
-        let footer = document.getElementById("footer-hak-cipta-ujn");
-        if (!diNilai) {
-          if (footer) footer.style.display = "none";
-        } else {
-          if (!footer) {
-            footer = document.createElement("footer");
-            footer.id = "footer-hak-cipta-ujn";
-            footer.innerHTML =
-              '© ' + window._UJN_THN + ' <b>Rusdiyanto, S.Pd.</b> All rights reserved. • ' +
-              '<button type="button" class="ujn-privasi-link" onclick="window.bukaKebijakanPrivasi()">Kebijakan Privasi</button>';
-            appEl.appendChild(footer);
-          } else {
-            footer.style.display = "block";
-            if (appEl.lastElementChild !== footer) appEl.appendChild(footer);
-          }
-        }
-      }, 250);
-    })();
-  </script>
-  <style>
-    /* 1. Kosongkan area di bawah BISMILLAH */
-    #badge-status-pro-ujn {
-      display: none !important;
-    }
-
-    /* 2. Kartu Keanggotaan Tunggal Ramping (Pas 1 Layar Penuh Semua Perangkat) */
-    #kartu-paket-beranda-ujn {
-      border-radius: 16px;
-      padding: 11px 14px;
-      margin: 8px 0;
-      text-align: left;
-      position: relative;
-      overflow: hidden;
-      transition: all 0.25s ease;
-    }
-
-    .ujn-tier-free {
-      background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
-      color: #1e293b;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
-    }
-    .ujn-tier-15h {
-      background: linear-gradient(135deg, #1d4ed8 0%, #0284c7 100%);
-      color: #ffffff;
-      border: 1.5px solid #7dd3fc;
-      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25);
-    }
-    .ujn-tier-30h {
-      background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
-      color: #ffffff;
-      border: 1.5px solid #6ee7b7;
-      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.25);
-    }
-    .ujn-tier-180h {
-      background: linear-gradient(135deg, #4c1d95 0%, #7c3aed 55%, #c026d3 100%);
-      color: #ffffff;
-      border: 1.5px solid #e879f9;
-      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
-    }
-    .ujn-tier-365h {
-      background: linear-gradient(135deg, #090d16 0%, #1e1b4b 55%, #422006 100%);
-      color: #fef3c7;
-      border: 1.5px solid #f59e0b;
-      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28);
-    }
-
-    .ujn-tier-bg-icon {
-      position: absolute;
-      right: 8px;
-      top: 4px;
-      font-size: 3rem;
-      opacity: 0.15;
-      pointer-events: none;
-      user-select: none;
-    }
-  </style>
-
-  <script>
-    (function () {
+      // 7. Kartu Beranda Dinamis: Adab Islami Saat Gratis, Kartu Eksklusif Saat Pro
       function deteksiTierPaket(status) {
         if (!status || !status.aktif) {
           return {
             kelasCss: "ujn-tier-free",
-            ikonBesar: "🎓",
-            lencana: "🆓 REGULER GRATIS (Rp0)",
-            warnaLencana: "background:#cbd5e1;color:#1e293b;",
-            judul: "Akses Dasar Sesi 1 Semua Mapel",
-            deskripsi: "Gratis penuh Sesi 1 / Paket 1 di semua jenjang (SD–SMA, TKA, CPNS, TOEFL) + pembahasan.",
-            warnaTeksSub: "#475569",
+            ikonBesar: "🕌",
+            lencana: adabTerpilih.lencana,
+            warnaLencana: "background:#bbf7d0;color:#14532d;",
+            judul: adabTerpilih.judul,
+            deskripsi: adabTerpilih.isi,
+            warnaTeksSub: "#166534",
             gratis: true
           };
         }
@@ -4802,10 +4733,10 @@
           return {
             kelasCss: "ujn-tier-15h",
             ikonBesar: "⚡",
-            lencana: "⚡ PAKET PRO 15 HARI",
+            lencana: "⚡ PAKET 1 • PRO 15 HARI",
             warnaLencana: "background:rgba(255,255,255,0.22);color:#ffffff;",
             judul: "Akselerasi Belajar Intensif",
-            deskripsi: "Semua Sesi 2–10 (200 soal/bab), UAS 1 & 2, serta Tryout terbuka penuh.",
+            deskripsi: "Semua Sesi 2–20 (400 soal/bab), UAS 1 & 2, serta Tryout terbuka penuh.",
             warnaTeksSub: "#e0f2fe",
             gratis: false
           };
@@ -4813,7 +4744,7 @@
           return {
             kelasCss: "ujn-tier-30h",
             ikonBesar: "⭐",
-            lencana: "⭐ PAKET PRO 30 HARI",
+            lencana: "⭐ PAKET 2 • PRO 30 HARI",
             warnaLencana: "background:rgba(255,255,255,0.22);color:#ffffff;",
             judul: "Member Pro Bulanan Penuh",
             deskripsi: "Akses 1 bulan penuh ribuan soal acak, simulasi berwaktu, & sertifikat A4.",
@@ -4824,7 +4755,7 @@
           return {
             kelasCss: "ujn-tier-180h",
             ikonBesar: "💎",
-            lencana: "💎 PAKET VIP 6 BULAN",
+            lencana: "💎 PAKET 3 • VIP 6 BULAN",
             warnaLencana: "background:rgba(255,255,255,0.22);color:#ffffff;",
             judul: "VIP Akademik 1 Semester",
             deskripsi: "Pendamping 180 hari untuk Ujian Akhir 100 Soal, TKA, CPNS, & TOEFL ITP.",
@@ -4835,7 +4766,7 @@
           return {
             kelasCss: "ujn-tier-365h",
             ikonBesar: "👑",
-            lencana: "👑 VVIP PLATINUM 1 TAHUN",
+            lencana: "👑 PAKET 4 • VVIP 1 TAHUN",
             warnaLencana: "background:linear-gradient(90deg,#f59e0b,#d97706);color:#ffffff;",
             judul: "Member Eksklusif Sepanjang Tahun",
             deskripsi: "Akses tertinggi 365 hari tanpa batas ke seluruh bank soal & sertifikat resmi.",
@@ -4845,11 +4776,10 @@
         }
       }
 
-           function perbaruiKartuPaketBeranda() {
+      function perbaruiKartuPaketBeranda() {
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
-        // Temukan kartu Level / XP bawaan di Beranda
         const semuaDiv = appEl.querySelectorAll("div");
         let kartuXp = null;
         for (let i = 0; i < semuaDiv.length; i++) {
@@ -4863,13 +4793,12 @@
         }
         if (!kartuXp) return;
 
-        // Langsung sembunyikan kartu XP bawaan seketika (0 ms) sebelum sempat terlihat
         kartuXp.style.setProperty("display", "none", "important");
 
         const status = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
         const dev = typeof window.getDeviceId === "function" ? window.getDeviceId() : "UJN-0000";
         const tier = deteksiTierPaket(status);
-        const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE") + "_" + dev;
+        const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE_" + adabTerpilih.judul) + "_" + dev;
 
         let kartu = document.getElementById("kartu-paket-beranda-ujn");
         if (!kartu) {
@@ -4887,10 +4816,7 @@
           : '<span style="font-size:0.64rem;opacity:0.9;font-weight:700;">• Sisa ' + status.sisaHari + ' hr</span>';
 
         const barisBawahHtml = tier.gratis
-          ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(15,23,42,0.14);">' +
-              '<span style="font-size:0.69rem;font-weight:700;color:#475569;">ID: <code style="font-family:monospace;font-weight:900;color:#0f172a;">' + dev + '</code></span>' +
-              '<button type="button" onclick="window.bukaModalLangganan(\'Semua Sesi 2 ke Atas\')" style="background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:none;border-radius:8px;padding:5px 11px;font-size:0.72rem;font-weight:800;cursor:pointer;">🚀 Upgrade Pro</button>' +
-            '</div>'
+          ? ""
           : '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
               '<span style="font-family:monospace;font-size:0.7rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
               '<div style="display:flex;gap:5px;">' +
@@ -4910,7 +4836,6 @@
           barisBawahHtml;
       }
 
-      // Jalankan seketika setiap kali DOM berubah (0 ms tanpa jeda kedip)
       perbaruiKartuPaketBeranda();
       const pengamatBeranda = new MutationObserver(perbaruiKartuPaketBeranda);
       pengamatBeranda.observe(document.body, { childList: true, subtree: true });
