@@ -4408,7 +4408,9 @@
           const tgl = parseInt(expStr.slice(6, 8), 10);
           const batas = new Date(thn, bln, tgl, 23, 59, 59).getTime();
           if (Date.now() > batas) return { aktif: false };
-          const sisaHari = Math.max(1, Math.ceil((batas - Date.now()) / 86400000));
+         const awalHariIni = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate());
+const akhirHariExp = new Date(y, m, d);
+const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)); 
           return { aktif: true, expStr: String(tgl).padStart(2, "0") + "-" + String(bln + 1).padStart(2, "0") + "-" + thn, sisaHari: sisaHari };
         } catch (e) { return { aktif: false }; }
       };
@@ -4974,20 +4976,25 @@
             kartu.dataset.kunciRender = kunciRender;
             kartu.className = tier.kelasCss;
 
-            const infoSisaKecil = tier.gratis
-              ? ""
-              : '<span style="font-size:0.64rem;opacity:0.9;font-weight:700;">• Sisa ' + status.sisaHari + ' hr</span>';
+             const hampirHabis = !tier.gratis && status.sisaHari <= 1;
+        const infoSisaKecil = tier.gratis
+          ? ""
+          : '<span style="font-size:0.65rem;opacity:0.95;font-weight:800;">• Sisa ' + status.sisaHari + ' Hari lagi</span>';
 
-            const barisBawahHtml = tier.gratis
-              ? ""
-              : '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
-                  '<span style="font-family:monospace;font-size:0.7rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
-                  '<div style="display:flex;gap:5px;">' +
-                    '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">💾 Simpan</button>' +
-                    '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Paket</button>' +
-                  '</div>' +
-                '</div>';
+        const tombolPerpanjangHtml = hampirHabis
+          ? '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang Paket Pro\')" style="background:#dc2626;color:#ffffff;border:1.5px solid #fecaca;border-radius:7px;padding:4px 9px;font-size:0.67rem;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(220,38,38,0.45);">🚨 PERPANJANG SEKARANG</button>'
+          : '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 9px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Perpanjang</button>';
 
+        const barisBawahHtml = tier.gratis
+          ? ""
+          : '<div style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:0.72rem;font-weight:800;color:#ffffff;text-align:center;">🎉 Anak Bunda sudah PRO — Semua Sesi Terbuka!</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
+              '<span style="font-family:monospace;font-size:0.69rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
+              '<div style="display:flex;gap:5px;">' +
+                '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">📋 Salin ID</button>' +
+                tombolPerpanjangHtml +
+              '</div>' +
+            '</div>';
             kartu.innerHTML =
               '<div class="ujn-tier-bg-icon">' + tier.ikonBesar + '</div>' +
               '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
