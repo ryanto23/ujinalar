@@ -2507,12 +2507,32 @@
         ? `<button type="button" class="btn-primary" style="flex:1;" onclick="lompatSoal(${idxSoal + 1})">Selanjutnya ➔</button>`
         : `<button type="button" class="btn-pdf" style="margin:0; flex:1;" onclick="selesaiKuis(false)">✅ Selesai & Lihat Nilai</button>`;
 
-     const blokVisualSoal = renderVisual(s.img || s.gambar || "", s.svg || "", "soal-img");
+          let teksMentah = String(s.q || "");
+      let svgDariTeks = "";
+      let imgDariTeks = "";
 
-      const teksMentah = String(s.q || "");
+      // Jika gambar/SVG tersisip di dalam teks pertanyaan s.q, pisahkan agar dirender utuh sebagai gambar
+      const cocokSvg = teksMentah.match(/<svg[\s\S]*?<\/svg>/i);
+      if (cocokSvg) {
+        svgDariTeks = cocokSvg[0];
+        teksMentah = teksMentah.replace(cocokSvg[0], "").trim();
+      }
+      const cocokImg = teksMentah.match(/<img\b[^>]*src\s*=\s*(['"])([^'"]+)\1[^>]*>/i);
+      if (cocokImg) {
+        imgDariTeks = cocokImg[2];
+        teksMentah = teksMentah.replace(cocokImg[0], "").trim();
+      }
+
+      const blokVisualSoal = renderVisual(
+        s.img || s.gambar || imgDariTeks || "",
+        s.svg || svgDariTeks || "",
+        "soal-img"
+      );
+
       const adalahListening = teksMentah.includes("[AUDIO SCRIPT]") && teksMentah.includes("Question:");
       let blokAudioPlayer = "";
       let teksTampil = teksMentah;
+
 
                if (adalahListening) {
         const bagianSoal = teksMentah.split("Question:");
