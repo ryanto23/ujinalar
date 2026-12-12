@@ -5095,8 +5095,85 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
         }
       }
 
-      perbaruiKartuPaketBeranda();
-      const pengamatBeranda = new MutationObserver(perbaruiKartuPaketBeranda);
+            // 8. Kotak Input Cepat Kode Pro di Bawah BISMILLAH (Berlaku 1x24 Jam Setelah Klik Beli WA)
+      document.addEventListener("click", function (e) {
+        const tombolWa = e.target && e.target.closest("#btn-wa-konfirmasi-pro");
+        if (tombolWa) {
+          const batas24Jam = Date.now() + (24 * 60 * 60 * 1000);
+          localStorage.setItem("ujn_menunggu_kode_exp", String(batas24Jam));
+          setTimeout(kelolaKotakInputProBeranda, 200);
+        }
+      });
+
+      window.aktifkanKodeProDariBeranda = function () {
+        const inp = document.getElementById("input-kode-pro-beranda");
+        const kode = (inp ? inp.value : "").trim().toUpperCase();
+        if (!kode) return alert("Tempelkan Kode Aktivasi dari WhatsApp Admin terlebih dahulu!");
+        const parts = kode.split("-");
+        if (parts.length < 3 || parts[0] !== "PRO" || parts[1].length !== 8) {
+          return alert("Format kode salah! Contoh yang benar: PRO-20261224-XXXXXX-15H");
+        }
+        const dev = window.getDeviceId();
+        const expYmd = parts[1];
+        const sig = parts[2];
+        if (hitungSignature(dev, expYmd) !== sig) {
+          return alert("Kode tidak cocok untuk ID Perangkat Anda (" + dev + ")!");
+        }
+        const tierSimpan = parts[3] || "15H";
+        localStorage.setItem("ujn_pro_status", JSON.stringify({ kode: kode, exp: expYmd, dev: dev, tier: tierSimpan }));
+        const st = window.cekStatusPro();
+        if (!st.aktif) {
+          return alert("Kode aktivasi tersebut sudah kedaluwarsa!");
+        }
+        localStorage.removeItem("ujn_menunggu_kode_exp");
+        const kotak = document.getElementById("kotak-input-pro-beranda");
+        if (kotak) kotak.remove();
+        alert("🎉 Selamat! Paket Pro Ujinalar AKTIF selama " + st.sisaHari + " hari (s.d. " + st.expStr + ").");
+        location.reload();
+      };
+
+      function kelolaKotakInputProBeranda() {
+        const appEl = document.getElementById("app-content");
+        if (!appEl) return;
+
+        const status = window.cekStatusPro();
+        const batasTunggu = parseInt(localStorage.getItem("ujn_menunggu_kode_exp") || "0", 10);
+        const sudahLewat24Jam = !batasTunggu || Date.now() > batasTunggu;
+
+        if (batasTunggu && Date.now() > batasTunggu) {
+          localStorage.removeItem("ujn_menunggu_kode_exp");
+        }
+
+        const kotakLama = document.getElementById("kotak-input-pro-beranda");
+        if (status.aktif || sudahLewat24Jam) {
+          if (kotakLama) kotakLama.remove();
+          return;
+        }
+
+        if (!kotakLama) {
+          const kotak = document.createElement("div");
+          kotak.id = "kotak-input-pro-beranda";
+          kotak.style.cssText = "max-width:480px;margin:8px auto 4px;padding:10px 12px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #f59e0b;border-radius:14px;box-shadow:0 4px 12px rgba(245,158,11,0.16);text-align:left;";
+          kotak.innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">' +
+              '<span style="font-size:0.74rem;font-weight:900;color:#92400e;">🔑 SUDAH TRANSFER? MASUKKAN KODE PRO</span>' +
+              '<span style="font-size:0.65rem;font-weight:700;color:#b45309;background:#fde68a;padding:2px 7px;border-radius:10px;">Aktif 24 Jam</span>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<input id="input-kode-pro-beranda" type="text" placeholder="Tempel Kode Pro dari WA Admin..." style="flex:1;padding:8px 10px;border:1.5px solid #f59e0b;border-radius:9px;font-size:0.8rem;background:#ffffff;text-transform:uppercase;">' +
+              '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:none;border-radius:9px;padding:8px 13px;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;">Aktifkan</button>' +
+            '</div>';
+          appEl.parentNode.insertBefore(kotak, appEl);
+        }
+      }
+
+      function jalankanSemuaPengamatBeranda() {
+        perbaruiKartuPaketBeranda();
+        kelolaKotakInputProBeranda();
+      }
+
+      jalankanSemuaPengamatBeranda();
+      const pengamatBeranda = new MutationObserver(jalankanSemuaPengamatBeranda);
       pengamatBeranda.observe(document.body, { childList: true, subtree: true });
     })();
   </script>
