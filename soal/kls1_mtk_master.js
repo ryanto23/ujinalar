@@ -147,144 +147,128 @@ window.BANK_SOAL_MASTER["kls1_mtk_bab1_sesi1"] = [
 
 window.BANK_SOAL_MASTER["kls1_mtk_bab1_sesi2"] = [
   {
-    q: "Lambang bilangan untuk nama bilangan 'empat' adalah ....",
-    svg: "",
-    p: ["3", "4", "5", "6"],
+    q: "Perhatikan gambar bintang berikut! Ada berapa banyak bintang seluruhnya?",
+    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><polygon points='64,45 68,58 81,58 70,66 74,79 64,71 54,79 58,66 47,58 60,58' fill='#eab308'/><polygon points='128,45 132,58 145,58 134,66 138,79 128,71 118,79 122,66 111,58 124,58' fill='#eab308'/><polygon points='192,45 196,58 209,58 198,66 202,79 192,71 182,79 186,66 175,58 188,58' fill='#eab308'/><polygon points='256,45 260,58 273,58 262,66 266,79 256,71 246,79 250,66 239,58 252,58' fill='#eab308'/></svg>",
+    p: ["3 bintang", "4 bintang", "5 bintang", "6 bintang"],
     b: 1,
-    bahas: "Kata 'empat' ditulis dengan lambang bilangan 4."
+    bahas: "Ayo hitung gambar bintang dari kiri ke kanan: 1, 2, 3, 4. Jadi, ada 4 bintang."
   },
   {
-    q: "Lambang bilangan untuk nama bilangan 'tujuh' adalah ....",
-    svg: "",
-    p: ["6", "7", "8", "9"],
+    q: "Perhatikan gambar balon biru berikut! Ada berapa banyak balon biru seluruhnya?",
+    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><ellipse cx='45' cy='55' rx='12' ry='16' fill='#3b82f6'/><line x1='45' y1='71' x2='45' y2='95' stroke='#64748b' stroke-width='1.5'/><ellipse cx='91' cy='55' rx='12' ry='16' fill='#3b82f6'/><line x1='91' y1='71' x2='91' y2='95' stroke='#64748b' stroke-width='1.5'/><ellipse cx='137' cy='55' rx='12' ry='16' fill='#3b82f6'/><line x1='137' y1='71' x2='137' y2='95' stroke='#64748b' stroke-width='1.5'/><ellipse cx='183' cy='55' rx='12' ry='16' fill='#3b82f6'/><line x1='183' y1='71' x2='183' y2='95' stroke='#64748b' stroke-width='1.5'/><ellipse cx='229' cy='55' rx='12' ry='16' fill='#3b82f6'/><line x1='229' y1='71' x2='229' y2='95' stroke='#64748b' stroke-width='1.5'/><ellipse cx='275' cy='55' rx='12' ry='16' fill='#3b82f6'/><line x1='275' y1='71' x2='275' y2='95' stroke='#64748b' stroke-width='1.5'/></svg>",
+    p: ["5 balon", "6 balon", "7 balon", "8 balon"],
     b: 1,
-    bahas: "Kata 'tujuh' ditulis dengan lambang bilangan 7."
+    bahas: "Hitung satu per satu balon biru pada gambar: 1, 2, 3, 4, 5, 6. Semuanya ada 6 balon."
   },
   {
-    q: "Lambang bilangan untuk nama bilangan 'sembilan' adalah ....",
-    svg: "",
-    p: ["7", "8", "9", "10"],
+    q: "Perhatikan gambar kelereng hijau berikut! Berapa jumlah kelereng pada gambar?",
+    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><circle cx='35' cy='65' r='11' fill='#10b981'/><circle cx='71' cy='65' r='11' fill='#10b981'/><circle cx='107' cy='65' r='11' fill='#10b981'/><circle cx='143' cy='65' r='11' fill='#10b981'/><circle cx='179' cy='65' r='11' fill='#10b981'/><circle cx='215' cy='65' r='11' fill='#10b981'/><circle cx='251' cy='65' r='11' fill='#10b981'/><circle cx='287' cy='65' r='11' fill='#10b981'/></svg>",
+    p: ["6 kelereng", "7 kelereng", "8 kelereng", "9 kelereng"],
     b: 2,
-    bahas: "Kata 'sembilan' ditulis dengan lambang bilangan 9."
+    bahas: "Kita hitung dari kiri ke kanan: 1, 2, 3, 4, 5, 6, 7, 8. Jumlah seluruhnya ada 8 kelereng."
   },
   {
-    q: "Lambang bilangan untuk nama bilangan 'enam' adalah ....",
-    svg: "",
-    p: ["5", "6", "7", "8"],
+    q: "Perhatikan kotak berisi titik-titik merah berikut! Berapa banyak titik merah di dalam kotak?",
+    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><rect x='60' y='22' width='200' height='86' rx='10' fill='#ffffff' stroke='#94a3b8' stroke-width='2'/><circle cx='95' cy='46' r='8' fill='#ef4444'/><circle cx='138' cy='46' r='8' fill='#ef4444'/><circle cx='181' cy='46' r='8' fill='#ef4444'/><circle cx='224' cy='46' r='8' fill='#ef4444'/><circle cx='95' cy='84' r='8' fill='#ef4444'/><circle cx='138' cy='84' r='8' fill='#ef4444'/><circle cx='181' cy='84' r='8' fill='#ef4444'/><circle cx='224' cy='84' r='8' fill='#ef4444'/><circle cx='160' cy='65' r='8' fill='#ef4444'/></svg>",
+    p: ["7 titik", "8 titik", "9 titik", "10 titik"],
+    b: 2,
+    bahas: "Baris atas ada 4 titik, baris bawah ada 4 titik, dan di tengah ada 1 titik (4 + 4 + 1 = 9 titik)."
+  },
+  {
+    q: "Nama bilangan untuk lambang angka 7 adalah ....",
+    p: ["enam", "tujuh", "delapan", "sembilan"],
     b: 1,
-    bahas: "Kata 'enam' ditulis dengan lambang bilangan 6."
+    bahas: "Lambang bilangan 7 dibaca 'tujuh'."
   },
   {
-    q: "Lambang bilangan untuk nama bilangan 'sepuluh' adalah ....",
-    svg: "",
-    p: ["7", "8", "9", "10"],
+    q: "Lambang bilangan dari 'sembilan' adalah ....",
+    p: ["6", "7", "8", "9"],
     b: 3,
-    bahas: "Kata 'sepuluh' ditulis dengan lambang bilangan 10."
+    bahas: "Nama bilangan 'sembilan' ditulis dengan angka 9."
   },
   {
-    q: "Bilangan 3 dibaca ....",
-    svg: "",
-    p: ["dua", "satu", "tiga", "tujuh"],
+    q: "Bilangan yang tepat untuk melengkapi urutan berikut adalah: 2, 3, ..., 5, 6.",
+    p: ["1", "4", "7", "8"],
+    b: 1,
+    bahas: "Urutan membilang maju setelah 3 dan sebelum 5 adalah angka 4."
+  },
+  {
+    q: "Urutan bilangan hitung mundur yang benar dari 6 ke 2 adalah ....",
+    p: ["6, 5, 4, 3, 2", "6, 4, 5, 3, 2", "2, 3, 4, 5, 6", "6, 5, 3, 4, 2"],
+    b: 0,
+    bahas: "Hitung mundur berkurang 1 setiap langkah: 6, 5, 4, 3, 2."
+  },
+  {
+    q: "Bilangan yang tepat terletak tepat sebelum angka 10 adalah ....",
+    p: ["7", "8", "9", "10"],
     b: 2,
-    bahas: "Angka 3 memiliki nama bilangan 'tiga'."
+    bahas: "Sebelum angka 10 saat membilang maju adalah angka 9."
   },
   {
-    q: "Bilangan 8 dibaca ....",
-    svg: "",
-    p: ["delapan", "dua", "empat", "lima"],
-    b: 0,
-    bahas: "Angka 8 memiliki nama bilangan 'delapan'."
-  },
-  {
-    q: "Bilangan 5 dibaca ....",
-    svg: "",
-    p: ["dua", "lima", "tiga", "tujuh"],
-    b: 1,
-    bahas: "Angka 5 memiliki nama bilangan 'lima'."
-  },
-  {
-    q: "Bilangan 2 dibaca ....",
-    svg: "",
-    p: ["dua", "enam", "sepuluh", "tiga"],
-    b: 0,
-    bahas: "Angka 2 memiliki nama bilangan 'dua'."
-  },
-  {
-    q: "Bilangan 9 dibaca ....",
-    svg: "",
-    p: ["delapan", "satu", "sembilan", "tujuh"],
+    q: "Bilangan yang tepat terletak tepat sesudah angka 5 adalah ....",
+    p: ["4", "5", "6", "7"],
     b: 2,
-    bahas: "Angka 9 memiliki nama bilangan 'sembilan'."
+    bahas: "Sesudah angka 5 adalah angka 6."
   },
   {
-    q: "Perhatikan kartu urutan bilangan berikut! Angka yang tepat untuk mengisi tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Bilangan Maju</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>1</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>2</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#fef08a' stroke='#eab308' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text></svg>",
-    p: ["2", "3", "4", "5"],
-    b: 1,
-    bahas: "Jika kita membilang maju dari kecil ke besar, angka yang tepat adalah 3."
-  },
-  {
-    q: "Perhatikan kartu urutan bilangan berikut! Angka yang tepat untuk mengisi tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Bilangan Maju</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>6</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#fef08a' stroke='#eab308' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>8</text></svg>",
-    p: ["6", "7", "8", "9"],
-    b: 1,
-    bahas: "Jika kita membilang maju dari kecil ke besar, angka yang tepat adalah 7."
-  },
-  {
-    q: "Perhatikan kartu urutan bilangan berikut! Angka yang tepat untuk mengisi tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Bilangan Maju</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>6</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#fef08a' stroke='#eab308' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>8</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>9</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>10</text></svg>",
-    p: ["6", "7", "8", "9"],
-    b: 1,
-    bahas: "Jika kita membilang maju dari kecil ke besar, angka yang tepat adalah 7."
-  },
-  {
-    q: "Perhatikan kartu urutan bilangan berikut! Angka yang tepat untuk mengisi tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Bilangan Maju</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>2</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>3</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#fef08a' stroke='#eab308' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text></svg>",
-    p: ["5", "6", "7", "8"],
-    b: 1,
-    bahas: "Jika kita membilang maju dari kecil ke besar, angka yang tepat adalah 6."
-  },
-  {
-    q: "Perhatikan kartu urutan bilangan berikut! Angka yang tepat untuk mengisi tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Bilangan Maju</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#fef08a' stroke='#eab308' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>2</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>3</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dbeafe' stroke='#3b82f6' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text></svg>",
-    p: ["1", "2", "3", "4"],
+    q: "Rani mempunyai 7 pensil warna dan Dito mempunyai 4 pensil warna. Pensil warna Rani .... pensil warna Dito.",
+    p: ["lebih banyak dari", "lebih sedikit dari", "sama banyak dengan", "lebih kecil dari"],
     b: 0,
-    bahas: "Jika kita membilang maju dari kecil ke besar, angka yang tepat adalah 1."
+    bahas: "Angka 7 lebih besar daripada 4, jadi pensil warna Rani lebih banyak dari pensil warna Dito."
   },
   {
-    q: "Ayo bantu menghitung mundur! Bilangan yang tepat untuk mengganti tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Hitung Mundur</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#fecdd3' stroke='#f43f5e' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>2</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>1</text></svg>",
+    q: "Di keranjang ada 3 mangga, sedangkan di piring ada 8 mangga. Mangga di keranjang .... mangga di piring.",
+    p: ["lebih banyak dari", "lebih sedikit dari", "sama banyak dengan", "lebih besar dari"],
+    b: 1,
+    bahas: "Angka 3 lebih kecil daripada 8, jadi mangga di keranjang lebih sedikit dari mangga di piring."
+  },
+  {
+    q: "Ibu membeli 6 donat cokelat dan 6 donat keju. Banyak donat cokelat .... donat keju.",
+    p: ["lebih banyak dari", "lebih sedikit dari", "sama banyak dengan", "tidak sama dengan"],
+    b: 2,
+    bahas: "Keduanya berjumlah 6 buah, sehingga banyak donat cokelat sama banyak dengan donat keju."
+  },
+  {
+    q: "Manakah bilangan berikut yang nilainya paling besar?",
+    p: ["4", "9", "6", "2"],
+    b: 1,
+    bahas: "Dari pilihan 4, 9, 6, dan 2, bilangan yang paling besar nilainya adalah 9."
+  },
+  {
+    q: "Manakah bilangan berikut yang nilainya paling kecil?",
+    p: ["8", "5", "3", "7"],
+    b: 2,
+    bahas: "Dari pilihan 8, 5, 3, dan 7, bilangan yang paling kecil nilainya adalah 3."
+  },
+  {
+    q: "Urutan bilangan 7, 3, 9, 5 dari yang terkecil ke terbesar adalah ....",
+    p: ["3, 5, 7, 9", "9, 7, 5, 3", "3, 7, 5, 9", "5, 3, 7, 9"],
+    b: 0,
+    bahas: "Dimulai dari yang paling kecil (3), lalu 5, 7, dan paling besar 9: 3, 5, 7, 9."
+  },
+  {
+    q: "Urutan bilangan 4, 10, 2, 8 dari yang terbesar ke terkecil adalah ....",
+    p: ["2, 4, 8, 10", "10, 8, 4, 2", "10, 4, 8, 2", "8, 10, 4, 2"],
+    b: 1,
+    bahas: "Dimulai dari yang paling besar (10), lalu 8, 4, dan paling kecil 2: 10, 8, 4, 2."
+  },
+  {
+    q: "Pasangan bilangan yang jika digabungkan membentuk bilangan 8 adalah ....",
+    p: ["5 dan 2", "5 dan 3", "4 dan 3", "6 dan 1"],
+    b: 1,
+    bahas: "5 dan 3 jika digabungkan (5 + 3) hasilnya tepat 8."
+  },
+  {
+    q: "Bilangan 10 dapat diuraikan menjadi dua bagian, yaitu 6 dan ....",
     p: ["2", "3", "4", "5"],
-    b: 1,
-    bahas: "Saat menghitung mundur dari besar ke kecil, angka pada tanda tanya adalah 3."
+    b: 2,
+    bahas: "6 dan 4 jika digabungkan (6 + 4) menjadi 10."
   },
   {
-    q: "Ayo bantu menghitung mundur! Bilangan yang tepat untuk mengganti tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Hitung Mundur</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>10</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>9</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>8</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#fecdd3' stroke='#f43f5e' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>6</text></svg>",
-    p: ["6", "7", "8", "9"],
+    q: "Siti memiliki 0 permen di dalam kotak pensilnya. Angka 0 artinya ....",
+    p: ["ada satu permen", "tidak ada permen sama sekali (kosong)", "ada sepuluh permen", "permennya penuh"],
     b: 1,
-    bahas: "Saat menghitung mundur dari besar ke kecil, angka pada tanda tanya adalah 7."
-  },
-  {
-    q: "Ayo bantu menghitung mundur! Bilangan yang tepat untuk mengganti tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Hitung Mundur</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>8</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#fecdd3' stroke='#f43f5e' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>6</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text></svg>",
-    p: ["6", "7", "8", "9"],
-    b: 1,
-    bahas: "Saat menghitung mundur dari besar ke kecil, angka pada tanda tanya adalah 7."
-  },
-  {
-    q: "Ayo bantu menghitung mundur! Bilangan yang tepat untuk mengganti tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Hitung Mundur</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>7</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>6</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>4</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#fecdd3' stroke='#f43f5e' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text></svg>",
-    p: ["2", "3", "4", "5"],
-    b: 1,
-    bahas: "Saat menghitung mundur dari besar ke kecil, angka pada tanda tanya adalah 3."
-  },
-  {
-    q: "Ayo bantu menghitung mundur! Bilangan yang tepat untuk mengganti tanda tanya (?) adalah ....",
-    svg: "<svg viewBox='0 0 320 130' width='100%' style='max-width:320px;background:#f8fafc;border-radius:10px;border:1px solid #cbd5e1;'><text x='160' y='22' font-size='12' font-weight='bold' fill='#334155' text-anchor='middle'>Lengkapi Urutan Hitung Mundur</text><rect x='22' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='45' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>9</text><rect x='80' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='103' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>8</text><rect x='138' y='42' width='46' height='46' rx='8' fill='#fecdd3' stroke='#f43f5e' stroke-width='2'/><text x='161' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>?</text><rect x='196' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='219' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>6</text><rect x='254' y='42' width='46' height='46' rx='8' fill='#dcfce7' stroke='#22c55e' stroke-width='2'/><text x='277' y='72' font-size='20' font-weight='bold' fill='#0f172a' text-anchor='middle'>5</text></svg>",
-    p: ["6", "7", "8", "9"],
-    b: 1,
-    bahas: "Saat menghitung mundur dari besar ke kecil, angka pada tanda tanya adalah 7."
+    bahas: "Bilangan 0 (nol) menyatakan kumpulan benda yang kosong atau tidak ada sama sekali."
   }
 ];
 
