@@ -1674,7 +1674,7 @@
         });
       }
 
-      if (kolamAsli.length === 0) return [];
+       if (kolamAsli.length === 0) return [];
 
       // Acak penuh (Fisher-Yates) tanpa satu pun soal sama dalam 1 sesi (target 20 soal)
       const acak = kolamAsli.slice();
@@ -1699,25 +1699,28 @@
       while (hasil20.length < 20 && putaran < 150) {
         const sumber = acak[putaran % acak.length];
         let qBaru = String(sumber.q || "").trim();
-        let pBaru = sumber.p.slice(0, 4);
-        let aBaru = typeof sumber.a === "number" ? sumber.a : (typeof sumber.k === "number" ? sumber.k : 0);
-        let bBaru = String(sumber.b || sumber.pembahasan || "Jawaban paling tepat sesuai konsep materi pada bab ini.");
+        let pBaru = Array.isArray(sumber.p) ? sumber.p.slice() : [];
+        // Pertahankan indeks jawaban benar asli (sumber.b) dan teks pembahasan asli (sumber.pembahasan)
+        const idxBenarAsli = typeof sumber.b === "number" ? sumber.b : (typeof sumber.a === "number" ? sumber.a : 0);
+        let pembBaru = String(sumber.pembahasan || sumber.ket || "");
 
-        // Jika putaran kedua (ketika bank bab < 20 soal) atau sesi 4+, variasikan angka/redaksi agar tidak pernah kembar
-        if (putaran >= acak.length || noSesi >= 4) {
+        // Variasikan angka/redaksi hanya jika putaran kedua atau sesi 4+ dan tidak punya gambar
+        if ((putaran >= acak.length || noSesi >= 4) && !sumber.img && !sumber.svg && !Array.isArray(sumber.pImg) && !Array.isArray(sumber.pSvg)) {
           const faktor = ((noSesi + putaran) % 5) + 2;
           const semuaAngka = pBaru.every((op) => /^-?\d+$/.test(String(op).trim()));
-          if (semuaAngka && /\b\d{1,3}\b/.test(qBaru) && !sumber.img && !sumber.svg) {
+          if (semuaAngka && /\b\d{1,3}\b/.test(qBaru)) {
             qBaru = qBaru.replace(/\b(\d{1,3})\b/g, (m2) => {
               const n = parseInt(m2, 10);
               return (n > 1 && n <= 200) ? String(n * faktor) : m2;
             });
             pBaru = pBaru.map((op) => String(parseInt(String(op).trim(), 10) * faktor));
-            bBaru = bBaru.replace(/\b(\d{1,3})\b/g, (m2) => {
-              const n = parseInt(m2, 10);
-              return (n > 1 && n <= 200) ? String(n * faktor) : m2;
-            });
-          } else if (!sumber.img && !sumber.svg && qBaru.length < 230) {
+            if (pembBaru) {
+              pembBaru = pembBaru.replace(/\b(\d{1,3})\b/g, (m2) => {
+                const n = parseInt(m2, 10);
+                return (n > 1 && n <= 200) ? String(n * faktor) : m2;
+              });
+            }
+          } else if (qBaru.length < 230) {
             const awalan = pengantar[(noSesi + putaran) % pengantar.length];
             if (!qBaru.startsWith(awalan)) {
               qBaru = awalan + " " + qBaru.charAt(0).toLowerCase() + qBaru.slice(1);
@@ -1725,26 +1728,19 @@
           }
         }
 
-        // Acak posisi pilihan jawaban A-D
-        const pasangan = pBaru.map((t, idx) => ({ t, ok: idx === aBaru }));
-        for (let i = pasangan.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [pasangan[i], pasangan[j]] = [pasangan[j], pasangan[i]];
-        }
-
         const sidikFinal = qBaru.toLowerCase().replace(/\s+/g, " ").trim();
         if (!jejakSesi.has(sidikFinal)) {
           jejakSesi.add(sidikFinal);
-          const itemFinal = {
+          const itemSiap = {
+            ...sumber,
             q: qBaru,
-            p: pasangan.map((x) => x.t),
-            a: pasangan.findIndex((x) => x.ok),
-            b: bBaru
+            p: pBaru,
+            b: idxBenarAsli
           };
-          if (sumber.k !== undefined) itemFinal.k = itemFinal.a;
-          if (sumber.img) itemFinal.img = sumber.img;
-          if (sumber.svg) itemFinal.svg = sumber.svg;
-          hasil20.push(itemFinal);
+          if (pembBaru) itemSiap.pembahasan = pembBaru;
+          // Gunakan pengacak opsi bawaan asli agar img, svg, pImg, pSvg, b, dan pembahasan tetap utuh 100%
+          const teracak = siapkanSoalAcak([itemSiap], 1)[0];
+          if (teracak) hasil20.push(teracak);
         }
         putaran++;
       }
@@ -1763,7 +1759,7 @@
           return;
         }
 
-              // Jalur untuk TKA, CPNS, TOEFL (mendukung penuh Sesi 1 s.d. Sesi 20)
+        // Jalur untuk TKA, CPNS, TOEFL (mendukung penuh Sesi 1 s.d. Sesi 20 tanpa memotong opsi ke-5 CPNS)
         if (Array.isArray(window.BANK_SOAL_MASTER[kunci]) && window.BANK_SOAL_MASTER[kunci].length > 0) {
           resolve({ tersedia: true, namaFile, soal: window.BANK_SOAL_MASTER[kunci] });
           return;
@@ -1774,7 +1770,6 @@
           const prefixKhusus = matchKhusus[1];
           const noSesiKhusus = parseInt(matchKhusus[2], 10);
 
-          // Pastikan file master khusus dimuat terlebih dahulu
           await new Promise((resMaster) => {
             cobaMuatMasterMapel(namaFile, kunci, () => resMaster());
           });
@@ -1784,7 +1779,6 @@
             return;
           }
 
-          // Jika Sesi 16-20 belum ada di master, gabungkan & acak unik dari Sesi 1-15 modul tersebut
           if (noSesiKhusus > 1) {
             const kolamKhusus = [];
             const jejakKhusus = new Set();
@@ -1792,7 +1786,7 @@
               const arrK = window.BANK_SOAL_MASTER[`${prefixKhusus}_sesi${sk}`];
               if (Array.isArray(arrK)) {
                 arrK.forEach((it) => {
-                  if (it && it.q) {
+                  if (it && it.q && Array.isArray(it.p)) {
                     const sd = String(it.q).trim().toLowerCase();
                     if (!jejakKhusus.has(sd)) {
                       jejakKhusus.add(sd);
@@ -1803,29 +1797,8 @@
               }
             }
             if (kolamKhusus.length > 0) {
-              for (let i = kolamKhusus.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [kolamKhusus[i], kolamKhusus[j]] = [kolamKhusus[j], kolamKhusus[i]];
-              }
-              const hasilKhusus = kolamKhusus.slice(0, 20).map((sumber) => {
-                const pAsli = (sumber.p || []).slice(0, 4);
-                const aAsli = typeof sumber.a === "number" ? sumber.a : (typeof sumber.k === "number" ? sumber.k : 0);
-                const pasangan = pAsli.map((t, idx) => ({ t, ok: idx === aAsli }));
-                for (let i = pasangan.length - 1; i > 0; i--) {
-                  const j = Math.floor(Math.random() * (i + 1));
-                  [pasangan[i], pasangan[j]] = [pasangan[j], pasangan[i]];
-                }
-                const obj = {
-                  q: sumber.q,
-                  p: pasangan.map((x) => x.t),
-                  a: pasangan.findIndex((x) => x.ok),
-                  b: sumber.b || sumber.pembahasan || ""
-                };
-                if (sumber.k !== undefined) obj.k = obj.a;
-                if (sumber.img) obj.img = sumber.img;
-                if (sumber.svg) obj.svg = sumber.svg;
-                return obj;
-              });
+              // Pakai siapkanSoalAcak asli: semua opsi (termasuk 5 opsi A-E CPNS), gambar, kunci b, dan pembahasan tetap utuh!
+              const hasilKhusus = siapkanSoalAcak(kolamKhusus, 20);
               resolve({ tersedia: true, namaFile, soal: hasilKhusus });
               return;
             }
