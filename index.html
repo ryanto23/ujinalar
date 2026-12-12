@@ -1622,46 +1622,81 @@
 
        window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
 
-      // Pembentuk 20 Soal Acak Unik (Tanpa Duplikat) untuk Sesi 1 s.d. Sesi 10
+         // Pembentuk 20 Soal Acak Unik (Tanpa Duplikat) untuk Sesi 1 s.d. Sesi 20
     async function bangun20SoalUnikBab(kunciSesi) {
       const m = kunciSesi.match(/^(kls\d+_[a-z0-9]+_bab\d+)_sesi(\d+)$/i);
       if (!m) return null;
       const prefixBab = m[1];
       const noSesi = parseInt(m[2], 10);
 
-      // Pastikan file master mapel dimuat dulu jika belum ada di memori
-      const namaMaster = prefixBab.replace(/_bab\d+$/i, "_master.js");
-      const idMaster = "script-master-" + namaMaster.replace(/[^a-z0-9]/gi, "_");
-      if (!document.getElementById(idMaster)) {
-        await new Promise((res) => {
-          const sm = document.createElement("script");
-          sm.id = idMaster;
-          sm.src = `./soal/${namaMaster}?v=${Date.now()}`;
-          sm.onload = () => res();
-          sm.onerror = () => res();
-          document.body.appendChild(sm);
-        });
+      // Jembatan alias kode mapel (mat <-> mtk, bind <-> ind, bing <-> ing, ipas <-> ipa)
+      const aliasMapel = {
+        mat: ["mat", "mtk"],
+        mtk: ["mtk", "mat"],
+        bind: ["bind", "ind"],
+        ind: ["ind", "bind"],
+        bing: ["bing", "ing"],
+        ing: ["ing", "bing"],
+        ipas: ["ipas", "ipa"],
+        ipa: ["ipa", "ipas"]
+      };
+      const bagianPrefix = prefixBab.match(/^(kls\d+)_([a-z0-9]+)_(bab\d+)$/i);
+      const daftarKodeCoba = bagianPrefix
+        ? (aliasMapel[bagianPrefix[2].toLowerCase()] || [bagianPrefix[2].toLowerCase()])
+        : [prefixBab.split("_")[1]];
+
+      // 1. Muat file *_master.js (jika ada) untuk semua kemungkinan alias kode mapel
+      for (let idxKode = 0; idxKode < daftarKodeCoba.length; idxKode++) {
+        const kd = daftarKodeCoba[idxKode];
+        const namaMaster = `${bagianPrefix[1]}_${kd}_master.js`;
+        const idMaster = "script-master-" + namaMaster.replace(/[^a-z0-9]/gi, "_");
+        if (!document.getElementById(idMaster)) {
+          await new Promise((res) => {
+            const sm = document.createElement("script");
+            sm.id = idMaster;
+            sm.src = `./soal/${namaMaster}?v=${Date.now()}`;
+            sm.onload = () => res();
+            sm.onerror = () => res();
+            document.body.appendChild(sm);
+          });
+        }
       }
 
-      // Kumpulkan seluruh soal dasar dari sesi 1, 2, dan 3 bab ini
+      // 2. Kumpulkan seluruh soal dasar (beserta gambar svg & pembahasan) dari sesi 1, 2, dan 3
       const kolamAsli = [];
       const jejakAsli = new Set();
       for (let s = 1; s <= 3; s++) {
-        const kDasar = `${prefixBab}_sesi${s}`;
-        let arrDasar = Array.isArray(window.BANK_SOAL_MASTER[kDasar]) ? window.BANK_SOAL_MASTER[kDasar] : [];
+        let arrDasar = [];
+        for (let idxKode = 0; idxKode < daftarKodeCoba.length; idxKode++) {
+          const kd = daftarKodeCoba[idxKode];
+          const kDasar = `${bagianPrefix[1]}_${kd}_${bagianPrefix[3]}_sesi${s}`;
+          if (Array.isArray(window.BANK_SOAL_MASTER[kDasar]) && window.BANK_SOAL_MASTER[kDasar].length > 0) {
+            arrDasar = window.BANK_SOAL_MASTER[kDasar];
+            break;
+          }
+        }
+        // Jika tidak ada di master, muat file satuan *_babX_sesiY.js
         if (arrDasar.length === 0) {
-          arrDasar = await new Promise((res) => {
-            window.BANK_SOAL_AKTIF = [];
-            const sc = document.createElement("script");
-            sc.src = `./soal/${kDasar}.js?v=${Date.now()}`;
-            sc.onload = () => {
-              const d = Array.isArray(window.BANK_SOAL_AKTIF) ? window.BANK_SOAL_AKTIF.slice() : [];
-              if (d.length > 0) window.BANK_SOAL_MASTER[kDasar] = d;
-              res(d);
-            };
-            sc.onerror = () => res([]);
-            document.body.appendChild(sc);
-          });
+          for (let idxKode = 0; idxKode < daftarKodeCoba.length; idxKode++) {
+            const kd = daftarKodeCoba[idxKode];
+            const kFallback = `${bagianPrefix[1]}_${kd}_${bagianPrefix[3]}_sesi${s}`;
+            const hasilSatuan = await new Promise((res) => {
+              window.BANK_SOAL_AKTIF = [];
+              const sc = document.createElement("script");
+              sc.src = `./soal/${kFallback}.js?v=${Date.now()}`;
+              sc.onload = () => {
+                const d = Array.isArray(window.BANK_SOAL_AKTIF) ? window.BANK_SOAL_AKTIF.slice() : [];
+                if (d.length > 0) window.BANK_SOAL_MASTER[kFallback] = d;
+                res(d);
+              };
+              sc.onerror = () => res([]);
+              document.body.appendChild(sc);
+            });
+            if (hasilSatuan.length > 0) {
+              arrDasar = hasilSatuan;
+              break;
+            }
+          }
         }
         arrDasar.forEach((item) => {
           if (item && item.q && Array.isArray(item.p) && item.p.length >= 4) {
