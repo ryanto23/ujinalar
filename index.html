@@ -3576,15 +3576,12 @@
       }
 
 
-      // Bersihkan sisa kunci lama jika pernah tersimpan sebelumnya
+           // Bersihkan sisa kunci lama jika pernah tersimpan sebelumnya
       try { localStorage.removeItem("ujinalar_pwa_sudah_pasang"); } catch (e) {}
 
-      const MAKS_TAMPIL_PER_KUNJUNGAN = 1;
-      let jumlahTampilKunjunganIni = 0;
       let deferredPromptPWA = null;
-      let timerPengingatKedua = null;
 
-      // Cek langsung kondisi nyata: apakah dibuka layar penuh dari ikon aplikasi?
+      // Cek apakah dibuka layar penuh dari ikon aplikasi yang sudah terinstal
       function sedangDibukaSebagaiAplikasi() {
         return (
           window.matchMedia("(display-mode: standalone)").matches ||
@@ -3592,15 +3589,30 @@
         );
       }
 
+      window.pasangAplikasiUjinalar = async function () {
+        if (deferredPromptPWA) {
+          deferredPromptPWA.prompt();
+          const { outcome } = await deferredPromptPWA.userChoice;
+          if (outcome === "accepted") {
+            const box = document.getElementById("ujinalar-pwa-popup");
+            if (box) box.style.display = "none";
+            const kartuNilai = document.getElementById("kartu-install-menu-nilai");
+            if (kartuNilai) kartuNilai.remove();
+          }
+          deferredPromptPWA = null;
+        } else {
+          const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+          alert(isIOS
+            ? "Cara Pasang di iPhone/iPad:\n1. Ketuk ikon Bagikan (⬆️) di bawah layar Safari.\n2. Pilih 'Tambah ke Layar Utama'."
+            : "Cara Pasang Aplikasi Ujinalar:\n1. Ketuk titik tiga (⋮) di pojok kanan atas browser.\n2. Pilih 'Tambahkan ke Layar Utama' atau 'Install Aplikasi'."
+          );
+        }
+      };
+
       function munculkanBannerPWA() {
         if (sedangDibukaSebagaiAplikasi()) return;
-        if (jumlahTampilKunjunganIni >= MAKS_TAMPIL_PER_KUNJUNGAN) return;
 
         let box = document.getElementById("ujinalar-pwa-popup");
-        if (box && box.style.display === "block") return;
-
-        jumlahTampilKunjunganIni += 1;
-
         if (!box) {
           box = document.createElement("div");
           box.id = "ujinalar-pwa-popup";
@@ -3612,35 +3624,13 @@
                 <div style="font-size:0.86rem; font-weight:800; color:#fde047;">📲 Pasang Aplikasi Ujinalar</div>
                 <div style="font-size:0.74rem; color:#e2e8f0; line-height:1.3;">Taruh di layar utama HP agar layar penuh & anti lemot!</div>
               </div>
-              <button id="btn-install-sekarang" type="button" style="background:#22c55e; color:#fff; border:none; padding:8px 13px; border-radius:10px; font-weight:800; font-size:0.78rem; cursor:pointer; white-space:nowrap;">Pasang</button>
+              <button type="button" onclick="window.pasangAplikasiUjinalar()" style="background:#22c55e; color:#fff; border:none; padding:8px 13px; border-radius:10px; font-weight:800; font-size:0.78rem; cursor:pointer; white-space:nowrap;">Pasang</button>
               <button id="btn-tutup-pwa" type="button" style="background:transparent; color:#cbd5e1; border:none; font-size:1.15rem; padding:2px 6px; cursor:pointer;">✕</button>
             </div>`;
           document.body.appendChild(box);
 
           document.getElementById("btn-tutup-pwa").onclick = () => {
             box.style.display = "none";
-            if (jumlahTampilKunjunganIni < MAKS_TAMPIL_PER_KUNJUNGAN && !sedangDibukaSebagaiAplikasi()) {
-              clearTimeout(timerPengingatKedua);
-              timerPengingatKedua = setTimeout(munculkanBannerPWA, 35000);
-            }
-          };
-
-          document.getElementById("btn-install-sekarang").onclick = async () => {
-            if (deferredPromptPWA) {
-              deferredPromptPWA.prompt();
-              const { outcome } = await deferredPromptPWA.userChoice;
-              if (outcome === "accepted") {
-                clearTimeout(timerPengingatKedua);
-                box.style.display = "none";
-              }
-              deferredPromptPWA = null;
-            } else {
-              const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-              alert(isIOS
-                ? "Cara Pasang di iPhone/iPad:\n1. Ketuk ikon Bagikan (⬆️) di bawah layar Safari.\n2. Pilih 'Tambah ke Layar Utama'."
-                : "Cara Pasang Aplikasi Ujinalar:\n1. Ketuk titik tiga (⋮) di pojok kanan atas browser.\n2. Pilih 'Tambahkan ke Layar Utama' atau 'Install Aplikasi'."
-              );
-            }
           };
         }
         box.style.display = "block";
@@ -3649,23 +3639,62 @@
       window.addEventListener("beforeinstallprompt", (e) => {
         e.preventDefault();
         deferredPromptPWA = e;
-        if (jumlahTampilKunjunganIni === 0) {
-          munculkanBannerPWA();
-        }
       });
 
-      window.addEventListener("load", () => {
-        if (!sedangDibukaSebagaiAplikasi()) {
-          setTimeout(munculkanBannerPWA, 2500);
+      // Pantau layar: muncul 1x setiap selesai kuis (saat skor tampil) + sisipkan tombol di menu Nilai
+      let sudahTampilUntukSkorIni = false;
+      const pengamatPwa = new MutationObserver(() => {
+        if (sedangDibukaSebagaiAplikasi()) return;
+        const appEl = document.getElementById("app-content");
+        if (!appEl) return;
+
+        const teks = appEl.innerText || "";
+        const sedangLihatSkor =
+          (teks.indexOf("Hasil Evaluasi") !== -1 || teks.indexOf("Skor Akhir") !== -1 || teks.indexOf("Unduh Sertifikat") !== -1) &&
+          teks.indexOf("Pembahasan") !== -1;
+
+        if (sedangLihatSkor) {
+          if (!sudahTampilUntukSkorIni) {
+            sudahTampilUntukSkorIni = true;
+            setTimeout(munculkanBannerPWA, 1000);
+          }
+        } else {
+          sudahTampilUntukSkorIni = false;
+          const box = document.getElementById("ujinalar-pwa-popup");
+          if (box) box.style.display = "none";
+        }
+
+        // Kartu tombol Pasang Aplikasi di dalam menu 📊 Nilai
+        const sedangDiMenuNilai =
+          (teks.indexOf("Riwayat Nilai") !== -1 || teks.indexOf("Rekap Nilai") !== -1 || teks.indexOf("Catatan Nilai") !== -1) &&
+          !sedangLihatSkor;
+
+        const kartuLama = document.getElementById("kartu-install-menu-nilai");
+        if (!sedangDiMenuNilai) {
+          if (kartuLama) kartuLama.remove();
+        } else if (!kartuLama) {
+          const kartu = document.createElement("div");
+          kartu.id = "kartu-install-menu-nilai";
+          kartu.style.cssText = "margin:10px 0 12px;padding:12px 14px;background:linear-gradient(135deg,#1e1b4b,#312e81);color:#ffffff;border-radius:14px;border:1.5px solid #818cf8;box-shadow:0 6px 16px rgba(30,27,75,0.22);display:flex;align-items:center;justify-content:space-between;gap:10px;";
+          kartu.innerHTML =
+            '<div style="text-align:left;">' +
+              '<div style="font-size:0.86rem;font-weight:900;color:#fde047;">📲 Pasang Aplikasi Ujinalar</div>' +
+              '<div style="font-size:0.74rem;color:#e2e8f0;line-height:1.35;">Simpan riwayat nilai & buka kuis lebih cepat layar penuh!</div>' +
+            '</div>' +
+            '<button type="button" onclick="window.pasangAplikasiUjinalar()" style="background:#22c55e;color:#ffffff;border:none;border-radius:10px;padding:9px 14px;font-size:0.8rem;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(34,197,94,0.35);">Pasang</button>';
+          appEl.insertBefore(kartu, appEl.firstChild);
         }
       });
+      pengamatPwa.observe(document.body, { childList: true, subtree: true });
 
       window.addEventListener("appinstalled", () => {
-        clearTimeout(timerPengingatKedua);
         const box = document.getElementById("ujinalar-pwa-popup");
         if (box) box.style.display = "none";
+        const kartuNilai = document.getElementById("kartu-install-menu-nilai");
+        if (kartuNilai) kartuNilai.remove();
       });
     })();
+
   </script>
   <script>
     // ============================================================================
