@@ -2364,7 +2364,15 @@
         sesi.kodeUjian = `${sesi.tipe.toUpperCase()}-${sesi.kodeMapel.toUpperCase()}-S${sesi.nomorSesi}`;
       }
 
-      soalList = siapkanSoalAcak(bankSoalMentah, targetMaks);
+          const mentahTerbatas = Array.isArray(bankSoalMentah) ? bankSoalMentah.slice(0, targetMaks) : [];
+      soalList = siapkanSoalAcak(mentahTerbatas, targetMaks).map((itemHasil) => {
+        if (itemHasil && (itemHasil.svg || itemHasil.img || itemHasil.gambar)) return itemHasil;
+        const sumberCocok = mentahTerbatas.find((m) => String(m.q || "").trim() === String(itemHasil?.q || "").trim());
+        return sumberCocok
+          ? { ...itemHasil, svg: sumberCocok.svg || "", img: sumberCocok.img || sumberCocok.gambar || "" }
+          : itemHasil;
+      });
+ 
       jawabanUser = new Array(soalList.length).fill(null);
       idxSoal = 0;
 
