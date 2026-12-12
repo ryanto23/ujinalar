@@ -2238,7 +2238,7 @@
         ).join("") + `</div>`;
     }
 
-    async function siapkanSesiKhusus(jenisTes, nomorSesi, namaSesi) {
+       async function siapkanSesiKhusus(jenisTes, nomorSesi, namaSesi) {
       sesi.tipe = jenisTes;
       sesi.nomorSesi = nomorSesi;
       sesi.namaSesi = namaSesi;
@@ -2247,7 +2247,7 @@
       app().innerHTML = `<div class="form-box" style="text-align:center; padding:30px;">⏳ Memeriksa ketersediaan soal <b>${esc(sesi.namaMapel)} (${namaSesi})</b>...</div>`;
       const hasil = await muatFileSoalDariNama(namaFile);
       sesi.namaFile = hasil.namaFile;
-      bankSoalMentah = hasil.soal;
+      bankSoalMentah = Array.isArray(hasil.soal) ? siapkanSoalAcak(hasil.soal, 20) : [];
 
       tampilkanFormNama(
         `pilihSesiTesKhusus('${jenisTes}', '${sesi.kodeMapel}', '${esc(sesi.namaMapel)}')`,
@@ -2255,6 +2255,7 @@
         hasil.tersedia
       );
     }
+
 
      function tampilkanFormNama(aksiKembali, keteranganUjian, soalTersedia) {
       if (!soalTersedia || bankSoalMentah.length === 0) {
