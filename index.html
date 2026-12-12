@@ -1711,12 +1711,19 @@
 
        if (kolamAsli.length === 0) return [];
 
-      // Acak penuh (Fisher-Yates) tanpa satu pun soal sama dalam 1 sesi (target 20 soal)
-      const acak = kolamAsli.slice();
-      for (let i = acak.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [acak[i], acak[j]] = [acak[j], acak[i]];
-      }
+           // Acak penuh (Fisher-Yates) dengan memprioritaskan soal bergambar agar Sesi 4-20 juga selalu menampilkan gambar SVG
+      const acakArrayLokal = (arr) => {
+        const salin = arr.slice();
+        for (let i = salin.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [salin[i], salin[j]] = [salin[j], salin[i]];
+        }
+        return salin;
+      };
+      const denganGambar = acakArrayLokal(kolamAsli.filter((it) => it && (it.svg || it.img || it.gambar)));
+      const tanpaGambar = acakArrayLokal(kolamAsli.filter((it) => !it || (!it.svg && !it.img && !it.gambar)));
+      const acak = [...denganGambar, ...tanpaGambar];
+
 
       const pengantar = [
         "Perhatikan konsep utama berikut dengan teliti.",
