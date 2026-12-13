@@ -5101,13 +5101,13 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
           }
         }
 
-        if (kartuXp) {
+               if (kartuXp) {
           kartuXp.style.setProperty("display", "none", "important");
 
           const status = window.cekStatusPro();
           const dev = window.getDeviceId();
           const tier = deteksiTierPaket(status);
-          const kunciRender = (status.aktif ? "PRO_" + status.sisaHari : "FREE_" + adabTerpilih.judul) + "_" + dev;
+          const kunciRender = (status.aktif ? "PRO_" + status.tier + "_" + status.sisaHari : "FREE_HOTS_QUIZ") + "_" + dev;
 
           let kartu = document.getElementById("kartu-paket-beranda-ujn");
           if (!kartu) {
@@ -5118,36 +5118,237 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
 
           if (kartu.dataset.kunciRender !== kunciRender) {
             kartu.dataset.kunciRender = kunciRender;
-            kartu.className = tier.kelasCss;
 
-             const hampirHabis = !tier.gratis && status.sisaHari <= 1;
-        const infoSisaKecil = tier.gratis
-          ? ""
-          : '<span style="font-size:0.65rem;opacity:0.95;font-weight:800;">• Sisa ' + status.sisaHari + ' Hari lagi</span>';
+            if (!tier.gratis) {
+              // Tampilan Member PRO Aktif (Tetap seperti semula tanpa perubahan)
+              kartu.removeAttribute("style");
+              kartu.className = tier.kelasCss;
 
-        const tombolPerpanjangHtml = hampirHabis
-          ? '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang Paket Pro\')" style="background:#dc2626;color:#ffffff;border:1.5px solid #fecaca;border-radius:7px;padding:4px 9px;font-size:0.67rem;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(220,38,38,0.45);">🚨 PERPANJANG SEKARANG</button>'
-          : '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 9px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Perpanjang</button>';
+              const hampirHabis = status.sisaHari <= 1;
+              const infoSisaKecil = '<span style="font-size:0.65rem;opacity:0.95;font-weight:800;">• Sisa ' + status.sisaHari + ' Hari lagi</span>';
+              const tombolPerpanjangHtml = hampirHabis
+                ? '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang Paket Pro\')" style="background:#dc2626;color:#ffffff;border:1.5px solid #fecaca;border-radius:7px;padding:4px 9px;font-size:0.67rem;font-weight:900;cursor:pointer;box-shadow:0 2px 8px rgba(220,38,38,0.45);">🚨 PERPANJANG SEKARANG</button>'
+                : '<button type="button" onclick="window.bukaModalLangganan(\'Perpanjang / Naik Paket Pro\')" style="background:#ffffff;color:#1e1b4b;border:none;border-radius:7px;padding:4px 9px;font-size:0.68rem;font-weight:800;cursor:pointer;">🔄 Perpanjang</button>';
 
-        const barisBawahHtml = tier.gratis
-          ? ""
-          : '<div style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:0.72rem;font-weight:800;color:#ffffff;text-align:center;">🎉 Anak Bunda sudah PRO — Semua Sesi Terbuka!</div>' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
-              '<span style="font-family:monospace;font-size:0.69rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
-              '<div style="display:flex;gap:5px;">' +
-                '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">📋 Salin ID</button>' +
-                tombolPerpanjangHtml +
-              '</div>' +
-            '</div>';
-            kartu.innerHTML =
-              '<div class="ujn-tier-bg-icon">' + tier.ikonBesar + '</div>' +
-              '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
-                '<span style="' + tier.warnaLencana + 'font-size:0.64rem;font-weight:900;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;">' + tier.lencana + '</span>' +
-                infoSisaKecil +
-              '</div>' +
-              '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
-              '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
-              barisBawahHtml;
+              const barisBawahHtml =
+                '<div style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);border-radius:8px;padding:5px 9px;margin-top:6px;font-size:0.72rem;font-weight:800;color:#ffffff;text-align:center;">🎉 Anak Bunda sudah PRO — Semua Sesi Terbuka!</div>' +
+                '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:1px dashed rgba(255,255,255,0.22);">' +
+                  '<span style="font-family:monospace;font-size:0.69rem;font-weight:800;opacity:0.95;">ID: ' + dev + '</span>' +
+                  '<div style="display:flex;gap:5px;">' +
+                    '<button type="button" onclick="window.cadangkanAksesPro()" style="background:rgba(255,255,255,0.22);color:#ffffff;border:1px solid rgba(255,255,255,0.32);border-radius:7px;padding:4px 8px;font-size:0.68rem;font-weight:800;cursor:pointer;">📋 Salin ID</button>' +
+                    tombolPerpanjangHtml +
+                  '</div>' +
+                '</div>';
+
+              kartu.innerHTML =
+                '<div class="ujn-tier-bg-icon">' + tier.ikonBesar + '</div>' +
+                '<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:4px;">' +
+                  '<span style="' + tier.warnaLencana + 'font-size:0.64rem;font-weight:900;padding:3px 8px;border-radius:20px;letter-spacing:0.3px;">' + tier.lencana + '</span>' +
+                  infoSisaKecil +
+                '</div>' +
+                '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
+                '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
+                barisBawahHtml;
+            } else {
+              // Tampilan Pengguna Gratis: Widget Contoh Soal HOTS Interaktif 3 Tab
+              kartu.className = "";
+              kartu.style.cssText = "background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 22px rgba(15,23,42,0.07);text-align:left;color:#1e293b;";
+
+              if (!window._UJN_HOTS_BANK) {
+                window._UJN_HOTS_BANK = {
+                  sd_smp: [
+                    {
+                      label: "SD / SMP",
+                      tag: "Penalaran Matematika • SD/SMP",
+                      q: "Sebuah taman berbentuk persegi panjang memiliki panjang 12 m dan lebar 8 m. Di sekeliling taman dipasang lampu setiap 4 m. Berapa banyak lampu yang dibutuhkan?",
+                      p: ["8 lampu", "10 lampu", "12 lampu", "24 lampu"],
+                      b: 1,
+                      bahas: "Keliling taman = 2 × (12 + 8) = 40 m. Karena lintasan tertutup, banyak lampu = 40 ÷ 4 = 10 lampu."
+                    },
+                    {
+                      label: "SD / SMP",
+                      tag: "Penalaran Sains (IPA) • SD/SMP",
+                      q: "Pada pagi hari yang cerah, rumput di lapangan tampak basah oleh titik-titik air padahal semalam tidak turun hujan. Peristiwa perubahan wujud apa yang terjadi?",
+                      p: ["Menguap karena panas matahari", "Mengembun dari uap air udara malam yang dingin", "Menyublim dari es di udara", "Mencair dari embun beku"],
+                      b: 1,
+                      bahas: "Uap air di udara malam yang bersuhu dingin berubah wujud menjadi titik-titik air (mengembun) pada permukaan daun/rumput."
+                    },
+                    {
+                      label: "SD / SMP",
+                      tag: "Logika Bilangan • SD/SMP",
+                      q: "Rani menabung Rp3.000 pada hari Senin, Rp6.000 hari Selasa, dan Rp9.000 hari Rabu. Jika pola tetap sama, berapa jumlah tabungan Rani khusus di hari Jumat?",
+                      p: ["Rp12.000", "Rp15.000", "Rp18.000", "Rp30.000"],
+                      b: 1,
+                      bahas: "Pola bertambah Rp3.000 tiap hari: Senin (3 rb), Selasa (6 rb), Rabu (9 rb), Kamis (12 rb), Jumat (15 rb)."
+                    }
+                  ],
+                  tka_cpns: [
+                    {
+                      label: "TKA / CPNS",
+                      tag: "TIU Penalaran Analitis • TKA / CPNS",
+                      q: "Semua peserta yang lolos seleksi administrasi wajib mengikuti tes CAT. Sebagian peserta tes CAT memperoleh nilai di atas ambang batas. Simpulan yang paling tepat adalah ....",
+                      p: ["Semua peserta tes CAT lolos seleksi administrasi", "Sebagian peserta yang lolos administrasi memperoleh nilai di atas ambang batas", "Semua peserta yang lolos administrasi lulus tes CAT", "Tidak ada peserta administrasi yang gagal tes CAT"],
+                      b: 1,
+                      bahas: "Karena seluruh peserta lolos administrasi masuk ke himpunan peserta tes CAT dan sebagian peserta CAT melampaui ambang batas, maka sebagian peserta lolos administrasi memperoleh nilai di atas ambang batas."
+                    },
+                    {
+                      label: "TKA / CPNS",
+                      tag: "Deret & Pola Kuantitatif • TKA / CPNS",
+                      q: "Perhatikan barisan bilangan berikut: 3, 6, 11, 18, 27, .... Angka yang tepat untuk melengkapi barisan tersebut adalah ....",
+                      p: ["34", "36", "38", "40"],
+                      b: 2,
+                      bahas: "Selisih antarbilangan membentuk deret ganjil berurutan (+3, +5, +7, +9), sehingga suku berikutnya adalah 27 + 11 = 38."
+                    },
+                    {
+                      label: "TKA / CPNS",
+                      tag: "TWK Integritas & Konstitusi • CPNS",
+                      q: "Seorang ASN menolak pemberian parsel mewah dari rekanan proyek meskipun nilainya dianggap wajar oleh rekan kerjanya. Sikap tersebut mencerminkan nilai dasar ASN, yaitu ....",
+                      p: ["Akuntabel dan berintegritas anti-gratifikasi", "Loyal terhadap pimpinan proyek", "Adaptif terhadap budaya kerja", "Kompeten dalam negosiasi"],
+                      b: 0,
+                      bahas: "Menolak gratifikasi dalam bentuk apa pun dari pihak terkait jabatan merupakan wujud nyata integritas dan akuntabilitas ASN."
+                    }
+                  ],
+                  toefl: [
+                    {
+                      label: "TOEFL",
+                      tag: "Structure & Written Expression • TOEFL ITP",
+                      q: "Not only _____ the annual science competition, but she also received a full scholarship for her research project.",
+                      p: ["she won", "did she win", "she has won", "won she"],
+                      b: 1,
+                      bahas: "Kata negatif 'Not only' di awal kalimat mewajibkan pola inversi (Auxiliary + Subject + Verb1): 'did she win'."
+                    },
+                    {
+                      label: "TOEFL",
+                      tag: "Subject-Verb Agreement • TOEFL ITP",
+                      q: "The number of students enrolling in online STEM courses _____ significantly over the past three years.",
+                      p: ["have increased", "has increased", "are increasing", "were increased"],
+                      b: 1,
+                      bahas: "Frasa 'The number of + plural noun' selalu dianggap tunggal (singular), sehingga kata kerjanya menggunakan 'has increased'."
+                    },
+                    {
+                      label: "TOEFL",
+                      tag: "Conditional Sentence • TOEFL ITP",
+                      q: "Had the research team analyzed the sample earlier, they _____ the anomaly before publishing the report.",
+                      p: ["will detect", "would detect", "would have detected", "had detected"],
+                      b: 2,
+                      bahas: "Inversi Conditional Type 3 ('Had + S + V3') berpasangan dengan klausa utama 'would have + V3' ('would have detected')."
+                    }
+                  ]
+                };
+                window._UJN_HOTS_STATE = {
+                  tab: "sd_smp",
+                  idx: {
+                    sd_smp: Math.floor(Math.random() * 3),
+                    tka_cpns: Math.floor(Math.random() * 3),
+                    toefl: Math.floor(Math.random() * 3)
+                  },
+                  jawab: null
+                };
+              }
+
+              window.pilihTabHotsBeranda = function (tabBaru) {
+                window._UJN_HOTS_STATE.tab = tabBaru;
+                window._UJN_HOTS_STATE.jawab = null;
+                window.renderWidgetHotsBeranda();
+              };
+
+              window.gantiSoalHotsBeranda = function () {
+                const st = window._UJN_HOTS_STATE;
+                const jml = window._UJN_HOTS_BANK[st.tab].length;
+                st.idx[st.tab] = (st.idx[st.tab] + 1) % jml;
+                st.jawab = null;
+                window.renderWidgetHotsBeranda();
+              };
+
+              window.jawabHotsBeranda = function (pilIdx) {
+                if (window._UJN_HOTS_STATE.jawab !== null) return;
+                window._UJN_HOTS_STATE.jawab = pilIdx;
+                window.renderWidgetHotsBeranda();
+              };
+
+              window.bukaKategoriDariHots = function (tabAktif) {
+                const navBtns = Array.from(document.querySelectorAll("button, a, .nav-btn, .tab-btn"));
+                const cariTombolMenu = (kataKunci) => navBtns.find((el) => {
+                  const t = (el.innerText || "").trim();
+                  return t.length <= 20 && kataKunci.some((k) => t.toUpperCase().indexOf(k) !== -1);
+                });
+                if (tabAktif === "sd_smp") {
+                  const b = cariTombolMenu(["SD", "SMP"]);
+                  if (b) { b.click(); return; }
+                } else if (tabAktif === "tka_cpns") {
+                  const b = cariTombolMenu(["TKA", "CPNS"]);
+                  if (b) { b.click(); return; }
+                } else if (tabAktif === "toefl") {
+                  const b = cariTombolMenu(["TOEFL"]);
+                  if (b) { b.click(); return; }
+                }
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              };
+
+              window.renderWidgetHotsBeranda = function () {
+                const wadah = document.getElementById("kartu-paket-beranda-ujn");
+                if (!wadah) return;
+                const st = window._UJN_HOTS_STATE;
+                const daftar = window._UJN_HOTS_BANK[st.tab];
+                const soal = daftar[st.idx[st.tab]];
+                const abjad = ["A", "B", "C", "D"];
+
+                const tabs = [
+                  { id: "sd_smp", judul: "SD / SMP" },
+                  { id: "tka_cpns", judul: "TKA / CPNS" },
+                  { id: "toefl", judul: "TOEFL" }
+                ];
+
+                const tabHtml = tabs.map((tb) => {
+                  const aktif = st.tab === tb.id;
+                  const gaya = aktif
+                    ? "background:#4f46e5;color:#ffffff;border:1.5px solid #4f46e5;font-weight:800;box-shadow:0 2px 6px rgba(79,70,229,0.25);"
+                    : "background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;font-weight:700;";
+                  return '<button type="button" onclick="window.pilihTabHotsBeranda(\'' + tb.id + '\')" style="flex:1;padding:7px 6px;border-radius:10px;font-size:0.75rem;cursor:pointer;transition:all 0.2s;' + gaya + '">' + tb.judul + '</button>';
+                }).join("");
+
+                const opsiHtml = soal.p.map((teksOpsi, idx) => {
+                  let gayaOpsi = "background:#f8fafc;color:#1e293b;border:1.5px solid #cbd5e1;";
+                  let ikonStatus = "";
+                  if (st.jawab !== null) {
+                    if (idx === soal.b) {
+                      gayaOpsi = "background:#dcfce7;color:#14532d;border:1.5px solid #16a34a;font-weight:800;";
+                      ikonStatus = " ✅";
+                    } else if (idx === st.jawab) {
+                      gayaOpsi = "background:#fee2e2;color:#7f1d1d;border:1.5px solid #dc2626;font-weight:700;";
+                      ikonStatus = " ❌";
+                    } else {
+                      gayaOpsi = "background:#f8fafc;color:#94a3b8;border:1.5px solid #e2e8f0;";
+                    }
+                  }
+                  return '<button type="button" onclick="window.jawabHotsBeranda(' + idx + ')" style="display:block;width:100%;text-align:left;padding:9px 11px;margin-bottom:6px;border-radius:10px;font-size:0.8rem;line-height:1.4;cursor:pointer;transition:all 0.15s;' + gayaOpsi + '">' +
+                    '<b style="margin-right:6px;">' + abjad[idx] + '.</b>' + teksOpsi + ikonStatus +
+                  '</button>';
+                }).join("");
+
+                const bahasDanCtaHtml = st.jawab === null
+                  ? ""
+                  : '<div style="background:#f0fdf4;border:1px solid #86efac;border-left:4px solid #16a34a;border-radius:10px;padding:9px 11px;margin-top:8px;font-size:0.77rem;line-height:1.45;color:#14532d;">' +
+                      '<b>💡 Pembahasan:</b> ' + soal.bahas +
+                    '</div>' +
+                    '<button type="button" onclick="window.bukaKategoriDariHots(\'' + st.tab + '\')" style="display:block;width:100%;margin-top:9px;padding:10px 14px;background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:none;border-radius:11px;font-size:0.82rem;font-weight:800;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(79,70,229,0.28);">' +
+                      'Latihan Soal Lainnya →' +
+                    '</button>';
+
+                wadah.innerHTML =
+                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
+                    '<span style="font-size:0.68rem;font-weight:800;color:#4f46e5;background:#eef2ff;padding:3px 9px;border-radius:20px;">🧠 UJI COBA SOAL HOTS</span>' +
+                    '<button type="button" onclick="window.gantiSoalHotsBeranda()" style="background:transparent;border:none;color:#64748b;font-size:0.72rem;font-weight:700;cursor:pointer;padding:2px 4px;">🔄 Ganti Soal</button>' +
+                  '</div>' +
+                  '<div style="display:flex;gap:6px;margin-bottom:10px;">' + tabHtml + '</div>' +
+                  '<div style="font-size:0.69rem;font-weight:700;color:#64748b;margin-bottom:4px;">' + soal.tag + '</div>' +
+                  '<div style="font-size:0.85rem;font-weight:700;line-height:1.5;color:#0f172a;margin-bottom:10px;">' + soal.q + '</div>' +
+                  '<div>' + opsiHtml + '</div>' +
+                  bahasDanCtaHtml;
+              };
+
+              window.renderWidgetHotsBeranda();
+            }
           }
         }
 
