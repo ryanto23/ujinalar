@@ -5088,6 +5088,36 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
+                     // 0. Padatkan banner atas & sambutan Selamat Datang agar Beranda muat 1 layar penuh
+        const teksHalamanAwal = appEl.innerText || "";
+        if (teksHalamanAwal.indexOf("Selamat Datang") !== -1) {
+          document.querySelectorAll('img[src*="banner"]').forEach((imgBanner) => {
+            imgBanner.style.setProperty("max-height", "88px", "important");
+            imgBanner.style.setProperty("width", "100%", "important");
+            imgBanner.style.setProperty("object-fit", "cover", "important");
+            imgBanner.style.setProperty("border-radius", "12px", "important");
+            imgBanner.style.setProperty("margin", "4px auto", "important");
+          });
+
+          const semuaBox = appEl.querySelectorAll(".form-box, div");
+          for (let i = 0; i < semuaBox.length; i++) {
+            const bx = semuaBox[i];
+            if (bx.id === "kartu-paket-beranda-ujn" || bx.id === "app-content") continue;
+            const t = bx.innerText || "";
+            if (t.indexOf("Selamat Datang") !== -1 && t.length < 280 && !bx.dataset.ujnRingkas) {
+              bx.dataset.ujnRingkas = "1";
+              bx.style.setProperty("padding", "8px 12px", "important");
+              bx.style.setProperty("margin", "4px 0 6px 0", "important");
+              bx.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+                  '<span style="font-size:0.86rem;font-weight:800;color:#1e1b4b;">👋 Selamat Datang di UjiNalar</span>' +
+                  '<span style="font-size:0.7rem;font-weight:700;color:#4f46e5;background:#eef2ff;padding:2px 8px;border-radius:12px;">👇 Pilih menu di bawah</span>' +
+                '</div>';
+              break;
+            }
+          }
+        }
+
         // 1. Tangkap kartu Level / Total XP bawaan secara langsung (tanpa batasan jumlah anak)
         let kartuXp = null;
         const kandidatBox = appEl.querySelectorAll(".form-box, div");
