@@ -5149,99 +5149,107 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
                 '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
                 '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
                 barisBawahHtml;
-            } else {
-              // Tampilan Pengguna Gratis: Widget Contoh Soal HOTS Interaktif 3 Tab
+                      } else {
+              // Tampilan Pengguna Gratis: Widget Contoh Soal HOTS Hemat Layar (Grid 2x2 & 4 Soal Unik/Tab)
               kartu.className = "";
-              kartu.style.cssText = "background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 8px 22px rgba(15,23,42,0.07);text-align:left;color:#1e293b;";
+              kartu.style.cssText = "background:#ffffff;border:1.5px solid #e2e8f0;border-radius:16px;padding:12px 13px;margin:8px 0;box-shadow:0 8px 20px rgba(15,23,42,0.06);text-align:left;color:#1e293b;";
 
               if (!window._UJN_HOTS_BANK) {
                 window._UJN_HOTS_BANK = {
                   sd_smp: [
                     {
-                      label: "SD / SMP",
-                      tag: "Penalaran Matematika • SD/SMP",
-                      q: "Sebuah taman berbentuk persegi panjang memiliki panjang 12 m dan lebar 8 m. Di sekeliling taman dipasang lampu setiap 4 m. Berapa banyak lampu yang dibutuhkan?",
+                      tag: "Penalaran Matematika • SD / SMP",
+                      q: "Sebuah taman berbentuk persegi panjang berukuran 12 m × 8 m akan dipasang lampu di sekelilingnya setiap 4 m. Berapa lampu yang dibutuhkan?",
                       p: ["8 lampu", "10 lampu", "12 lampu", "24 lampu"],
                       b: 1,
                       bahas: "Keliling taman = 2 × (12 + 8) = 40 m. Karena lintasan tertutup, banyak lampu = 40 ÷ 4 = 10 lampu."
                     },
                     {
-                      label: "SD / SMP",
-                      tag: "Penalaran Sains (IPA) • SD/SMP",
-                      q: "Pada pagi hari yang cerah, rumput di lapangan tampak basah oleh titik-titik air padahal semalam tidak turun hujan. Peristiwa perubahan wujud apa yang terjadi?",
-                      p: ["Menguap karena panas matahari", "Mengembun dari uap air udara malam yang dingin", "Menyublim dari es di udara", "Mencair dari embun beku"],
+                      tag: "Logika Sains (IPA) • SD / SMP",
+                      q: "Pada pagi hari yang cerah, rumput lapangan tampak basah oleh titik-titik air padahal semalam tidak hujan. Peristiwa perubahan wujud apa yang terjadi?",
+                      p: ["Menguap", "Mengembun", "Menyublim", "Mencair"],
                       b: 1,
-                      bahas: "Uap air di udara malam yang bersuhu dingin berubah wujud menjadi titik-titik air (mengembun) pada permukaan daun/rumput."
+                      bahas: "Uap air di udara malam yang dingin berubah menjadi titik-titik air di permukaan rumput (mengembun)."
                     },
                     {
-                      label: "SD / SMP",
-                      tag: "Logika Bilangan • SD/SMP",
-                      q: "Rani menabung Rp3.000 pada hari Senin, Rp6.000 hari Selasa, dan Rp9.000 hari Rabu. Jika pola tetap sama, berapa jumlah tabungan Rani khusus di hari Jumat?",
+                      tag: "Pola Bilangan • SD / SMP",
+                      q: "Rani menabung Rp3.000 hari Senin, Rp6.000 Selasa, dan Rp9.000 Rabu. Jika polanya tetap sama, berapa tabungan Rani khusus di hari Jumat?",
                       p: ["Rp12.000", "Rp15.000", "Rp18.000", "Rp30.000"],
                       b: 1,
-                      bahas: "Pola bertambah Rp3.000 tiap hari: Senin (3 rb), Selasa (6 rb), Rabu (9 rb), Kamis (12 rb), Jumat (15 rb)."
+                      bahas: "Bertambah Rp3.000 tiap hari: Senin (3 rb), Selasa (6 rb), Rabu (9 rb), Kamis (12 rb), Jumat (15 rb)."
+                    },
+                    {
+                      tag: "Penalaran Waktu • SD / SMP",
+                      q: "Sebuah kereta berangkat pukul 08.45 dan tiba di stasiun tujuan pukul 11.20. Berapa lama perjalanan kereta tersebut?",
+                      p: ["2 jam 25 menit", "2 jam 35 menit", "3 jam 25 menit", "3 jam 35 menit"],
+                      b: 1,
+                      bahas: "Dari 08.45 ke 10.45 adalah 2 jam, lalu ditambah 35 menit menuju 11.20 = 2 jam 35 menit."
                     }
                   ],
                   tka_cpns: [
                     {
-                      label: "TKA / CPNS",
-                      tag: "TIU Penalaran Analitis • TKA / CPNS",
-                      q: "Semua peserta yang lolos seleksi administrasi wajib mengikuti tes CAT. Sebagian peserta tes CAT memperoleh nilai di atas ambang batas. Simpulan yang paling tepat adalah ....",
-                      p: ["Semua peserta tes CAT lolos seleksi administrasi", "Sebagian peserta yang lolos administrasi memperoleh nilai di atas ambang batas", "Semua peserta yang lolos administrasi lulus tes CAT", "Tidak ada peserta administrasi yang gagal tes CAT"],
+                      tag: "Silogisme Analitis • TKA / CPNS",
+                      q: "Semua peserta lolos administrasi wajib tes CAT. Sebagian peserta tes CAT meraih nilai di atas ambang batas. Simpulan yang paling tepat adalah ....",
+                      p: ["Semua peserta CAT lolos administrasi", "Sebagian peserta administrasi di atas ambang batas", "Semua peserta administrasi lulus CAT", "Tidak ada peserta yang gagal CAT"],
                       b: 1,
-                      bahas: "Karena seluruh peserta lolos administrasi masuk ke himpunan peserta tes CAT dan sebagian peserta CAT melampaui ambang batas, maka sebagian peserta lolos administrasi memperoleh nilai di atas ambang batas."
+                      bahas: "Seluruh peserta administrasi mengikuti CAT dan sebagian peserta CAT melampaui ambang batas, maka sebagian peserta administrasi meraih nilai di atas ambang batas."
                     },
                     {
-                      label: "TKA / CPNS",
-                      tag: "Deret & Pola Kuantitatif • TKA / CPNS",
-                      q: "Perhatikan barisan bilangan berikut: 3, 6, 11, 18, 27, .... Angka yang tepat untuk melengkapi barisan tersebut adalah ....",
+                      tag: "Deret Kuantitatif • TKA / CPNS",
+                      q: "Perhatikan barisan bilangan berikut: 3, 6, 11, 18, 27, .... Angka berikutnya yang tepat adalah ....",
                       p: ["34", "36", "38", "40"],
                       b: 2,
-                      bahas: "Selisih antarbilangan membentuk deret ganjil berurutan (+3, +5, +7, +9), sehingga suku berikutnya adalah 27 + 11 = 38."
+                      bahas: "Selisih antarbilangan membentuk deret ganjil (+3, +5, +7, +9), sehingga berikutnya 27 + 11 = 38."
                     },
                     {
-                      label: "TKA / CPNS",
-                      tag: "TWK Integritas & Konstitusi • CPNS",
-                      q: "Seorang ASN menolak pemberian parsel mewah dari rekanan proyek meskipun nilainya dianggap wajar oleh rekan kerjanya. Sikap tersebut mencerminkan nilai dasar ASN, yaitu ....",
-                      p: ["Akuntabel dan berintegritas anti-gratifikasi", "Loyal terhadap pimpinan proyek", "Adaptif terhadap budaya kerja", "Kompeten dalam negosiasi"],
+                      tag: "Integritas TWK • CPNS",
+                      q: "Seorang ASN menolak parsel mewah dari rekanan proyek meski dianggap biasa oleh rekan kerjanya. Sikap ini mencerminkan nilai ....",
+                      p: ["Integritas & anti-gratifikasi", "Loyalitas pada pimpinan", "Adaptasi budaya kerja", "Kompetensi negosiasi"],
                       b: 0,
-                      bahas: "Menolak gratifikasi dalam bentuk apa pun dari pihak terkait jabatan merupakan wujud nyata integritas dan akuntabilitas ASN."
+                      bahas: "Menolak pemberian dari pihak terkait jabatan merupakan wujud nyata integritas dan akuntabilitas ASN."
+                    },
+                    {
+                      tag: "Logika Posisi • TKA / CPNS",
+                      q: "Andi lebih tinggi dari Budi. Cici lebih pendek dari Budi, tetapi lebih tinggi dari Dedi. Siapakah yang paling pendek di antara keempatnya?",
+                      p: ["Andi", "Budi", "Cici", "Dedi"],
+                      b: 3,
+                      bahas: "Urutan dari tertinggi ke terpendek: Andi > Budi > Cici > Dedi. Jadi yang paling pendek adalah Dedi."
                     }
                   ],
                   toefl: [
                     {
-                      label: "TOEFL",
-                      tag: "Structure & Written Expression • TOEFL ITP",
+                      tag: "Inversion Structure • TOEFL ITP",
                       q: "Not only _____ the annual science competition, but she also received a full scholarship for her research project.",
                       p: ["she won", "did she win", "she has won", "won she"],
                       b: 1,
-                      bahas: "Kata negatif 'Not only' di awal kalimat mewajibkan pola inversi (Auxiliary + Subject + Verb1): 'did she win'."
+                      bahas: "Ekspresi negatif 'Not only' di awal kalimat mewajibkan pola inversi (Auxiliary + Subject + Verb 1): 'did she win'."
                     },
                     {
-                      label: "TOEFL",
                       tag: "Subject-Verb Agreement • TOEFL ITP",
                       q: "The number of students enrolling in online STEM courses _____ significantly over the past three years.",
                       p: ["have increased", "has increased", "are increasing", "were increased"],
                       b: 1,
-                      bahas: "Frasa 'The number of + plural noun' selalu dianggap tunggal (singular), sehingga kata kerjanya menggunakan 'has increased'."
+                      bahas: "Frasa 'The number of + plural noun' bermakna tunggal (singular), sehingga memakai 'has increased'."
                     },
                     {
-                      label: "TOEFL",
-                      tag: "Conditional Sentence • TOEFL ITP",
+                      tag: "Conditional Type 3 • TOEFL ITP",
                       q: "Had the research team analyzed the sample earlier, they _____ the anomaly before publishing the report.",
                       p: ["will detect", "would detect", "would have detected", "had detected"],
                       b: 2,
                       bahas: "Inversi Conditional Type 3 ('Had + S + V3') berpasangan dengan klausa utama 'would have + V3' ('would have detected')."
+                    },
+                    {
+                      tag: "Parallel Structure • TOEFL ITP",
+                      q: "To succeed in academic writing, a researcher must be objective, thorough, and _____ in presenting evidence.",
+                      p: ["consistency", "consistently", "consistent", "consist"],
+                      b: 2,
+                      bahas: "Struktur paralel menghubungkan tiga kata sifat (adjective) setara: 'objective, thorough, and consistent'."
                     }
                   ]
                 };
                 window._UJN_HOTS_STATE = {
                   tab: "sd_smp",
-                  idx: {
-                    sd_smp: Math.floor(Math.random() * 3),
-                    tka_cpns: Math.floor(Math.random() * 3),
-                    toefl: Math.floor(Math.random() * 3)
-                  },
+                  idx: { sd_smp: 0, tka_cpns: 0, toefl: 0 },
                   jawab: null
                 };
               }
@@ -5252,11 +5260,9 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
                 window.renderWidgetHotsBeranda();
               };
 
-              window.gantiSoalHotsBeranda = function () {
-                const st = window._UJN_HOTS_STATE;
-                const jml = window._UJN_HOTS_BANK[st.tab].length;
-                st.idx[st.tab] = (st.idx[st.tab] + 1) % jml;
-                st.jawab = null;
+              window.pilihNomorHotsBeranda = function (nomorIdx) {
+                window._UJN_HOTS_STATE.idx[window._UJN_HOTS_STATE.tab] = nomorIdx;
+                window._UJN_HOTS_STATE.jawab = null;
                 window.renderWidgetHotsBeranda();
               };
 
@@ -5290,7 +5296,8 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
                 if (!wadah) return;
                 const st = window._UJN_HOTS_STATE;
                 const daftar = window._UJN_HOTS_BANK[st.tab];
-                const soal = daftar[st.idx[st.tab]];
+                const noAktif = st.idx[st.tab];
+                const soal = daftar[noAktif];
                 const abjad = ["A", "B", "C", "D"];
 
                 const tabs = [
@@ -5302,11 +5309,21 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
                 const tabHtml = tabs.map((tb) => {
                   const aktif = st.tab === tb.id;
                   const gaya = aktif
-                    ? "background:#4f46e5;color:#ffffff;border:1.5px solid #4f46e5;font-weight:800;box-shadow:0 2px 6px rgba(79,70,229,0.25);"
+                    ? "background:#4f46e5;color:#ffffff;border:1.5px solid #4f46e5;font-weight:800;"
                     : "background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0;font-weight:700;";
-                  return '<button type="button" onclick="window.pilihTabHotsBeranda(\'' + tb.id + '\')" style="flex:1;padding:7px 6px;border-radius:10px;font-size:0.75rem;cursor:pointer;transition:all 0.2s;' + gaya + '">' + tb.judul + '</button>';
+                  return '<button type="button" onclick="window.pilihTabHotsBeranda(\'' + tb.id + '\')" style="flex:1;padding:6px 4px;border-radius:9px;font-size:0.73rem;cursor:pointer;' + gaya + '">' + tb.judul + '</button>';
                 }).join("");
 
+                // Navigasi nomor soal 1-4 agar pengguna bebas mencoba minimal 3-4 soal tiap kategori
+                const navNomorHtml = daftar.map((_, nIdx) => {
+                  const aktifNo = nIdx === noAktif;
+                  const gayaNo = aktifNo
+                    ? "background:#4f46e5;color:#ffffff;border:1px solid #4f46e5;"
+                    : "background:#f8fafc;color:#64748b;border:1px solid #cbd5e1;";
+                  return '<button type="button" onclick="window.pilihNomorHotsBeranda(' + nIdx + ')" style="width:22px;height:22px;border-radius:6px;font-size:0.68rem;font-weight:800;cursor:pointer;' + gayaNo + '">' + (nIdx + 1) + '</button>';
+                }).join("");
+
+                // Susunan Grid 2 kolom (2x2) agar pilihan menyamping & sangat hemat layar
                 const opsiHtml = soal.p.map((teksOpsi, idx) => {
                   let gayaOpsi = "background:#f8fafc;color:#1e293b;border:1.5px solid #cbd5e1;";
                   let ikonStatus = "";
@@ -5321,29 +5338,35 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
                       gayaOpsi = "background:#f8fafc;color:#94a3b8;border:1.5px solid #e2e8f0;";
                     }
                   }
-                  return '<button type="button" onclick="window.jawabHotsBeranda(' + idx + ')" style="display:block;width:100%;text-align:left;padding:9px 11px;margin-bottom:6px;border-radius:10px;font-size:0.8rem;line-height:1.4;cursor:pointer;transition:all 0.15s;' + gayaOpsi + '">' +
-                    '<b style="margin-right:6px;">' + abjad[idx] + '.</b>' + teksOpsi + ikonStatus +
+                  return '<button type="button" onclick="window.jawabHotsBeranda(' + idx + ')" style="text-align:left;padding:7px 9px;border-radius:9px;font-size:0.76rem;line-height:1.3;cursor:pointer;' + gayaOpsi + '">' +
+                    '<b style="margin-right:4px;">' + abjad[idx] + '.</b>' + teksOpsi + ikonStatus +
                   '</button>';
                 }).join("");
 
+                const nextIdx = (noAktif + 1) % daftar.length;
                 const bahasDanCtaHtml = st.jawab === null
                   ? ""
-                  : '<div style="background:#f0fdf4;border:1px solid #86efac;border-left:4px solid #16a34a;border-radius:10px;padding:9px 11px;margin-top:8px;font-size:0.77rem;line-height:1.45;color:#14532d;">' +
+                  : '<div style="background:#f0fdf4;border:1px solid #86efac;border-left:3.5px solid #16a34a;border-radius:9px;padding:8px 10px;margin-top:8px;font-size:0.74rem;line-height:1.4;color:#14532d;">' +
                       '<b>💡 Pembahasan:</b> ' + soal.bahas +
                     '</div>' +
-                    '<button type="button" onclick="window.bukaKategoriDariHots(\'' + st.tab + '\')" style="display:block;width:100%;margin-top:9px;padding:10px 14px;background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:none;border-radius:11px;font-size:0.82rem;font-weight:800;cursor:pointer;text-align:center;box-shadow:0 4px 12px rgba(79,70,229,0.28);">' +
-                      'Latihan Soal Lainnya →' +
-                    '</button>';
+                    '<div style="display:flex;gap:6px;margin-top:8px;">' +
+                      '<button type="button" onclick="window.pilihNomorHotsBeranda(' + nextIdx + ')" style="flex:1;padding:8px 10px;background:#eef2ff;color:#3730a3;border:1.5px solid #c7d2fe;border-radius:10px;font-size:0.75rem;font-weight:800;cursor:pointer;">' +
+                        'Soal #' + (nextIdx + 1) + ' ↻' +
+                      '</button>' +
+                      '<button type="button" onclick="window.bukaKategoriDariHots(\'' + st.tab + '\')" style="flex:2.2;padding:8px 10px;background:linear-gradient(135deg,#4f46e5,#3730a3);color:#ffffff;border:none;border-radius:10px;font-size:0.75rem;font-weight:800;cursor:pointer;line-height:1.25;">' +
+                        'Latihan Soal Lainnya →<br><span style="font-size:0.65rem;font-weight:600;opacity:0.92;">Silakan pilih menu di bawah</span>' +
+                      '</button>' +
+                    '</div>';
 
                 wadah.innerHTML =
-                  '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">' +
-                    '<span style="font-size:0.68rem;font-weight:800;color:#4f46e5;background:#eef2ff;padding:3px 9px;border-radius:20px;">🧠 UJI COBA SOAL HOTS</span>' +
-                    '<button type="button" onclick="window.gantiSoalHotsBeranda()" style="background:transparent;border:none;color:#64748b;font-size:0.72rem;font-weight:700;cursor:pointer;padding:2px 4px;">🔄 Ganti Soal</button>' +
+                  '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:7px;">' +
+                    '<span style="font-size:0.66rem;font-weight:800;color:#4f46e5;background:#eef2ff;padding:3px 8px;border-radius:20px;">🧠 UJI COBA HOTS</span>' +
+                    '<div style="display:flex;gap:4px;">' + navNomorHtml + '</div>' +
                   '</div>' +
-                  '<div style="display:flex;gap:6px;margin-bottom:10px;">' + tabHtml + '</div>' +
-                  '<div style="font-size:0.69rem;font-weight:700;color:#64748b;margin-bottom:4px;">' + soal.tag + '</div>' +
-                  '<div style="font-size:0.85rem;font-weight:700;line-height:1.5;color:#0f172a;margin-bottom:10px;">' + soal.q + '</div>' +
-                  '<div>' + opsiHtml + '</div>' +
+                  '<div style="display:flex;gap:5px;margin-bottom:8px;">' + tabHtml + '</div>' +
+                  '<div style="font-size:0.67rem;font-weight:700;color:#64748b;margin-bottom:3px;">' + soal.tag + ' • Soal ' + (noAktif + 1) + '/' + daftar.length + '</div>' +
+                  '<div style="font-size:0.81rem;font-weight:700;line-height:1.45;color:#0f172a;margin-bottom:8px;">' + soal.q + '</div>' +
+                  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' + opsiHtml + '</div>' +
                   bahasDanCtaHtml;
               };
 
@@ -5351,6 +5374,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
             }
           }
         }
+
 
         // 2. Kembalikan Footer Resmi Kebijakan Privasi (khusus di halaman Beranda)
         const teksHalaman = appEl.innerText || "";
