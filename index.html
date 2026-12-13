@@ -5088,33 +5088,27 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
-                     // 0. Padatkan banner atas & sambutan Selamat Datang agar Beranda muat 1 layar penuh
-        const teksHalamanAwal = appEl.innerText || "";
-        if (teksHalamanAwal.indexOf("Selamat Datang") !== -1) {
-          document.querySelectorAll('img[src*="banner"]').forEach((imgBanner) => {
-            imgBanner.style.setProperty("max-height", "88px", "important");
-            imgBanner.style.setProperty("width", "100%", "important");
-            imgBanner.style.setProperty("object-fit", "cover", "important");
-            imgBanner.style.setProperty("border-radius", "12px", "important");
-            imgBanner.style.setProperty("margin", "4px auto", "important");
-          });
+                          // 0. Padatkan banner atas & sambutan Selamat Datang agar Beranda muat 1 layar penuh
+        document.querySelectorAll('img[src*="banner"]').forEach((imgBanner) => {
+          imgBanner.style.setProperty("max-height", "82px", "important");
+          imgBanner.style.setProperty("width", "100%", "important");
+          imgBanner.style.setProperty("object-fit", "cover", "important");
+          imgBanner.style.setProperty("border-radius", "12px", "important");
+          imgBanner.style.setProperty("margin", "4px auto", "important");
+        });
 
-          const semuaBox = appEl.querySelectorAll(".form-box, div");
-          for (let i = 0; i < semuaBox.length; i++) {
-            const bx = semuaBox[i];
-            if (bx.id === "kartu-paket-beranda-ujn" || bx.id === "app-content") continue;
-            const t = bx.innerText || "";
-            if (t.indexOf("Selamat Datang") !== -1 && t.length < 280 && !bx.dataset.ujnRingkas) {
-              bx.dataset.ujnRingkas = "1";
-              bx.style.setProperty("padding", "8px 12px", "important");
-              bx.style.setProperty("margin", "4px 0 6px 0", "important");
-              bx.innerHTML =
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
-                  '<span style="font-size:0.86rem;font-weight:800;color:#1e1b4b;">👋 Selamat Datang di UjiNalar</span>' +
-                  '<span style="font-size:0.7rem;font-weight:700;color:#4f46e5;background:#eef2ff;padding:2px 8px;border-radius:12px;">👇 Pilih menu di bawah</span>' +
-                '</div>';
-              break;
+        const semuaTeksBeranda = appEl.querySelectorAll("p, small, div");
+        for (let i = 0; i < semuaTeksBeranda.length; i++) {
+          const el = semuaTeksBeranda[i];
+          if (el.children.length === 0 && (el.innerText || "").indexOf("Gunakan menu di bagian bawah") !== -1 && !el.dataset.ujnPadat) {
+            el.dataset.ujnPadat = "1";
+            el.textContent = "👇 Pilih jenjang pada menu di bawah untuk mulai berlatih";
+            el.style.cssText = "font-size:0.74rem;color:#4f46e5;font-weight:700;margin:2px 0 0 0;";
+            if (el.parentElement) {
+              el.parentElement.style.setProperty("padding", "8px 12px", "important");
+              el.parentElement.style.setProperty("margin", "4px 0 6px 0", "important");
             }
+            break;
           }
         }
 
