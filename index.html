@@ -4529,26 +4529,87 @@
         return "PRO-" + expStr + "-" + sig;
       };
 
+                // =========================================================================
+      // PENGATURAN JADWAL GRATIS OTOMATIS (MINGGU CERDAS & TANGGAL SPESIAL)
+      // =========================================================================
+      const JADWAL_GRATIS_UJINALAR = {
+        aktif: true, // Ubah ke false jika ingin mematikan jadwal gratis sementara
+        hariMingguan: [0], // 0 = Minggu, 1 = Senin, 2 = Selasa, 3 = Rabu, 4 = Kamis, 5 = Jumat, 6 = Sabtu
+        tanggalSpesial: [], // Contoh opsional: ["2026-12-25", "2027-05-02"]
+        judulPromo: "Minggu Cerdas — Akses Terbuka Semua Sesi",
+        subPromo: "Seluruh sesi SD, SMP, SMA, TKA, CPNS & TOEFL dibuka gratis hari ini hingga pukul 23.59 WIB!"
+      };
+
+      window.cekPromoGratisHariIni = function () {
+        if (!JADWAL_GRATIS_UJINALAR.aktif) return { aktif: false };
+        const skrgUtc = Date.now() + new Date().getTimezoneOffset() * 60000;
+        const wib = new Date(skrgUtc + 7 * 3600000);
+        const hariIni = wib.getDay();
+        const tglIso =
+          wib.getFullYear() + "-" +
+          String(wib.getMonth() + 1).padStart(2, "0") + "-" +
+          String(wib.getDate()).padStart(2, "0");
+
+        const cocokHari = Array.isArray(JADWAL_GRATIS_UJINALAR.hariMingguan) && JADWAL_GRATIS_UJINALAR.hariMingguan.includes(hariIni);
+        const cocokTanggal = Array.isArray(JADWAL_GRATIS_UJINALAR.tanggalSpesial) && JADWAL_GRATIS_UJINALAR.tanggalSpesial.includes(tglIso);
+
+        if (cocokHari || cocokTanggal) {
+          return {
+            aktif: true,
+            judul: JADWAL_GRATIS_UJINALAR.judulPromo,
+            sub: JADWAL_GRATIS_UJINALAR.subPromo
+          };
+        }
+        return { aktif: false };
+      };
+
       window.cekStatusPro = function () {
+        let hasilProAsli = { aktif: false };
         try {
           const data = JSON.parse(localStorage.getItem("ujn_pro_status") || "null");
-          if (!data || !data.kode || !data.exp) return { aktif: false };
-          const dev = window.getDeviceId();
-          const bagian = String(data.kode).split("-");
-          if (bagian.length !== 3 || bagian[0] !== "PRO") return { aktif: false };
-          const expStr = bagian[1];
-          const sigAsli = hitungHash(dev + "|" + expStr + "|" + KUNCI_RAHASIA);
-          if (bagian[2] !== sigAsli) return { aktif: false };
-          const thn = parseInt(expStr.slice(0, 4), 10);
-          const bln = parseInt(expStr.slice(4, 6), 10) - 1;
-          const tgl = parseInt(expStr.slice(6, 8), 10);
-          const batas = new Date(thn, bln, tgl, 23, 59, 59).getTime();
-          if (Date.now() > batas) return { aktif: false };
-         const awalHariIni = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate());
-const akhirHariExp = new Date(y, m, d);
-const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)); 
-          return { aktif: true, expStr: String(tgl).padStart(2, "0") + "-" + String(bln + 1).padStart(2, "0") + "-" + thn, sisaHari: sisaHari };
-        } catch (e) { return { aktif: false }; }
+          if (data && data.kode && data.exp) {
+            const dev = window.getDeviceId();
+            const bagian = String(data.kode).split("-");
+            if (bagian.length === 3 && bagian[0] === "PRO") {
+              const expStr = bagian[1];
+              const sigAsli = hitungHash(dev + "|" + expStr + "|" + KUNCI_RAHASIA);
+              if (bagian[2] === sigAsli) {
+                const thn = parseInt(expStr.slice(0, 4), 10);
+                const bln = parseInt(expStr.slice(4, 6), 10) - 1;
+                const tgl = parseInt(expStr.slice(6, 8), 10);
+                const batas = new Date(thn, bln, tgl, 23, 59, 59).getTime();
+                if (Date.now() <= batas) {
+                  const skrg = new Date();
+                  const awalHariIni = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate());
+                  const akhirHariExp = new Date(thn, bln, tgl);
+                  const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000));
+                  hasilProAsli = {
+                    aktif: true,
+                    proAsli: true,
+                    expStr: String(tgl).padStart(2, "0") + "-" + String(bln + 1).padStart(2, "0") + "-" + thn,
+                    sisaHari: sisaHari
+                  };
+                }
+              }
+            }
+          }
+        } catch (e) {}
+
+        if (hasilProAsli.aktif) return hasilProAsli;
+
+        const promo = window.cekPromoGratisHariIni();
+        if (promo.aktif) {
+          return {
+            aktif: true,
+            proAsli: false,
+            promoMingguCerdas: true,
+            judulPromo: promo.judul,
+            subPromo: promo.sub,
+            sisaHari: 1
+          };
+        }
+
+        return { aktif: false };
       };
 
       window.aktifkanKodePro = function () {
@@ -4577,7 +4638,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
       window._UJN_CFG = { wa: WA_ADMIN, harga: HARGA_PAKET, hari: DURASI_HARI, bank: BANK_NAMA, norek: BANK_NOREK, an: BANK_AN };
     })();
   </script>
- 
+  
             <style>
     /* 1. Kosongkan area di bawah BISMILLAH */
     #badge-status-pro-ujn {
@@ -5131,7 +5192,10 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
           const status = window.cekStatusPro();
           const dev = window.getDeviceId();
           const tier = deteksiTierPaket(status);
-          const kunciRender = (status.aktif ? "PRO_" + status.tier + "_" + status.sisaHari : "FREE_HOTS_QUIZ") + "_" + dev;
+                   const modeKartu = status.promoMingguCerdas
+            ? "MINGGU_CERDAS"
+            : (status.aktif ? "PRO_" + status.tier + "_" + status.sisaHari : "FREE_HOTS_QUIZ");
+          const kunciRender = modeKartu + "_" + dev;
 
           let kartu = document.getElementById("kartu-paket-beranda-ujn");
           if (!kartu) {
@@ -5143,7 +5207,22 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
           if (kartu.dataset.kunciRender !== kunciRender) {
             kartu.dataset.kunciRender = kunciRender;
 
-            if (!tier.gratis) {
+            if (status.promoMingguCerdas) {
+              // Tampilan Spesial Hari Minggu: Minggu Cerdas — Akses Terbuka Semua Sesi
+              kartu.className = "";
+              kartu.style.cssText = "background:linear-gradient(135deg,#1e1b4b 0%,#312e81 55%,#4338ca 100%);border:1.5px solid #fbbf24;border-radius:16px;padding:12px 14px;margin:8px 0;box-shadow:0 8px 22px rgba(30,27,75,0.22);text-align:left;color:#ffffff;";
+              kartu.innerHTML =
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px;flex-wrap:wrap;">' +
+                  '<span style="background:#fbbf24;color:#1e1b4b;font-size:0.65rem;font-weight:900;padding:3px 9px;border-radius:20px;letter-spacing:0.3px;">✨ EDISI SPESIAL HARI MINGGU</span>' +
+                  '<span style="font-size:0.67rem;font-weight:800;color:#fde68a;">⏰ Gratis s.d. 23.59 WIB</span>' +
+                '</div>' +
+                '<div style="font-size:0.93rem;font-weight:900;line-height:1.3;color:#ffffff;margin-bottom:4px;">' + status.judulPromo + '</div>' +
+                '<div style="font-size:0.74rem;line-height:1.4;color:#e0e7ff;margin-bottom:9px;">' + status.subPromo + '</div>' +
+                '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.25);">' +
+                  '<span style="font-size:0.7rem;font-weight:700;color:#c7d2fe;">👇 Pilih jenjang di bawah &amp; mulai latihan!</span>' +
+                  '<button type="button" onclick="window.bukaModalLangganan(\'Aktifkan Paket Pro Harian\')" style="background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">⭐ Buka Tiap Hari</button>' +
+                '</div>';
+            } else if (!tier.gratis) {
               // Tampilan Member PRO Aktif (Tetap seperti semula tanpa perubahan)
               kartu.removeAttribute("style");
               kartu.className = tier.kelasCss;
@@ -5173,6 +5252,7 @@ const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000)
                 '<div style="font-size:0.92rem;font-weight:900;line-height:1.25;margin-bottom:2px;">' + tier.judul + '</div>' +
                 '<div style="font-size:0.73rem;line-height:1.38;color:' + tier.warnaTeksSub + ';">' + tier.deskripsi + '</div>' +
                 barisBawahHtml;
+
                       } else {
               // Tampilan Pengguna Gratis: Widget Contoh Soal HOTS Hemat Layar (Grid 2x2 & 4 Soal Unik/Tab)
               kartu.className = "";
