@@ -4821,35 +4821,87 @@
         return "PRO-" + expYmd + "-" + sig + "-" + tagPaket;
       };
 
+           // =========================================================================
+      // PENGATURAN JADWAL GRATIS OTOMATIS (MINGGU CERDAS & TANGGAL SPESIAL)
+      // =========================================================================
+      const JADWAL_GRATIS_UJINALAR = {
+        aktif: true, // Ubah ke false jika ingin mematikan jadwal gratis sementara
+        hariMingguan: [0], // 0 = Minggu, 1 = Senin, 2 = Selasa, 3 = Rabu, 4 = Kamis, 5 = Jumat, 6 = Sabtu
+        tanggalSpesial: [], // Contoh opsional: ["2026-12-25", "2027-05-02"]
+        judulPromo: "Minggu Cerdas — Akses Terbuka Semua Sesi",
+        subPromo: "Seluruh sesi SD, SMP, SMA, TKA, CPNS & TOEFL dibuka gratis hari ini hingga pukul 23.59 WIB!"
+      };
+
+      window.cekPromoGratisHariIni = function () {
+        if (!JADWAL_GRATIS_UJINALAR.aktif) return { aktif: false };
+        const skrgUtc = Date.now() + new Date().getTimezoneOffset() * 60000;
+        const wib = new Date(skrgUtc + 7 * 3600000);
+        const hariIni = wib.getDay();
+        const tglIso =
+          wib.getFullYear() + "-" +
+          String(wib.getMonth() + 1).padStart(2, "0") + "-" +
+          String(wib.getDate()).padStart(2, "0");
+
+        const cocokHari = Array.isArray(JADWAL_GRATIS_UJINALAR.hariMingguan) && JADWAL_GRATIS_UJINALAR.hariMingguan.includes(hariIni);
+        const cocokTanggal = Array.isArray(JADWAL_GRATIS_UJINALAR.tanggalSpesial) && JADWAL_GRATIS_UJINALAR.tanggalSpesial.includes(tglIso);
+
+        if (cocokHari || cocokTanggal) {
+          return {
+            aktif: true,
+            judul: JADWAL_GRATIS_UJINALAR.judulPromo,
+            sub: JADWAL_GRATIS_UJINALAR.subPromo
+          };
+        }
+        return { aktif: false };
+      };
+
       window.cekStatusPro = function () {
+        let hasilProAsli = { aktif: false };
         try {
           const simpan = JSON.parse(localStorage.getItem("ujn_pro_status") || "null");
-          if (!simpan || !simpan.kode || !simpan.exp) return { aktif: false };
-          const dev = window.getDeviceId();
-          const parts = String(simpan.kode).trim().toUpperCase().split("-");
-          if (parts.length < 3 || parts[0] !== "PRO") return { aktif: false };
-          const expYmd = parts[1];
-          const sig = parts[2];
-          if (hitungSignature(dev, expYmd) !== sig) return { aktif: false };
+          if (simpan && simpan.kode && simpan.exp) {
+            const dev = window.getDeviceId();
+            const parts = String(simpan.kode).trim().toUpperCase().split("-");
+            if (parts.length >= 3 && parts[0] === "PRO") {
+              const expYmd = parts[1];
+              const sig = parts[2];
+              if (hitungSignature(dev, expYmd) === sig) {
+                const y = parseInt(expYmd.slice(0, 4), 10);
+                const m = parseInt(expYmd.slice(4, 6), 10) - 1;
+                const d = parseInt(expYmd.slice(6, 8), 10);
+                const batas = new Date(y, m, d, 23, 59, 59);
+                const skrg = new Date();
+                if (skrg <= batas) {
+                  const awalHariIni = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate());
+                  const akhirHariExp = new Date(y, m, d);
+                  const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000));
+                  const expStr = String(d).padStart(2, "0") + "/" + String(m + 1).padStart(2, "0") + "/" + y;
+                  const tagKode = parts[3] || simpan.tier || (sisaHari > 180 ? "365H" : (sisaHari > 30 ? "180H" : (sisaHari > 15 ? "30H" : "15H")));
+                  hasilProAsli = { aktif: true, proAsli: true, sisaHari: sisaHari, expStr: expStr, kode: simpan.kode, tier: tagKode };
+                }
+              }
+            }
+          }
+        } catch (e) {}
 
-          const y = parseInt(expYmd.slice(0, 4), 10);
-          const m = parseInt(expYmd.slice(4, 6), 10) - 1;
-          const d = parseInt(expYmd.slice(6, 8), 10);
-          const batas = new Date(y, m, d, 23, 59, 59);
-          const skrg = new Date();
-          if (skrg > batas) return { aktif: false };
+        // 1. Jika pengguna Member Pro berbayar, pertahankan status & warna kartunya
+        if (hasilProAsli.aktif) return hasilProAsli;
 
-          const awalHariIni = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate());
-          const akhirHariExp = new Date(y, m, d);
-          const sisaHari = Math.max(1, Math.round((akhirHariExp - awalHariIni) / 86400000));
-          const expStr = String(d).padStart(2, "0") + "/" + String(m + 1).padStart(2, "0") + "/" + y;
-
-          // Tentukan tier paket permanen dari tag kode (atau fallback dari sisaHari)
-          const tagKode = parts[3] || simpan.tier || (sisaHari > 180 ? "365H" : (sisaHari > 30 ? "180H" : (sisaHari > 15 ? "30H" : "15H")));
-          return { aktif: true, sisaHari: sisaHari, expStr: expStr, kode: simpan.kode, tier: tagKode };
-        } catch (e) {
-          return { aktif: false };
+        // 2. Jika belum Pro, cek apakah hari ini jadwal Minggu Cerdas / Tanggal Spesial
+        const promo = window.cekPromoGratisHariIni();
+        if (promo.aktif) {
+          return {
+            aktif: true,
+            proAsli: false,
+            promoMingguCerdas: true,
+            judulPromo: promo.judul,
+            subPromo: promo.sub,
+            sisaHari: 1,
+            tier: "MINGGU_CERDAS"
+          };
         }
+
+        return { aktif: false };
       };
 
       window.aktifkanKodePro = function () {
