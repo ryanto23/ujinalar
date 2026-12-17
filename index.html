@@ -5294,7 +5294,7 @@ body.di-beranda #app-content { margin-top: 0 !important; padding-top: 0 !importa
       // 5. Panel Rahasia Admin (Klik 5x Logo): Otomatis Baca Jumlah Hari dari Kode ID Pembeli!
       let klik = 0, tmr = null;
       document.addEventListener("click", function (e) {
-        if (e.target && e.target.closest("img, h1, header")) {
+            if (e.target && e.target.closest(".ujn-pro-logo-box, .ujn-pro-brand-title, img, h1, header")) {
           klik++;
           clearTimeout(tmr);
           tmr = setTimeout(function () { klik = 0; }, 1500);
