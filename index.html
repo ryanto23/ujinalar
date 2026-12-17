@@ -131,8 +131,26 @@
     /* Tampilan Ujian Ramping 1 Layar Penuh (HP & Chromebook) */
     .ujian-satu-layar { padding: 12px 14px !important; margin-bottom: 8px !important; }
     .ujian-satu-layar .list-menu { gap: 6px !important; }
-    .ujian-satu-layar .list-item { padding: 9px 12px !important; font-size: 0.88rem !important; border-radius: 10px !important; }
-    .ujian-satu-layar .quiz-footer button { padding: 10px !important; font-size: 0.85rem !important; }
+    .ujian-satu-layar .list-item { padding: 9px 12px !important; font-size: 0.88rem !important; border-radius: 10px !important; } 
+  .ujian-satu-layar .quiz-footer button { padding: 10px !important; font-size: 0.85rem !important; }
+        .ujian-satu-layar {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-height: calc(100vh - 125px) !important;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 16px !important;
+      margin: 8px 0 !important;
+      border-radius: 16px !important;
+    }
+    @media (min-width: 768px) {
+      .ujian-satu-layar { padding: 20px 28px !important; }
+      .ujian-satu-layar p { font-size: 1.06rem !important; line-height: 1.6 !important; }
+      .ujian-satu-layar .list-menu { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+      .ujian-satu-layar .list-item { padding: 13px 16px !important; font-size: 0.96rem !important; }
+    }
+
     /* ============================================================================
        MODE GELAP (DARK MODE) & PENGATUR UKURAN HURUF SOAL (A- / A+)
        ============================================================================ */
@@ -1613,7 +1631,7 @@
         ],
         jumlahSesi: 20
       },
-      toefl: {
+           toefl: {
         judul: "TOEFL Preparation Test",
         subjudul: "Pilih section TOEFL ITP untuk memulai latihan 20 sesi",
         kategori: [
@@ -1622,9 +1640,38 @@
           { kode: "reading", nama: "Reading Comprehension", ikon: "📚", ket: "Academic passages, vocabulary & main ideas" }
         ],
         jumlahSesi: 20
+      },
+           pppk: {
+        judul: "Seleksi Kompetensi ASN PPPK",
+        subjudul: "Pilih bidang kompetensi CAT PPPK untuk memulai latihan 20 sesi",
+        kategori: [
+          { kode: "teknis", nama: "Kompetensi Teknis", ikon: "🛠️", ket: "Penguasaan bidang jabatan fungsional & teknis instansi" },
+          { kode: "manajerial", nama: "Kompetensi Manajerial", ikon: "📋", ket: "Integritas, kerja sama, komunikasi & pengambilan keputusan" },
+          { kode: "sosiokultural", nama: "Kompetensi Sosio-Kultural", ikon: "🌏", ket: "Kepekaan terhadap keberagaman & perekat bangsa" },
+          { kode: "wawancara", nama: "Wawancara Berbasis Komputer", ikon: "🎙️", ket: "Penilaian integritas & moralitas calon ASN PPPK" }
+        ],
+        jumlahSesi: 20
+      },
+      snbt: {
+        judul: "SNBT / UTBK Seleksi PTN",
+        subjudul: "Pilih subtes TPS & Literasi SNBT untuk memulai latihan 20 sesi",
+        kategori: [
+          { kode: "pu", nama: "Penalaran Umum & Kuantitatif", ikon: "🧠", ket: "Logika deduktif, induktif & penalaran matematika" },
+          { kode: "literasi", nama: "Literasi Bahasa Indonesia & Inggris", ikon: "📖", ket: "Pemahaman bacaan mendalam & analisis argumen" }
+        ],
+        jumlahSesi: 20
+      },
+      osn: {
+        judul: "Olimpiade Sains Nasional (OSN)",
+        subjudul: "Pilih jenjang Olimpiade Sains untuk memulai latihan 20 sesi",
+        kategori: [
+          { kode: "sd", nama: "OSN Jenjang SD", ikon: "🏅", ket: "Olimpiade Matematika & IPA tingkat Sekolah Dasar" },
+          { kode: "smp", nama: "OSN Jenjang SMP", ikon: "🥈", ket: "Olimpiade Matematika, IPA & IPS tingkat SMP" },
+          { kode: "sma", nama: "OSN Jenjang SMA", ikon: "🥇", ket: "Olimpiade Sains, Matematika & Informatika SMA" }
+        ],
+        jumlahSesi: 20
       }
     };
-
 
        const daftarSesiSekolah = Array.from({ length: 20 }, (_, i) => ({
    nomor: i + 1,
@@ -2259,7 +2306,7 @@
             <span class="ujn-sec-sub">20 Sesi per Kategori</span>
           </div>
 
-          <div class="ujn-rek-grid">
+                  <div class="ujn-rek-grid">
             <div class="ujn-rek-card" data-cari="tka tes kemampuan akademik" onclick="bukaMenu('tka')">
               <div>
                 <div class="ujn-rek-top">
@@ -2274,7 +2321,7 @@
               </div>
             </div>
 
-            <div class="ujn-rek-card" data-cari="snbt utbk seleksi masuk ptn" onclick="window.bukaTesKhususAman('snbt', 'SNBT / UTBK')">
+            <div class="ujn-rek-card" data-cari="snbt utbk seleksi masuk ptn" onclick="bukaMenu('snbt')">
               <span class="ujn-rek-badge-new">BARU</span>
               <div>
                 <div class="ujn-rek-top">
@@ -2303,14 +2350,14 @@
               </div>
             </div>
 
-            <div class="ujn-rek-card" data-cari="pppk p3k pegawai pemerintah" onclick="window.bukaTesKhususAman('pppk', 'PPPK')">
+            <div class="ujn-rek-card" data-cari="pppk p3k pegawai pemerintah teknis manajerial sosiokultural" onclick="bukaMenu('pppk')">
               <span class="ujn-rek-badge-new">BARU</span>
               <div>
                 <div class="ujn-rek-top">
                   <div class="ujn-rek-icon" style="background:#dcfce7;color:#15803d;">🪪</div>
                   <div class="ujn-rek-name">PPPK</div>
                 </div>
-                <div class="ujn-rek-desc">Pegawai Pemerintah</div>
+                <div class="ujn-rek-desc">Teknis, Manajerial &amp; Soskul</div>
               </div>
               <div class="ujn-rek-foot">
                 <span class="ujn-rek-sesi">20 Sesi</span>
@@ -2325,6 +2372,21 @@
                   <div class="ujn-rek-name">TOEFL</div>
                 </div>
                 <div class="ujn-rek-desc">Test of English Prediction</div>
+              </div>
+              <div class="ujn-rek-foot">
+                <span class="ujn-rek-sesi">20 Sesi</span>
+                <span class="ujn-rek-tag">${labelStatusKartu}</span>
+              </div>
+            </div>
+
+            <div class="ujn-rek-card" data-cari="osn olimpiade sains nasional sd smp sma" onclick="bukaMenu('osn')">
+              <span class="ujn-rek-badge-new">BARU</span>
+              <div>
+                <div class="ujn-rek-top">
+                  <div class="ujn-rek-icon" style="background:#ffedd5;color:#c2410c;">🏆</div>
+                  <div class="ujn-rek-name">OSN</div>
+                </div>
+                <div class="ujn-rek-desc">Olimpiade Sains (SD, SMP, SMA)</div>
               </div>
               <div class="ujn-rek-foot">
                 <span class="ujn-rek-sesi">20 Sesi</span>
