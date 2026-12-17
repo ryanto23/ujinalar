@@ -1659,16 +1659,47 @@
         ],
         jumlahSesi: 20
       },
-      osn: {
+            osn: {
         judul: "Olimpiade Sains Nasional (OSN)",
-        subjudul: "Pilih jenjang Olimpiade Sains untuk memulai latihan 20 sesi",
-        kategori: [
-          { kode: "sd", nama: "OSN Jenjang SD", ikon: "🏅", ket: "Olimpiade Matematika & IPA tingkat Sekolah Dasar" },
-          { kode: "smp", nama: "OSN Jenjang SMP", ikon: "🥈", ket: "Olimpiade Matematika, IPA & IPS tingkat SMP" },
-          { kode: "sma", nama: "OSN Jenjang SMA", ikon: "🥇", ket: "Olimpiade Sains, Matematika & Informatika SMA" }
+        subjudul: "Pilih jenjang sekolah terlebih dahulu untuk melihat bidang lomba OSN",
+        bertingkat: true,
+        jenjang: [
+          {
+            kodeJenjang: "sd",
+            nama: "OSN Jenjang SD",
+            ikon: "🏅",
+            ket: "Pilih bidang Matematika atau IPA (masing-masing 20 Sesi)",
+            bidang: [
+              { kode: "sd_mtk", nama: "OSN SD — Matematika", ikon: "🧮", ket: "Bilangan, geometri, kombinatorika & logika dasar SD" },
+              { kode: "sd_ipa", nama: "OSN SD — IPA", ikon: "🔬", ket: "Makhluk hidup, energi, bumi & eksperimen sains SD" }
+            ]
+          },
+          {
+            kodeJenjang: "smp",
+            nama: "OSN Jenjang SMP",
+            ikon: "🥈",
+            ket: "Pilih bidang Matematika, IPA, atau IPS (masing-masing 20 Sesi)",
+            bidang: [
+              { kode: "smp_mtk", nama: "OSN SMP — Matematika", ikon: "📐", ket: "Aljabar, teori bilangan, geometri & kombinatorika SMP" },
+              { kode: "smp_ipa", nama: "OSN SMP — IPA", ikon: "⚗️", ket: "Fisika terpadu, biologi & kimia dasar tingkat SMP" },
+              { kode: "smp_ips", nama: "OSN SMP — IPS", ikon: "🌏", ket: "Geografi, sejarah, sosiologi & ekonomi tingkat SMP" }
+            ]
+          },
+          {
+            kodeJenjang: "sma",
+            nama: "OSN Jenjang SMA",
+            ikon: "🥇",
+            ket: "Pilih bidang Sains, Matematika, atau Informatika (masing-masing 20 Sesi)",
+            bidang: [
+              { kode: "sma_sains", nama: "OSN SMA — Sains", ikon: "🧬", ket: "Fisika, Kimia, Biologi, Astronomi, Kebumian & Geografi" },
+              { kode: "sma_mtk", nama: "OSN SMA — Matematika", ikon: "📊", ket: "Aljabar lanjut, geometri olimpiade, kombinatorika & bilangan" },
+              { kode: "sma_informatika", nama: "OSN SMA — Informatika", ikon: "💻", ket: "Logika komputasi, algoritma, diskrit & pemrograman" }
+            ]
+          }
         ],
         jumlahSesi: 20
       }
+
     };
 
        const daftarSesiSekolah = Array.from({ length: 20 }, (_, i) => ({
@@ -2557,11 +2588,31 @@
       );
     }
 
-    function pilihKategoriTesKhusus(jenisTes) {
+       function pilihKategoriTesKhusus(jenisTes) {
       const d = dataTesKhusus[jenisTes];
       sesi.tipe = jenisTes;
       sesi.jenjang = jenisTes;
       title().innerText = d.judul;
+
+      if (d.bertingkat && Array.isArray(d.jenjang)) {
+        app().innerHTML = `
+          <div class="form-box">
+            <button class="btn-back" onclick="bukaMenu('home')">⬅ Kembali ke Beranda</button>
+            <h3 style="font-size:1.05rem;">${d.judul}</h3>
+            <p style="font-size:0.84rem; color:#64748b;">${d.subjudul}</p>
+          </div>
+          <div class="list-menu">` +
+          d.jenjang.map(j => `
+            <div class="list-item" onclick="pilihBidangOsn('${jenisTes}', '${j.kodeJenjang}')">
+              <div>
+                <b>${j.ikon} ${esc(j.nama)}</b><br>
+                <small style="color:#64748b; font-weight:400;">${esc(j.ket)}</small>
+              </div>
+              <span>➔</span>
+            </div>`).join("") + `</div>`;
+        return;
+      }
+
       app().innerHTML = `
         <div class="form-box">
           <h3 style="font-size:1.05rem;">${d.judul}</h3>
@@ -2577,6 +2628,29 @@
             <span>➔</span>
           </div>`).join("") + `</div>`;
     }
+
+    function pilihBidangOsn(jenisTes, kodeJenjang) {
+      const d = dataTesKhusus[jenisTes];
+      const j = d.jenjang.find(item => item.kodeJenjang === kodeJenjang);
+      if (!j) return;
+      title().innerText = j.nama;
+      app().innerHTML = `
+        <div class="form-box">
+          <button class="btn-back" onclick="pilihKategoriTesKhusus('${jenisTes}')">⬅ Kembali ke Jenjang OSN</button>
+          <h3 style="font-size:1.05rem;">${j.ikon} ${esc(j.nama)}</h3>
+          <p style="font-size:0.84rem; color:#64748b;">Pilih bidang lomba OSN (masing-masing 20 Sesi)</p>
+        </div>
+        <div class="list-menu">` +
+        j.bidang.map(b => `
+          <div class="list-item" onclick="pilihSesiTesKhusus('${jenisTes}', '${b.kode}', '${esc(b.nama)}')">
+            <div>
+              <b>${b.ikon} ${esc(b.nama)}</b><br>
+              <small style="color:#64748b; font-weight:400;">${esc(b.ket)}</small>
+            </div>
+            <span>➔</span>
+          </div>`).join("") + `</div>`;
+    }
+
 
             function pilihSesiTesKhusus(jenisTes, kodeKategori, namaKategori) {
       sesi.tipe = jenisTes;
