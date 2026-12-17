@@ -2165,14 +2165,13 @@
       }, 9000);
     }
 
-   function bukaMenu(menu) {
-  clearInterval(timerMotivasi);
-  document.body.classList.toggle("di-beranda", menu === "home");
-  if (menu !== "saya") adminTerbuka = false;
-
+      function bukaMenu(menu) {
+      clearInterval(timerMotivasi);
+      document.body.classList.toggle("di-beranda", menu === "home");
+      if (menu !== "saya") adminTerbuka = false;
       document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.menu === menu));
 
-              if (menu === "home") {
+      if (menu === "home") {
         title().innerText = "BISMILLAH";
         const awalMot = daftarKutipanMotivasi.at(idxMotivasi) || { teks: "" };
         const stPro = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
