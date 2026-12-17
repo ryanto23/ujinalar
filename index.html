@@ -5941,8 +5941,8 @@
 
         // 2. Kembalikan Footer Resmi Kebijakan Privasi (khusus di halaman Beranda)
         const teksHalaman = appEl.innerText || "";
-        const sedangDiBeranda = teksHalaman.indexOf("Selamat Datang") !== -1;
-        let footerPrivasi = document.getElementById("footer-privasi-ujn");
+      const sedangDiBeranda = document.body.classList.contains("di-beranda") || teksHalaman.indexOf("Mau belajar apa hari ini?") !== -1;
+             let footerPrivasi = document.getElementById("footer-privasi-ujn");
         if (sedangDiBeranda) {
           if (!footerPrivasi) {
             footerPrivasi = document.createElement("div");
