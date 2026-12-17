@@ -215,6 +215,8 @@
 
     .akses-btn:active { transform: scale(0.94); }
     /* TAMPILAN BERANDA PRO MODERN */
+   body.di-beranda header#header-title { display: none !important; }
+body.di-beranda #app-content { margin-top: 0 !important; padding-top: 0 !important; }
     .ujn-pro-hero { background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%); border-radius: 0 0 26px 26px; padding: 16px 16px 22px; margin: -18px -16px 14px -16px; color: #ffffff; box-shadow: 0 10px 25px rgba(29, 78, 216, 0.22); }
     .ujn-pro-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
     .ujn-pro-brand { display: flex; align-items: center; gap: 10px; }
@@ -2146,9 +2148,11 @@
       }, 9000);
     }
 
-    function bukaMenu(menu) {
-      clearInterval(timerMotivasi);
-      if (menu !== "saya") adminTerbuka = false;
+   function bukaMenu(menu) {
+  clearInterval(timerMotivasi);
+  document.body.classList.toggle("di-beranda", menu === "home");
+  if (menu !== "saya") adminTerbuka = false;
+
       document.querySelectorAll(".nav-item").forEach(el => el.classList.toggle("active", el.dataset.menu === menu));
 
                 if (menu === "home") {
@@ -2156,14 +2160,15 @@
         const awalMot = daftarKutipanMotivasi.at(idxMotivasi) || { teks: "" };
         const stPro = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
 
-        let lencanaHtml = `<div class="ujn-pro-status-pill ujn-pill-free" onclick="window.bukaModalLangganan && window.bukaModalLangganan('Aktivasi Paket Pro')">🎁 Gratis Sesi 1</div>`;
-        if (stPro.promoMingguCerdas) {
-          lencanaHtml = `<div class="ujn-pro-status-pill ujn-pill-minggu">✨ Minggu Cerdas</div>`;
-        } else if (stPro.aktif) {
-          lencanaHtml = `<div class="ujn-pro-status-pill ujn-pill-pro">👑 Member Pro (${stPro.sisaHari}H)</div>`;
-        }
+           let lencanaHtml = `<div class="ujn-pro-status-pill ujn-pill-free" onclick="window.bukaModalLangganan && window.bukaModalLangganan('Aktivasi Paket Pro')">🎁 Gratis Sesi 1</div>`;
+    if (stPro.promoMingguCerdas) {
+      lencanaHtml = `<div class="ujn-pro-status-pill ujn-pill-minggu">✨ Minggu Cerdas</div>`;
+    } else if (stPro.aktif) {
+      lencanaHtml = `<div class="ujn-pro-status-pill ujn-pill-pro">👑 Pro • Sisa ${stPro.sisaHari} Hari</div>`;
+    }
 
-        const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : "Gratis Sesi 1";
+    const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : "Gratis Sesi 1";
+
 
         app().innerHTML = `
           <div class="ujn-pro-hero">
@@ -5470,11 +5475,16 @@
             : (status.aktif ? "PRO_" + status.tier + "_" + status.sisaHari : "FREE_HOTS_QUIZ");
           const kunciRender = modeKartu + "_" + dev;
 
-          let kartu = document.getElementById("kartu-paket-beranda-ujn");
+                 let kartu = document.getElementById("kartu-paket-beranda-ujn");
           if (!kartu) {
             kartu = document.createElement("div");
             kartu.id = "kartu-paket-beranda-ujn";
             kartuXp.parentNode.insertBefore(kartu, kartuXp);
+          }
+
+          if (status.aktif && !status.promoMingguCerdas) {
+            kartu.style.setProperty("display", "none", "important");
+            return;
           }
 
           if (kartu.dataset.kunciRender !== kunciRender) {
