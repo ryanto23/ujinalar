@@ -5481,23 +5481,27 @@
           const status = window.cekStatusPro();
           const dev = window.getDeviceId();
           const tier = deteksiTierPaket(status);
-                       const lencanaAtas = document.getElementById("ujn-lencana-status-atas");
-       if (lencanaAtas) {
-         if (status.promoMingguCerdas) {
-           lencanaAtas.className = "ujn-pro-status-pill ujn-pill-minggu";
-           lencanaAtas.innerHTML = "✨ Minggu Cerdas";
-           lencanaAtas.onclick = null;
-         } else if (status.aktif) {
-           lencanaAtas.className = "ujn-pro-status-pill ujn-pill-pro";
-           lencanaAtas.innerHTML = "👑 Pro • Sisa " + status.sisaHari + " Hari";
-           lencanaAtas.onclick = function () {
-             if (typeof window.bukaModalLangganan === "function") window.bukaModalLangganan("Perpanjang Paket Pro");
-           };
-         } else {
-           lencanaAtas.className = "ujn-pro-status-pill ujn-pill-free";
-           lencanaAtas.innerHTML = "🎁 Gratis Sesi 1";
-         }
-       }
+                             const lencanaAtas = document.getElementById("ujn-lencana-status-atas");
+          if (lencanaAtas) {
+            const kunciLencana = status.promoMingguCerdas ? "MINGGU" : (status.aktif ? "PRO_" + status.sisaHari : "FREE");
+            if (lencanaAtas.dataset.statusKey !== kunciLencana) {
+              lencanaAtas.dataset.statusKey = kunciLencana;
+              if (status.promoMingguCerdas) {
+                lencanaAtas.className = "ujn-pro-status-pill ujn-pill-minggu";
+                lencanaAtas.innerHTML = "✨ Minggu Cerdas";
+                lencanaAtas.onclick = null;
+              } else if (status.aktif) {
+                lencanaAtas.className = "ujn-pro-status-pill ujn-pill-pro";
+                lencanaAtas.innerHTML = "👑 Pro • Sisa " + status.sisaHari + " Hari";
+                lencanaAtas.onclick = function () {
+                  if (typeof window.bukaModalLangganan === "function") window.bukaModalLangganan("Perpanjang Paket Pro");
+                };
+              } else {
+                lencanaAtas.className = "ujn-pro-status-pill ujn-pill-free";
+                lencanaAtas.innerHTML = "🎁 Gratis Sesi 1";
+              }
+            }
+          }
 
                  const modeKartu = status.promoMingguCerdas
             ? "MINGGU_CERDAS"
