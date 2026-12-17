@@ -1650,15 +1650,35 @@
         ],
         jumlahSesi: 20
       },
-      snbt: {
+           snbt: {
         judul: "SNBT / UTBK Seleksi PTN",
-        subjudul: "Pilih subtes TPS & Literasi SNBT untuk memulai latihan 20 sesi",
-        kategori: [
-          { kode: "pu", nama: "Penalaran Umum & Kuantitatif", ikon: "🧠", ket: "Logika deduktif, induktif & penalaran matematika" },
-          { kode: "literasi", nama: "Literasi Bahasa Indonesia & Inggris", ikon: "📖", ket: "Pemahaman bacaan mendalam & analisis argumen" }
+        subjudul: "Pilih kelompok tes SNBT terlebih dahulu untuk melihat subtes (masing-masing 20 Sesi)",
+        bertingkat: true,
+        jenjang: [
+          {
+            kodeJenjang: "tps",
+            nama: "Tes Potensi Skolastik (TPS)",
+            ikon: "🧠",
+            ket: "Pilih Penalaran Umum atau Pengetahuan Kuantitatif (masing-masing 20 Sesi)",
+            bidang: [
+              { kode: "pu", nama: "Penalaran Umum", ikon: "🧩", ket: "Penalaran induktif, deduktif & kuantitatif (20 Sesi)" },
+              { kode: "pk", nama: "Pengetahuan Kuantitatif", ikon: "📐", ket: "Konsep matematika dasar, aljabar & geometri (20 Sesi)" }
+            ]
+          },
+          {
+            kodeJenjang: "literasi",
+            nama: "Tes Literasi Bahasa & Penalaran",
+            ikon: "📖",
+            ket: "Pilih Literasi Bahasa Indonesia atau Literasi Bahasa Inggris (masing-masing 20 Sesi)",
+            bidang: [
+              { kode: "lit_ind", nama: "Literasi Bahasa Indonesia", ikon: "🇮🇩", ket: "Pemahaman bacaan mendalam & evaluasi teks (20 Sesi)" },
+              { kode: "lit_ing", nama: "Literasi Bahasa Inggris", ikon: "🌐", ket: "Reading comprehension & academic passages (20 Sesi)" }
+            ]
+          }
         ],
         jumlahSesi: 20
       },
+
             osn: {
         judul: "Olimpiade Sains Nasional (OSN)",
         subjudul: "Pilih jenjang sekolah terlebih dahulu untuk melihat bidang lomba OSN",
