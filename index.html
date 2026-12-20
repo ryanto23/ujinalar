@@ -5692,13 +5692,14 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
                 '<div style="font-size:0.93rem;font-weight:900;line-height:1.3;color:#ffffff;margin-bottom:4px;">' + status.judulPromo + '</div>' +
                 '<div style="font-size:0.74rem;line-height:1.4;color:#e0e7ff;margin-bottom:9px;">' + status.subPromo + '</div>' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.25);">' +
-             '<span style="font-size:0.7rem;font-weight:700;color:#c7d2fe;">👇 Pilih jenjang &amp; mulai!</span>' +
-'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;">' +
-  '<button type="button" onclick="localStorage.setItem(\'ujn_menunggu_kode_exp\', String(Date.now() + 86400000)); if(typeof kelolaKotakInputProBeranda===\'function\') kelolaKotakInputProBeranda();" style="background:rgba(255,255,255,0.18);color:#ffffff;border:1px solid rgba(255,255,255,0.38);border-radius:8px;padding:5px 8px;font-size:0.67rem;font-weight:800;cursor:pointer;white-space:nowrap;">🔑 Punya Kode?</button>' +
-  (new Date().getDay() === 0
-    ? '<button type="button" onclick="window.bukaModalLangganan(\'Aktifkan Paket Pro Harian\')" style="background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">🎉 Gratis Hari Ini</button>'
-    : '<button type="button" onclick="window.bukaModalLangganan(\'Aktifkan Paket Pro Harian\')" style="background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">⭐ Buka Tiap Hari</button>') +
-'</div>' +
+                         '<span style="font-size:0.7rem;font-weight:700;color:#c7d2fe;">👇 Pilih jenjang &amp; mulai!</span>' +
+             '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;position:relative;z-index:99;">' +
+               '<button type="button" data-aksi-ujn="punya-kode" style="position:relative;z-index:99;background:rgba(255,255,255,0.18);color:#ffffff;border:1px solid rgba(255,255,255,0.38);border-radius:8px;padding:5px 8px;font-size:0.67rem;font-weight:800;cursor:pointer;white-space:nowrap;">🔑 Punya Kode?</button>' +
+               (new Date().getDay() === 0
+                 ? '<button type="button" data-aksi-ujn="buka-pro" style="position:relative;z-index:99;background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">🎉 Gratis Hari Ini</button>'
+                 : '<button type="button" data-aksi-ujn="buka-pro" style="position:relative;z-index:99;background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">⭐ Buka Tiap Hari</button>') +
+             '</div>' +
+
  
                 '</div>';
             } else if (!tier.gratis) {
@@ -6056,10 +6057,37 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         kelolaKotakInputProBeranda();
       }
 
-      jalankanSemuaPengamatBeranda();
-      const pengamatBeranda = new MutationObserver(jalankanSemuaPengamatBeranda);
-      pengamatBeranda.observe(document.body, { childList: true, subtree: true });
-    })();
+         jalankanSemuaPengamatBeranda();
+   const pengamatBeranda = new MutationObserver(jalankanSemuaPengamatBeranda);
+   pengamatBeranda.observe(document.body, { childList: true, subtree: true });
+
+   document.addEventListener("click", function (e) {
+     const btnKode = e.target.closest("[data-aksi-ujn='punya-kode']");
+     if (btnKode) {
+       e.preventDefault();
+       e.stopPropagation();
+       localStorage.setItem("ujn_menunggu_kode_exp", String(Date.now() + 86400000));
+       window.kelolaKotakInputProBeranda();
+       setTimeout(function () {
+         const el = document.getElementById("input-kode-pro-beranda");
+         if (el) {
+           el.scrollIntoView({ behavior: "smooth", block: "center" });
+           el.focus();
+         }
+       }, 80);
+       return;
+     }
+
+     const btnBukaPro = e.target.closest("[data-aksi-ujn='buka-pro']");
+     if (btnBukaPro) {
+       e.preventDefault();
+       e.stopPropagation();
+       if (typeof window.bukaModalLangganan === "function") {
+         window.bukaModalLangganan("Aktifkan Paket Pro Harian");
+       }
+     }
+   }, true);
+ })();
   </script>
 
 </body>
