@@ -6010,8 +6010,10 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         location.reload();
       };
 
-  window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
-  const heroEl = document.querySelector(".ujn-pro-hero");
+ window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
+  const appEl = document.getElementById("app-content");
+  if (!appEl) return;
+
   const status = window.cekStatusPro();
   const batasTunggu = parseInt(localStorage.getItem("ujn_menunggu_kode_exp") || "0", 10);
   const lewat24Jam = !batasTunggu || Date.now() > batasTunggu;
@@ -6021,7 +6023,7 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
   }
 
   const kotakLama = document.getElementById("kotak-input-pro-beranda");
-  if (!heroEl || status.aktif || lewat24Jam) {
+  if (status.aktif || lewat24Jam) {
     if (kotakLama) kotakLama.remove();
     return;
   }
@@ -6029,12 +6031,11 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
   if (!kotakLama) {
     const kotak = document.createElement("div");
     kotak.id = "kotak-input-pro-beranda";
-    kotak.style.cssText = "max-width:480px;margin:10px auto 12px;padding:10px 12px;background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(245,158,11,0.18);position:relative;z-index:50;";
+    kotak.style.cssText = "max-width:480px;margin:8px auto 8px;padding:9px 11px;background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(245,158,11,0.2);position:relative;z-index:99;";
     kotak.innerHTML =
-      '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Tempel Kode PRO dari Admin..." style="flex:1;min-width:0;padding:8px 10px;border:1.5px solid #f59e0b;border-radius:8px;font-size:0.8rem;background:#ffffff;text-transform:uppercase;">' +
-      '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:8px;padding:8px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;">Aktifkan</button>';
-
-    heroEl.parentNode.insertBefore(kotak, heroEl.nextSibling);
+      '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Tempel Kode PRO yang dikirim admin" style="flex:1;min-width:0;padding:7px 9px;border:1.5px solid #f59e0b;border-radius:8px;font-size:0.78rem;background:#ffffff;text-transform:uppercase;">' +
+      '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:8px;padding:7px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;white-space:nowrap;">Aktifkan</button>';
+    appEl.insertBefore(kotak, appEl.firstChild);
   }
 };
 
@@ -6064,6 +6065,13 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
        }, 80);
        return;
      }
+  const btnWaPro = e.target.closest("#btn-wa-konfirmasi-pro");
+  if (btnWaPro) {
+    localStorage.setItem("ujn_menunggu_kode_exp", String(Date.now() + 86400000));
+    if (typeof window.kelolaKotakInputProBeranda === "function") {
+      window.kelolaKotakInputProBeranda();
+    }
+  }
 
      const btnBukaPro = e.target.closest("[data-aksi-ujn='buka-pro']");
      if (btnBukaPro) {
