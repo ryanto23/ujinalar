@@ -5411,8 +5411,8 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
                 '</div>' +
                 '<div style="font-size:0.76rem;color:#334155;">A.n. <b>' + c.an + '</b> • Nominal: <b id="txt-nominal-transfer" style="color:#b91c1c;font-size:0.86rem;">Rp10.000</b></div>' +
               '</div>' +
-              '<a id="btn-wa-konfirmasi-pro" href="#" target="_blank" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#16a34a;margin-bottom:10px;padding:10px;font-size:0.82rem;">📤 3. Kirim Bukti Transfer ke WhatsApp Admin</a>' +
-            '</div>' +
+            '<a id="btn-wa-konfirmasi-pro" href="#" target="_blank" onclick="localStorage.setItem(\'ujn_menunggu_kode_exp\', String(Date.now() + 86400000)); if(typeof window.kelolaKotakInputProBeranda===\'function\') window.kelolaKotakInputProBeranda();" class="btn-primary" style="display:block;text-align:center;text-decoration:none;background:#16a34a;margin-bottom:10px;padding:10px;font-size:0.82rem;">📤 3. Kirim Bukti Transfer ke WhatsApp Admin</a>' +
+          '</div>' +
             '<div style="border-top:1px solid #e2e8f0;padding-top:8px;">' +
               '<label style="display:block;font-size:0.73rem;font-weight:700;color:#334155;margin-bottom:4px;">Masukkan Kode Aktivasi dari Admin:</label>' +
               '<div style="display:flex;gap:6px;">' +
