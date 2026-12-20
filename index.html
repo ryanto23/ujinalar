@@ -6013,8 +6013,8 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         const appEl = document.getElementById("app-content");
         if (!appEl) return;
 
-        const diBeranda = (appEl.innerText || "").indexOf("Selamat Datang") !== -1;
-        const status = window.cekStatusPro();
+      const diBeranda = !!document.querySelector(".ujn-pro-hero") || (appEl.innerText || "").indexOf("Rekomendasi Untukmu") !== -1;
+             const status = window.cekStatusPro();
         const batasTunggu = parseInt(localStorage.getItem("ujn_menunggu_kode_exp") || "0", 10);
         const lewat24Jam = !batasTunggu || Date.now() > batasTunggu;
 
