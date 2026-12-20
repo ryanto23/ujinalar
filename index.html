@@ -2293,7 +2293,8 @@
           lencanaHtml = `<div id="ujn-lencana-status-atas" class="ujn-pro-status-pill ujn-pill-pro">👑 Pro • Sisa ${stPro.sisaHari} Hari</div>`;
         }
 
-        const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : "Gratis Sesi 1";
+       const isMingguCerdas = (new Date().getDay() === 0);
+const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Gratis Semua Sesi" : "Gratis Sesi 1");
 
         app().innerHTML = `
           <div class="ujn-pro-hero">
@@ -5691,8 +5692,10 @@
                 '<div style="font-size:0.93rem;font-weight:900;line-height:1.3;color:#ffffff;margin-bottom:4px;">' + status.judulPromo + '</div>' +
                 '<div style="font-size:0.74rem;line-height:1.4;color:#e0e7ff;margin-bottom:9px;">' + status.subPromo + '</div>' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,0.25);">' +
-                  '<span style="font-size:0.7rem;font-weight:700;color:#c7d2fe;">👇 Pilih jenjang di bawah &amp; mulai latihan!</span>' +
-                  '<button type="button" onclick="window.bukaModalLangganan(\'Aktifkan Paket Pro Harian\')" style="background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">⭐ Buka Tiap Hari</button>' +
+                '<span style="font-size:0.7rem;font-weight:700;color:#c7d2fe;">👇 Pilih jenjang di bawah &amp; mulai latihan!</span>' +
+(new Date().getDay() === 0
+  ? '<span style="background:#fbbf24;color:#1e1b4b;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;white-space:nowrap;">🎉 Gratis Hari Ini</span>'
+  : '<button type="button" onclick="window.bukaModalLangganan(\'Aktifkan Paket Pro Harian\')" style="background:#fbbf24;color:#1e1b4b;border:none;border-radius:8px;padding:5px 10px;font-size:0.69rem;font-weight:900;cursor:pointer;white-space:nowrap;">⭐ Buka Tiap Hari</button>') +
                 '</div>';
             } else if (!tier.gratis) {
               // Tampilan Member PRO Aktif (Tetap seperti semula tanpa perubahan)
