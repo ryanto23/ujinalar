@@ -6014,46 +6014,42 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         location.reload();
       };
 
-                window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
-        const appEl = document.getElementById("app-content");
-        if (!appEl) return;
+    window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
+  const appEl = document.getElementById("app-content");
+  if (!appEl) return;
 
-        const diBeranda = !!document.querySelector(".ujn-pro-hero") || (appEl.innerText || "").indexOf("Rekomendasi Untukmu") !== -1;
-        const status = window.cekStatusPro();
-        const batasTunggu = parseInt(localStorage.getItem("ujn_menunggu_kode_exp") || "0", 10);
-        const lewat24Jam = !batasTunggu || Date.now() > batasTunggu;
+  const teksHalaman = appEl.innerText || "";
+  const diBeranda = teksHalaman.indexOf("Rekomendasi") !== -1 || teksHalaman.indexOf("SNBT") !== -1;
+  const status = window.cekStatusPro();
+  const batasTunggu = parseInt(localStorage.getItem("ujn_menunggu_kode_exp") || "0", 10);
+  const lewat24Jam = !batasTunggu || Date.now() > batasTunggu;
 
-        if (batasTunggu && Date.now() > batasTunggu) {
-          localStorage.removeItem("ujn_menunggu_kode_exp");
-        }
+  if (batasTunggu && Date.now() > batasTunggu) {
+    localStorage.removeItem("ujn_menunggu_kode_exp");
+  }
 
-        const kotakLama = document.getElementById("kotak-input-pro-beranda");
-        if (!diBeranda || status.aktif || lewat24Jam) {
-          if (kotakLama) kotakLama.remove();
-          return;
-        }
+  const kotakLama = document.getElementById("kotak-input-pro-beranda");
+  if (!diBeranda || status.aktif || lewat24Jam) {
+    if (kotakLama) kotakLama.remove();
+    return;
+  }
 
-        if (!kotakLama) {
-          const kotak = document.createElement("div");
-          kotak.id = "kotak-input-pro-beranda";
-          kotak.style.cssText = "max-width:480px;margin:10px auto 6px;padding:8px 10px;background:#fffbeb;border:1.5px solid #f59e0b;border-radius:12px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(245,158,11,0.15);";
-          kotak.innerHTML =
-            '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Tempel Kode PRO dari Admin..." style="flex:1;min-width:0;padding:7px 9px;border:1px solid #fcd34d;border-radius:8px;font-size:0.78rem;background:#ffffff;text-transform:uppercase;">' +
-            '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:8px;padding:7px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;white-space:nowrap;">Aktifkan</button>';
+  if (!kotakLama) {
+    const kotak = document.createElement("div");
+    kotak.id = "kotak-input-pro-beranda";
+    kotak.style.cssText = "max-width:480px;margin:10px auto 12px;padding:10px 12px;background:#fffbeb;border:2px solid #f59e0b;border-radius:12px;display:flex;gap:6px;align-items:center;box-shadow:0 4px 12px rgba(245,158,11,0.18);position:relative;z-index:50;";
+    kotak.innerHTML =
+      '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Tempel Kode PRO dari Admin..." style="flex:1;min-width:0;padding:8px 10px;border:1.5px solid #f59e0b;border-radius:8px;font-size:0.8rem;background:#ffffff;text-transform:uppercase;">' +
+      '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:8px;padding:8px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;white-space:nowrap;">Aktifkan</button>';
 
-                const judulRekomendasi = Array.from(appEl.querySelectorAll("div, h2, h3, p")).find(
-         (el) => el.children.length === 0 && (el.textContent || "").trim() === "Rekomendasi Untukmu"
-       );
-       if (judulRekomendasi && judulRekomendasi.parentNode) {
-         judulRekomendasi.parentNode.insertBefore(kotak, judulRekomendasi);
-       } else {
-         appEl.appendChild(kotak);
-       }
-
-        }
-      };
-
-
+    const targetKartu = appEl.querySelector(".ujn-pro-hero") || appEl.firstElementChild;
+    if (targetKartu && targetKartu.parentNode) {
+      targetKartu.parentNode.insertBefore(kotak, targetKartu.nextSibling);
+    } else {
+      appEl.insertBefore(kotak, appEl.firstChild);
+    }
+  }
+};
 
       function jalankanSemuaPengamatBeranda() {
         perbaruiKartuPaketBeranda();
