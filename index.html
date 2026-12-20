@@ -6041,12 +6041,15 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Tempel Kode PRO dari Admin..." style="flex:1;min-width:0;padding:7px 9px;border:1px solid #fcd34d;border-radius:8px;font-size:0.78rem;background:#ffffff;text-transform:uppercase;">' +
             '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:8px;padding:7px 12px;font-size:0.76rem;font-weight:800;cursor:pointer;white-space:nowrap;">Aktifkan</button>';
 
-          const kartuPromo = document.getElementById("ujn-kartu-promo-beranda") || document.querySelector(".ujn-pro-hero");
-          if (kartuPromo && kartuPromo.parentNode) {
-            kartuPromo.parentNode.insertBefore(kotak, kartuPromo.nextSibling);
-          } else {
-            appEl.insertBefore(kotak, appEl.firstChild);
-          }
+                const judulRekomendasi = Array.from(appEl.querySelectorAll("div, h2, h3, p")).find(
+         (el) => el.children.length === 0 && (el.textContent || "").trim() === "Rekomendasi Untukmu"
+       );
+       if (judulRekomendasi && judulRekomendasi.parentNode) {
+         judulRekomendasi.parentNode.insertBefore(kotak, judulRekomendasi);
+       } else {
+         appEl.appendChild(kotak);
+       }
+
         }
       };
 
