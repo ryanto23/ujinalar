@@ -5973,13 +5973,15 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         }
       }
 
-            // 8. Kotak Input Cepat Kode Pro di Bawah BISMILLAH (Berlaku 1x24 Jam Setelah Klik Beli WA)
+                // 8. Kotak Input Cepat Kode Pro di Header Atas (Berlaku 1 Jam Setelah Klik Beli WA)
       document.addEventListener("click", function (e) {
         const tombolWa = e.target && e.target.closest("#btn-wa-konfirmasi-pro");
         if (tombolWa) {
-          const batas24Jam = Date.now() + (24 * 60 * 60 * 1000);
-          localStorage.setItem("ujn_menunggu_kode_exp", String(batas24Jam));
-          setTimeout(kelolaKotakInputProBeranda, 200);
+          const batas1Jam = Date.now() + (60 * 60 * 1000);
+          localStorage.setItem("ujn_menunggu_kode_exp", String(batas1Jam));
+          if (typeof window.kelolaKotakInputProBeranda === "function") {
+            setTimeout(window.kelolaKotakInputProBeranda, 200);
+          }
         }
       });
 
