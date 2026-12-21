@@ -6011,7 +6011,7 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
       };
 
 window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
-  const lencanaAtas = document.getElementById("ujn-lencana-status-atas");
+  const topBar = document.querySelector(".ujn-pro-topbar");
   const status = window.cekStatusPro();
   const batasTunggu = parseInt(localStorage.getItem("ujn_menunggu_kode_exp") || "0", 10);
   const lewat1Jam = !batasTunggu || Date.now() > batasTunggu;
@@ -6021,30 +6021,22 @@ window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
   }
 
   const kotakLama = document.getElementById("kotak-input-pro-beranda");
-  if (!lencanaAtas || status.aktif || lewat1Jam) {
+  if (!topBar || status.aktif || lewat1Jam) {
     if (kotakLama) kotakLama.remove();
     return;
   }
 
-  if (!kotakLama && lencanaAtas.parentNode) {
-    const wadahKanan = lencanaAtas.parentNode;
-    wadahKanan.style.display = "flex";
-    wadahKanan.style.alignItems = "center";
-    wadahKanan.style.gap = "5px";
-    wadahKanan.style.flexWrap = "wrap";
-    wadahKanan.style.justifyContent = "flex-end";
-
+  if (!kotakLama) {
     const kotak = document.createElement("div");
     kotak.id = "kotak-input-pro-beranda";
-    kotak.style.cssText = "display:inline-flex;align-items:center;gap:4px;background:#fffbeb;border:1.5px solid #fbbf24;border-radius:999px;padding:2px 4px 2px 8px;box-shadow:0 2px 6px rgba(0,0,0,0.15);";
+    kotak.style.cssText = "margin-left:auto;display:inline-flex;align-items:center;gap:4px;background:#fffbeb;border:1.5px solid #fbbf24;border-radius:999px;padding:3px 5px 3px 9px;box-shadow:0 2px 6px rgba(0,0,0,0.18);";
     kotak.innerHTML =
-      '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Kode PRO..." style="width:92px;border:none;outline:none;font-size:0.68rem;font-weight:700;color:#1e1b4b;background:transparent;text-transform:uppercase;">' +
-      '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:999px;padding:3px 8px;font-size:0.65rem;font-weight:800;cursor:pointer;white-space:nowrap;">OK</button>';
+      '<input id="input-kode-pro-beranda" type="text" placeholder="🔑 Kode PRO..." style="width:105px;border:none;outline:none;font-size:0.7rem;font-weight:700;color:#1e1b4b;background:transparent;text-transform:uppercase;">' +
+      '<button type="button" onclick="window.aktifkanKodeProDariBeranda()" style="background:#4f46e5;color:#ffffff;border:none;border-radius:999px;padding:3px 9px;font-size:0.68rem;font-weight:800;cursor:pointer;white-space:nowrap;">OK</button>';
 
-    wadahKanan.insertBefore(kotak, lencanaAtas);
+    topBar.appendChild(kotak);
   }
 };
-
 
       function jalankanSemuaPengamatBeranda() {
         perbaruiKartuPaketBeranda();
