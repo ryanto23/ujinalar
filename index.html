@@ -6137,7 +6137,25 @@ window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
    }, true);
  })();
   </script>
+
+ <script>
+  // Pelacak Otomatis Klik Kategori Menu UjiNalar ke GoatCounter
+  document.addEventListener("click", function(e) {
+    const el = e.target.closest("[onclick*='bukaMenu']");
+    if (!el || !window.goatcounter || typeof window.goatcounter.count !== "function") return;
+    const match = (el.getAttribute("onclick") || "").match(/bukaMenu\(['"]([^'"]+)['"]\)/);
+    if (match && match[1] && match[1] !== "home" && match[1] !== "saya") {
+      window.goatcounter.count({
+        path: "/menu/" + match[1],
+        title: "Menu: " + match[1].toUpperCase(),
+        event: true
+      });
+    }
+  });
+</script>
 <script data-goatcounter="https://ujinalar.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
+
+
