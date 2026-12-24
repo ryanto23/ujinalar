@@ -339,6 +339,18 @@
     }
   }
   </script>
+<link rel="stylesheet" href="https://googleapis.com">
+  <style>
+  .teks-arab {
+    font-family: 'Amiri', serif;
+    font-size: 1.45rem;
+    line-height: 2.1;
+    direction: rtl;
+    text-align: right;
+    display: block;
+    color: #0f294a;
+  }
+</style>
 
 </head>
 <body>
@@ -1717,6 +1729,17 @@
           }
         ],
         jumlahSesi: 20
+      },
+      toafl: {
+        judul: "TOEFL Bahasa Arab (TOAFL)",
+        subjudul: "Pilih jenjang atau kategori TOAFL untuk memulai latihan 20 sesi",
+        kategori: [
+          { kode: "sd", nama: "TOAFL SD / MI", ikon: "🕌", ket: "Kosakata sehari-hari: warna, angka, keluarga & sekolah (20 Sesi)" },
+          { kode: "smp", nama: "TOAFL SMP / MTs", ikon: "📖", ket: "Istima' dialog, Qira'ah pendek & Qawa'id dasar (20 Sesi)" },
+          { kode: "sma", nama: "TOAFL SMA / MA", ikon: "🎓", ket: "Qira'ah teks panjang, Nahwu-Sharaf & Kitabah (20 Sesi)" },
+          { kode: "umum", nama: "TOAFL Umum & Seleksi", ikon: "🌍", ket: "Simulasi campuran Guru, CPNS/PPPK & Beasiswa (20 Sesi)" }
+        ],
+        jumlahSesi: 20
       }
 
     };
@@ -2453,6 +2476,21 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
                 <span class="ujn-rek-tag">${labelStatusKartu}</span>
               </div>
             </div>
+                    <div class="ujn-rek-card" data-cari="toafl toefl bahasa arab sd smp sma umum madrasah pesantren" onclick="bukaMenu('toafl')">
+              <span class="ujn-rek-badge-new">BARU</span>
+              <div>
+                <div class="ujn-rek-top">
+                  <div class="ujn-rek-icon" style="background:#fef3c7;color:#b45309;">🕌</div>
+                  <div class="ujn-rek-name">TOAFL (Arab)</div>
+                </div>
+                <div class="ujn-rek-desc">TOEFL Bahasa Arab (SD, SMP, SMA, Umum)</div>
+              </div>
+              <div class="ujn-rek-foot">
+                <span class="ujn-rek-sesi">20 Sesi</span>
+                <span class="ujn-rek-tag">${labelStatusKartu}</span>
+              </div>
+            </div>
+
           </div>
           <div id="footer-privasi-ujn" style="text-align:center;font-size:0.74rem;color:#64748b;margin:12px 0 6px;padding:6px 8px;">
             © 2026 <b>UjiNalar Edukasi</b> • <a href="privacy.html" style="color:#2563eb;font-weight:800;text-decoration:none;">Kebijakan Privasi</a>
@@ -3809,7 +3847,12 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
 <script src="soal/cpns_tiu_master.js"></script>
 <script src="soal/cpns_tkp_master.js"></script>
 <script src="soal/cpns_cat_master.js"></script>
-<script>
+  <script src="soal/toafl_sd_master.js"></script>
+<script src="soal/toafl_smp_master.js"></script>
+<script src="soal/toafl_sma_master.js"></script>
+<script src="soal/toafl_umum_master.js"></script>
+
+  <script>
   // Inisialisasi wadah bank soal global & cache script yang sudah dimuat
   window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
   const LOADED_SCRIPTS = new Set();
