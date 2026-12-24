@@ -1,7 +1,7 @@
 window.BANK_SOAL_MASTER = window.BANK_SOAL_MASTER || {};
 (function() {
   const L = (list) => list.map(([topik, arab, tanya, p, b, bahas]) => ({
-    q: `${topik}\n${arab}\n\n${tanya}`,
+    q: `${arab}\n\n${tanya}`,
     p, b, bahas
   }));
 
