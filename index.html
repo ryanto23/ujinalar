@@ -2532,8 +2532,8 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
     }
 
 
-        // =========================================================================
-    // SISTEM 1 PINTU 2 CABANG (SEKOLAH UMUM VS MADRASAH KEMENAG)
+         // =========================================================================
+    // SISTEM 1 PINTU 2 CABANG (KURIKULUM KEMENAG 2026/2027 PER KELAS 1 - 12)
     // =========================================================================
     function bangunKurikulumMadrasah() {
       const petaMadrasah = [
@@ -2542,65 +2542,113 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         { sumber: "sma", target: "ma", judul: "Madrasah Aliyah (MA)", singkatan: "MA" }
       ];
 
-           const mapelAgamaMadrasah = [
-        {
-          kode: "quran_hadis",
-          nama: "Al-Quran Hadis",
-          bab: [
-            "Bab 1: Ilmu Tajwid dan Hukum Bacaan Al-Quran",
-            "Bab 2: Pemahaman Surah-Surah Pilihan",
-            "Bab 3: Hadis Tentang Keimanan dan Ibadah",
-            "Bab 4: Hadis Tentang Akhlak Mulia dan Sosial"
-          ]
+      const silabusMadrasahPerKelas = {
+        // --- JENJANG MI (KELAS 1 - 6) ---
+        1: {
+          quran_hadis: ["Bab 1: Huruf Hijaiyah dan Harakat Dasar", "Bab 2: Surah Al-Fatihah, An-Nas dan Al-Falaq", "Bab 3: Surah Al-Ikhlas dan Al-Lahab", "Bab 4: Hadis Kebersihan dan Berbakti kepada Orang Tua"],
+          fiqih: ["Bab 1: Rukun Islam dan Kalimat Syahadatain", "Bab 2: Bersuci (Thaharah) dan Istinja", "Bab 3: Tata Cara Wudhu yang Benar", "Bab 4: Mengenal Shalat Fardhu Lima Waktu"],
+          akidah_akhlak: ["Bab 1: Dua Kalimat Syahadat dan Rukun Iman", "Bab 2: Asmaul Husna (Ar-Rahman dan Ar-Rahim)", "Bab 3: Akhlak Terpuji: Jujur, Santun dan Hidup Bersih", "Bab 4: Adab Makan, Minum, Belajar dan Bermain"],
+          bahasa_arab: ["Bab 1: At-Taaruf (Perkenalan Diri)", "Bab 2: Usrati (Anggota Keluargaku)", "Bab 3: Hiwayati (Hobiku)", "Bab 4: Baiti dan Al-Alwan (Rumahku dan Warna)"]
         },
-        {
-          kode: "fiqih",
-          nama: "Fiqih",
-          bab: [
-            "Bab 1: Thaharah dan Tata Cara Bersuci",
-            "Bab 2: Ketentuan Shalat Fardhu dan Sunnah",
-            "Bab 3: Zakat, Puasa dan Ibadah Haji",
-            "Bab 4: Muamalah, Makanan Halal dan Jinayah"
-          ]
+        2: {
+          quran_hadis: ["Bab 1: Menulis dan Menyambung Huruf Hijaiyah", "Bab 2: Hukum Bacaan Ghunnah dan Al-Qamariyah", "Bab 3: Surah An-Nasr, Al-Kafirun dan Al-Kautsar", "Bab 4: Surah Al-Maun, Al-Fil dan Hadis Hormat Orang Tua"],
+          fiqih: ["Bab 1: Ketentuan Adzan dan Iqamah", "Bab 2: Bacaan dan Gerakan Shalat Fardhu", "Bab 3: Dzikir dan Doa Setelah Shalat Fardhu", "Bab 4: Praktik Shalat Berjamaah"],
+          akidah_akhlak: ["Bab 1: Kalimat Thayyibah Taawudz dan Asmaul Husna", "Bab 2: Akhlak Terpuji: Berterima Kasih dan Rendah Hati", "Bab 3: Adab Bersin, Menguap dan Mengaji", "Bab 4: Kisah Keteladanan Nabi Nuh AS"],
+          bahasa_arab: ["Bab 1: Afrad al-Madrasah (Warga Sekolah)", "Bab 2: Al-Adawat al-Madrasiyah (Peralatan Sekolah)", "Bab 3: Az-Ziyy al-Madrasi (Seragam Sekolah)", "Bab 4: Wasail al-Muwashalat (Alat Transportasi)"]
         },
-        {
-          kode: "akidah_akhlak",
-          nama: "Akidah Akhlak",
-          bab: [
-            "Bab 1: Rukun Iman dan Asmaul Husna",
-            "Bab 2: Akhlak Terpuji kepada Allah dan Sesama",
-            "Bab 3: Menghindari Akhlak Tercela",
-            "Bab 4: Keteladanan Nabi, Rasul dan Sahabat"
-          ]
+        3: {
+          quran_hadis: ["Bab 1: Surah Al-Humazah, At-Takatsur dan Al-Zalzalah", "Bab 2: Hukum Bacaan Qalqalah dan Mad Thabii", "Bab 3: Surah Al-Qariah dan At-Tin", "Bab 4: Hadis Shalat Berjamaah dan Persaudaraan"],
+          fiqih: ["Bab 1: Shalat Sunnah Rawatib", "Bab 2: Ketentuan Shalat Jamak dan Qashar", "Bab 3: Shalat bagi Orang Sakit dan Musafir", "Bab 4: Hikmah dan Keutamaan Puasa Ramadhan"],
+          akidah_akhlak: ["Bab 1: Syukur Nikmat dan Asmaul Husna (Al-Wahhab)", "Bab 2: Beriman kepada Malaikat-Malaikat Allah", "Bab 3: Akhlak Terpuji: Pantang Menyerah dan Tolong-Menolong", "Bab 4: Adab terhadap Tetangga dan Lingkungan"],
+          ski: ["Bab 1: Tradisi Masyarakat Arab Sebelum Islam", "Bab 2: Mata Pencaharian dan Agama Masyarakat Arab Pra-Islam", "Bab 3: Masa Kanak-Kanak dan Remaja Nabi Muhammad SAW", "Bab 4: Peristiwa Kerasulan Nabi Muhammad SAW"],
+          bahasa_arab: ["Bab 1: Al-Mawad ad-Dirasiyah (Nama Pelajaran)", "Bab 2: Asma al-Hayawanat (Nama-Nama Hewan)", "Bab 3: Al-Amradh (Nama-Nama Penyakit)", "Bab 4: Ar-Riyadhah (Olahraga)"]
         },
-        {
-          kode: "ski",
-          nama: "SKI (Sejarah Kebudayaan Islam)",
-          bab: [
-            "Bab 1: Sejarah Dakwah Nabi Muhammad SAW",
-            "Bab 2: Masa Khulafaur Rasyidin",
-            "Bab 3: Peradaban Dinasti Umayyah dan Abbasiyah",
-            "Bab 4: Sejarah Perkembangan Islam di Nusantara"
-          ]
+        4: {
+          quran_hadis: ["Bab 1: Surah Al-Ashr, Al-Quraisy dan Al-Maun", "Bab 2: Hukum Bacaan Idzhar dan Ikhfa", "Bab 3: Surah At-Takatsur dan Al-Qariah", "Bab 4: Hadis Niat, Takwa dan Silaturahmi"],
+          fiqih: ["Bab 1: Ketentuan Khitan dan Tanda-Tanda Baligh", "Bab 2: Mandi Wajib Setelah Haid dan Ihtilam", "Bab 3: Tata Cara Shalat Jumat", "Bab 4: Shalat Dhuha, Tahajud dan Shalat Idain"],
+          akidah_akhlak: ["Bab 1: Kalimat Subhanallah, Masya Allah dan Allahu Akbar", "Bab 2: Beriman kepada Kitab-Kitab Allah", "Bab 3: Akhlak Amanah dan Tabah (Kisah Bilal bin Rabah)", "Bab 4: Menghindari Sifat Kikir dan Kufur Nikmat"],
+          ski: ["Bab 1: Ketabahan Nabi Muhammad SAW dan Sahabat dalam Berdakwah", "Bab 2: Kepribadian Nabi Muhammad SAW sebagai Rahmatan lil Alamin", "Bab 3: Hijrah Sahabat ke Habasyah", "Bab 4: Peristiwa Isra Miraj Nabi Muhammad SAW"],
+          bahasa_arab: ["Bab 1: Al-Unwan (Alamat Rumah)", "Bab 2: Al-Mihnah (Profesi dan Cita-Cita)", "Bab 3: Amali (Harapan dan Cita-Citaku)", "Bab 4: Afrad al-Usrah di Rumah"]
         },
-        {
-          kode: "bahasa_arab",
-          nama: "Bahasa Arab",
-          bab: [
-            "Bab 1: At-Taaruf dan Al-Usrah (Perkenalan dan Keluarga)",
-            "Bab 2: Al-Madrasah dan Al-Adawat (Sekolah dan Peralatan)",
-            "Bab 3: Al-Hiwayah dan Aktivitas Sehari-hari",
-            "Bab 4: Qawaid Asasiyah (Tata Bahasa Arab Dasar-Lanjut)"
-          ]
+        5: {
+          quran_hadis: ["Bab 1: Surah Al-Adiyat dan At-Tin", "Bab 2: Hukum Bacaan Mim Sukun (Idgham Mimi, Ikhfa Syafawi, Idzhar Syafawi)", "Bab 3: Surah Al-Humazah dan Al-Bayyinah", "Bab 4: Hadis Menyayangi Anak Yatim dan Ciri Orang Munafik"],
+          fiqih: ["Bab 1: Ketentuan Zakat Fitrah", "Bab 2: Infak, Sedekah dan Hikmah Berbagi", "Bab 3: Ketentuan Ibadah Kurban", "Bab 4: Tata Cara Ibadah Haji dan Umrah"],
+          akidah_akhlak: ["Bab 1: Kalimat Hauqalah dan Asmaul Husna (Al-Qawiyyu, Al-Qayyum)", "Bab 2: Beriman kepada Hari Akhir (Kiamat)", "Bab 3: Akhlak Disiplin, Mandiri dan Adab Bertamu", "Bab 4: Kisah Keteladanan Nabi Ibrahim AS"],
+          ski: ["Bab 1: Upaya Nabi Muhammad SAW Membina Masyarakat Madinah", "Bab 2: Piagam Madinah dan Strategi Dakwah Damai", "Bab 3: Peristiwa Fathu Makkah dan Haji Wada", "Bab 4: Keteladanan Khulafaur Rasyidin (Abu Bakar dan Umar)"],
+          bahasa_arab: ["Bab 1: Adha al-Jismi (Anggota Tubuh)", "Bab 2: Al-Mihnah wa al-Amal (Profesi di Masyarakat)", "Bab 3: Fil Hadiqah (Di Kebun dan Taman)", "Bab 4: Fil Maktabah wal Maqshaf (Perpustakaan dan Kantin)"]
+        },
+        6: {
+          quran_hadis: ["Bab 1: Surah Al-Alaq, Al-Qadr dan Ad-Dhuha", "Bab 2: Hukum Bacaan Tafkhim, Tarqiq dan Jawazul Wajhain", "Bab 3: Surah Al-Insyirah dan Hadis Keutamaan Memberi", "Bab 4: Hadis Amal Shalih yang Tidak Terputus"],
+          fiqih: ["Bab 1: Makanan dan Minuman Halal serta Haram", "Bab 2: Binatang Halal dan Haram Dikonsumsi", "Bab 3: Ketentuan Jual Beli, Pinjam-Meminjam dan Sewa", "Bab 4: Larangan Ghasab dan Barang Temuan (Luqathah)"],
+          akidah_akhlak: ["Bab 1: Kalimat Istighfar dan Asmaul Husna (Al-Ghaffar, Al-Afuww)", "Bab 2: Beriman kepada Qadha dan Qadar", "Bab 3: Akhlak Pemaaf, Tanggung Jawab dan Adil", "Bab 4: Akhlak terhadap Hewan dan Tumbuhan"],
+          ski: ["Bab 1: Perjuangan Wali Songo dalam Menyebarkan Islam di Jawa", "Bab 2: Biografi Sunan Maulana Malik Ibrahim, Sunan Ampel dan Sunan Giri", "Bab 3: Biografi Sunan Bonang, Sunan Drajat dan Sunan Kalijaga", "Bab 4: Biografi Sunan Kudus, Sunan Muria dan Sunan Gunung Jati"],
+          bahasa_arab: ["Bab 1: As-Saah (Jam dan Waktu)", "Bab 2: Uhibbu al-Lughah al-Arabiyah (Cinta Bahasa Arab)", "Bab 3: Al-Amal al-Yaumiyah (Kegiatan Sehari-Hari)", "Bab 4: An-Nuzhah wal Uthlah (Rekreasi dan Liburan)"]
+        },
+
+        // --- JENJANG MTs (KELAS 7 - 9) ---
+        7: {
+          quran_hadis: ["Bab 1: Al-Quran dan Hadis sebagai Pedoman Hidup", "Bab 2: Kekuasaan dan Rahmat Allah (QS Asy-Syams dan Ali Imran 190)", "Bab 3: Hukum Bacaan Mad Thabii, Mad Wajib dan Mad Jaiz", "Bab 4: Optimis dan Sabar Menghadapi Ujian Hidup"],
+          fiqih: ["Bab 1: Alat-Alat Bersuci dan Thaharah dari Najis serta Hadas", "Bab 2: Ketentuan Shalat Fardhu Lima Waktu dan Sujud Sahwi", "Bab 3: Shalat Berjamaah, Dzikir dan Doa", "Bab 4: Shalat Jumat, Shalat Jamak dan Shalat Qashar"],
+          akidah_akhlak: ["Bab 1: Pengertian dan Tujuan Akidah Islam", "Bab 2: Sifat Wajib, Mustahil dan Jaiz bagi Allah SWT", "Bab 3: Akhlak Terpuji: Taubat, Taat, Istiqamah dan Ikhlas", "Bab 4: Adab Shalat, Berdzikir dan Keteladanan Nabi Sulaiman AS"],
+          ski: ["Bab 1: Misi Nabi Muhammad SAW sebagai Rahmat bagi Seluruh Alam", "Bab 2: Strategi Dakwah Nabi di Makkah dan Hijrah ke Madinah", "Bab 3: Pembangunan Peradaban Masyarakat Madinah", "Bab 4: Prestasi Khulafaur Rasyidin dalam Kemajuan Islam"],
+          bahasa_arab: ["Bab 1: At-Taaruf (Perkenalan dan Identitas Diri)", "Bab 2: Al-Marafiq al-Madrasiyah (Fasilitas Sekolah)", "Bab 3: Al-Adawat al-Madrasiyah dan Al-Alwan", "Bab 4: Al-Unwan dan Al-Usrah (Alamat dan Keluarga)"]
+        },
+        8: {
+          quran_hadis: ["Bab 1: Hukum Bacaan Mad Iwadh, Mad Layyin dan Mad Aridh Lissukun", "Bab 2: Berbagi Infak dan Sedekah (QS Al-Fajr dan Al-Baqarah 254)", "Bab 3: Hukum Bacaan Mad Shilah, Mad Badal, Mad Tamkin dan Mad Farqi", "Bab 4: Menghindari Gaya Hidup Materialistis dan Konsumtif"],
+          fiqih: ["Bab 1: Sujud Sahwi, Sujud Tilawah dan Sujud Syukur", "Bab 2: Zakat Fitrah, Zakat Mal dan Mustahik Zakat", "Bab 3: Ketentuan Puasa Wajib dan Puasa Sunnah", "Bab 4: Itikaf, Sedekah, Hibah dan Hadiah"],
+          akidah_akhlak: ["Bab 1: Sejarah dan Keistimewaan Al-Quran", "Bab 2: Mukjizat, Karamah, Irhas dan Maunah", "Bab 3: Ikhtiar, Tawakal, Sabar, Syukur dan Qanaah", "Bab 4: Menghindari Ananiah, Putus Asa, Gadhab dan Tamak"],
+          ski: ["Bab 1: Sejarah Berdirinya Daulah Abbasiyah", "Bab 2: Perkembangan Ilmu Pengetahuan dan Ilmuwan Daulah Abbasiyah", "Bab 3: Sejarah Berdirinya Daulah Ayyubiyah dan Shalahuddin Al-Ayyubi", "Bab 4: Kemajuan Kebudayaan Islam pada Masa Daulah Mamluk"],
+          bahasa_arab: ["Bab 1: As-Saah (Waktu dan Jadwal Harian)", "Bab 2: Yaumiyatuna (Aktivitas Sehari-Hari di Sekolah dan Rumah)", "Bab 3: Al-Hiwayah (Hobi dan Bakat)", "Bab 4: Ar-Riyadhah dan Al-Mihnatu (Olahraga dan Profesi)"]
+        },
+        9: {
+          quran_hadis: ["Bab 1: Hukum Bacaan Mad Lazim Mukhaffaf dan Mutsaqqal", "Bab 2: Jujur dalam Bermuamalah (QS Al-Muthaffifin dan Al-Anam 152)", "Bab 3: Bacaan Gharib dalam Al-Quran (Imalah, Isymam, Tashil, Naql)", "Bab 4: Etos Kerja Menuntut Ilmu dan Menghargai Waktu"],
+          fiqih: ["Bab 1: Penyembelihan Hewan, Kurban dan Akikah", "Bab 2: Jual Beli, Khiyar, Qiradh dan Riba", "Bab 3: Pinjam-Meminjam (Ariyah), Utang-Piutang, Gadai dan Upah", "Bab 4: Pengurusan Jenazah dan Harta Warisan (Faraidh)"],
+          akidah_akhlak: ["Bab 1: Iman kepada Hari Akhir dan Peristiwa Alam Gaib", "Bab 2: Menuntut Ilmu, Kerja Keras, Kreatif, Produktif dan Inovatif", "Bab 3: Adab Pergaulan Remaja dan Keteladanan Sahabat Utama", "Bab 4: Iman kepada Qadha dan Qadar dalam Kehidupan"],
+          ski: ["Bab 1: Sejarah Masuknya Islam di Nusantara", "Bab 2: Kerajaan-Kerajaan Islam di Sumatera, Jawa dan Sulawesi", "Bab 3: Peran Wali Songo dan Pesantren dalam Dakwah Nusantara", "Bab 4: Kearifan Lokal dan Tradisi Islam di Nusantara"],
+          bahasa_arab: ["Bab 1: Ras as-Sanah al-Hijriyah (Tahun Baru Hijriyah)", "Bab 2: Al-Hafl bi Maulid ar-Rasul (Peringatan Maulid Nabi)", "Bab 3: Nuzul al-Quran wal Idain (Nuzulul Quran dan Dua Hari Raya)", "Bab 4: Jamal ath-Thabiah wal Hifazh alal Biah (Kelestarian Lingkungan)"]
+        },
+
+        // --- JENJANG MA (KELAS 10 - 12) ---
+        10: {
+          quran_hadis: ["Bab 1: Pengertian Al-Quran, Wahyu dan Bukti Keautentikannya", "Bab 2: Sejarah Turun dan Kodifikasi Al-Quran", "Bab 3: Pengertian Hadis, Sunnah, Khabar, Atsar dan Unsur Hadis", "Bab 4: Pembagian Hadis dari Segi Kuantitas dan Kualitas Sanad"],
+          fiqih: ["Bab 1: Konsep Fikih dan Prinsip Ibadah dalam Islam", "Bab 2: Pengurusan Jenazah dan Hikmah Takziah", "Bab 3: Zakat dalam Perundang-Undangan dan Pengelolaannya", "Bab 4: Haji, Umrah, Kurban dan Akikah"],
+          akidah_akhlak: ["Bab 1: Prinsip dan Metode Peningkatan Kualitas Akidah", "Bab 2: Mengenal Sifat Wajib Allah dan Asmaul Husna", "Bab 3: Menghindari Sifat Tercela (Hubbud Dunya, Hasad, Ujub, Sombong, Riya)", "Bab 4: Induk Akhlak Terpuji (Hikmah, Iffah, Syajaah dan Adalah)"],
+          ski: ["Bab 1: Peradaban Bangsa Arab Sebelum Islam", "Bab 2: Substansi dan Strategi Dakwah Rasulullah SAW di Makkah", "Bab 3: Dakwah Rasulullah SAW Periode Madinah dan Fathu Makkah", "Bab 4: Perkembangan Islam Masa Khulafaur Rasyidin"],
+          bahasa_arab: ["Bab 1: At-Tahiyyat wat Taaruf (Salam dan Perkenalan)", "Bab 2: Al-Usrah wal Bait (Keluarga dan Tempat Tinggal)", "Bab 3: Al-Madrasah wa Biatuha (Sekolah dan Lingkungannya)", "Bab 4: Al-Hayah al-Yaumiyah wal Hiwayah (Kehidupan Sehari-Hari)"]
+        },
+        11: {
+          quran_hadis: ["Bab 1: Berbakti kepada Orang Tua dan Guru (QS Al-Isra 23-24)", "Bab 2: Menghindari Pergaulan Bebas dan Perbuatan Keji", "Bab 3: Toleransi dan Etika Pergaulan (QS Al-Kafirun dan Al-Hujurat 10-13)", "Bab 4: Makanan Halal, Bergizi dan Tanggung Jawab Menjaga Alam"],
+          fiqih: ["Bab 1: Jinayah (Pembunuhan, Qishash, Diyat dan Kaffarah)", "Bab 2: Hudud (Zina, Qadzaf, Khamr, Mencuri dan Hirabah)", "Bab 3: Peradilan dalam Islam (Qadha, Hakim, Saksi dan Bukti)", "Bab 4: Hukum Pernikahan (Munakahat), Talak, Rujuk dan Hadhanah"],
+          akidah_akhlak: ["Bab 1: Munculnya Aliran-Aliran Ilmu Kalam dalam Islam", "Bab 2: Menghindari Dosa Besar dan Perilaku Menyimpang", "Bab 3: Akhlak Pergaulan Remaja dan Adab Berpakaian", "Bab 4: Tasawuf dan Tokoh-Tokoh Sufi Teladan"],
+          ski: ["Bab 1: Peradaban Islam pada Masa Daulah Umayyah di Damaskus dan Andalusia", "Bab 2: Kejayaan Peradaban Islam Masa Daulah Abbasiyah", "Bab 3: Tiga Kerajaan Besar Islam (Usmani, Mughal dan Safawi)", "Bab 4: Gerakan Pembaruan Islam Modern"],
+          bahasa_arab: ["Bab 1: At-Tasawwuq (Berbelanja dan Ekonomi)", "Bab 2: Ash-Shihhah war Riayah ash-Shihhiyah (Kesehatan)", "Bab 3: As-Safar was Siyahah (Perjalanan dan Wisata)", "Bab 4: Al-Hajj wal Umrah (Ibadah Haji dan Umrah)"]
+        },
+        12: {
+          quran_hadis: ["Bab 1: Pola Hidup Sederhana dan Menyantuni Kaum Dhuafa", "Bab 2: Ujian dan Cobaan sebagai Penguat Keimanan", "Bab 3: Kewajiban Berdakwah dan Amar Maruf Nahi Munkar", "Bab 4: Demokrasi, Musyawarah dan Kepemimpinan dalam Islam"],
+          fiqih: ["Bab 1: Konsep Ushul Fikih dan Sumber Hukum Islam yang Disepakati", "Bab 2: Sumber Hukum Islam yang Mukhtalaf (Istihsan, Maslahah Mursalah, Urf)", "Bab 3: Kaidah-Kaidah Ushul Fikih (Al-Amr, An-Nahy, Am, Khas, Mutlaq, Muqayyad)", "Bab 4: Ijtihad, Ittiba, Taqlid dan Hukum Waris (Mawaris)"],
+          akidah_akhlak: ["Bab 1: Cerminan Asmaul Husna dalam Kepemimpinan dan Masyarakat", "Bab 2: Akhlak Terpuji: Semangat Berlomba dalam Kebaikan dan Dinamis", "Bab 3: Menghindari Fitnah, Namimah, Ghibah dan Hoaks Digital", "Bab 4: Keteladanan Ulama Nusantara dan Tokoh Pemikir Islam"],
+          ski: ["Bab 1: Strategi Dakwah dan Perkembangan Islam di Indonesia", "Bab 2: Peran Kerajaan Islam dan Ulama dalam Perjuangan Kemerdekaan", "Bab 3: Perkembangan Islam di Asia Tenggara", "Bab 4: Perkembangan Islam di Afrika, Eropa, Amerika dan Australia"],
+          bahasa_arab: ["Bab 1: Ar-Riyadhah (Olahraga dan Sportivitas)", "Bab 2: Asy-Syabab (Peran Pemuda dan Masa Depan)", "Bab 3: Asy-Syir al-Arabi (Sastra dan Puisi Arab)", "Bab 4: Al-Hadharah al-Islamiyah (Peradaban Islam dan Ilmuwan)"]
         }
+      };
+
+      const urutanMapelAgama = [
+        { kode: "quran_hadis", nama: "Al-Quran Hadis" },
+        { kode: "fiqih", nama: "Fiqih" },
+        { kode: "akidah_akhlak", nama: "Akidah Akhlak" },
+        { kode: "ski", nama: "SKI (Sejarah Kebudayaan Islam)" },
+        { kode: "bahasa_arab", nama: "Bahasa Arab" }
       ];
 
       petaMadrasah.forEach(({ sumber, target, judul, singkatan }) => {
-        if (!kurikulumSekolah[sumber] || kurikulumSekolah[target]) return;
+        if (!kurikulumSekolah[sumber]) return;
         const kelasBaru = {};
 
         Object.keys(kurikulumSekolah[sumber].kelas).forEach(no => {
           const kAsli = kurikulumSekolah[sumber].kelas[no];
+          const silabusKelas = silabusMadrasahPerKelas[Number(no)] || {};
+
+          // Pinjam mapel umum dari SD/SMP/SMA, kecuali PAI (dihilangkan total)
           const mapelUmumPinjaman = kAsli.mapel
             .filter(m => {
               const kd = String(m.kode || "").toLowerCase();
@@ -2609,16 +2657,18 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             })
             .map(m => ({ ...m }));
 
+          // Susun mapel agama khusus kelas tersebut sesuai Kurikulum Kemenag 2026/2027
+          const mapelAgamaKelasIni = urutanMapelAgama
+            .filter(ma => Array.isArray(silabusKelas[ma.kode]))
+            .map(ma => ({
+              kode: ma.kode,
+              nama: ma.nama,
+              bab: [...silabusKelas[ma.kode]]
+            }));
+
           kelasBaru[no] = {
             label: `Kelas ${no} ${singkatan}`,
-            mapel: [
-              ...mapelUmumPinjaman,
-              ...mapelAgamaMadrasah.map(ma => ({
-                kode: ma.kode,
-                nama: ma.nama,
-                bab: [...ma.bab]
-              }))
-            ]
+            mapel: [...mapelUmumPinjaman, ...mapelAgamaKelasIni]
           };
         });
 
@@ -6336,30 +6386,47 @@ window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
   });
 </script>
   <script>
-    // Pastikan tombol Kembali di bar bawah tengah SELALU aktif (termasuk saat di tab Nilai)
+    // Pastikan tombol Kembali di bar bawah tengah SELALU aktif di semua halaman (termasuk Nilai)
     (function () {
-      const btnKembali = document.getElementById("nav-btn-kembali");
-      if (!btnKembali) return;
-      btnKembali.style.pointerEvents = "auto";
-      btnKembali.style.opacity = "1";
-      btnKembali.disabled = false;
+      function paksaAktifKembali() {
+        const btnKembali = document.getElementById("nav-btn-kembali");
+        if (!btnKembali) return;
+        btnKembali.removeAttribute("disabled");
+        btnKembali.style.setProperty("pointer-events", "auto", "important");
+        btnKembali.style.setProperty("opacity", "1", "important");
+        btnKembali.style.setProperty("cursor", "pointer", "important");
+      }
 
-      btnKembali.addEventListener("click", function (e) {
+      paksaAktifKembali();
+      setInterval(paksaAktifKembali, 400);
+
+      document.addEventListener("click", function (e) {
+        const btnKembali = e.target.closest("#nav-btn-kembali");
+        if (!btnKembali) return;
         e.preventDefault();
         e.stopImmediatePropagation();
+
         const appEl = document.getElementById("app-content");
         const btnAtas = appEl ? appEl.querySelector(".btn-back") : null;
         if (btnAtas) {
           btnAtas.click();
           return;
         }
+
+        // Jika di halaman Nilai (tidak ada .btn-back dan bukan Beranda), klik tab Beranda
         const sedangDiBeranda = Boolean(appEl && appEl.querySelector(".ujn-pro-hero"));
-        if (!sedangDiBeranda && typeof bukaMenu === "function") {
-          bukaMenu("home");
+        if (!sedangDiBeranda) {
+          if (typeof window.bukaMenu === "function") {
+            window.bukaMenu("home");
+          } else {
+            const btnHome = document.querySelector(".nav-item[data-menu='home']");
+            if (btnHome) btnHome.click();
+          }
         }
       }, true);
     })();
   </script>
+
 
   <script data-goatcounter="https://ujinalar.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
