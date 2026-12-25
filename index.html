@@ -3957,7 +3957,7 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
       }
     }
 
-    function tampilkanRekapTerfilter() {
+       function tampilkanRekapTerfilter() {
       const data = JSON.parse(localStorage.getItem("rim_rekap") || "[]");
       const daftarKode = ["SEMUA", ...new Set(data.map(d => String(d.kode || "TANPA-KODE").trim()))];
       const daftarKelas = ["SEMUA", ...new Set(data.map(d => String(d.kelas || "-").trim()))];
@@ -3965,13 +3965,15 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
 
       app().innerHTML = `
         <div class="form-box">
-          <button class="btn-back" onclick="bukaMenu('saya')">⬅ Kembali</button>
+          <button class="btn-back" onclick="bukaMenu('home')">⬅ Kembali</button>
           <h3 style="font-size:1.05rem; margin-bottom:6px;">📊 Rekap Nilai Ujian Otomatis</h3>
           <p style="font-size:0.82rem; color:#64748b; margin-bottom:12px;">Semua nilai sesi ujian siswa/peserta otomatis direkap di sini.</p>
-          <label>🔑 Filter Kode Ujian</label>
-          <select id="rek-filter-kode" onchange="renderIsiRekapTerfilter()">${daftarKode.map(kd => `<option value="${esc(kd)}">${kd === "SEMUA" ? "Semua Kode Ujian" : "Kode: " + esc(kd)}</option>`).join("")}</select>
-          <label>Filter Tingkat / Program</label>
-          <select id="rek-filter-kelas" onchange="renderIsiRekapTerfilter()">${daftarKelas.map(k => `<option value="${esc(k)}">${k === "SEMUA" ? "Semua Tingkat / Program" : esc(k)}</option>`).join("")}</select>
+          <div style="display:none;">
+            <label>🔑 Filter Kode Ujian</label>
+            <select id="rek-filter-kode" onchange="renderIsiRekapTerfilter()">${daftarKode.map(kd => `<option value="${esc(kd)}">${kd === "SEMUA" ? "Semua Kode Ujian" : "Kode: " + esc(kd)}</option>`).join("")}</select>
+            <label>Filter Tingkat / Program</label>
+            <select id="rek-filter-kelas" onchange="renderIsiRekapTerfilter()">${daftarKelas.map(k => `<option value="${esc(k)}">${k === "SEMUA" ? "Semua Tingkat / Program" : esc(k)}</option>`).join("")}</select>
+          </div>
           <label>Filter Mapel / Subtes & Sesi</label>
           <select id="rek-filter-mapel" onchange="renderIsiRekapTerfilter()">${daftarMapel.map(m => `<option value="${esc(m)}">${m === "SEMUA" ? "Semua Mapel & Sesi" : esc(m)}</option>`).join("")}</select>
         </div>
