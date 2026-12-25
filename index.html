@@ -2352,28 +2352,29 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             <span class="ujn-sec-sub">Kurikulum Merdeka • 20 Sesi</span>
           </div>
 
-          <div class="ujn-jenjang-grid">
-            <div class="ujn-jenjang-card" data-cari="sd sekolah dasar kelas 1 2 3 4 5 6 ipas matematika" onclick="bukaMenu('sd')">
-              <img class="ujn-jenjang-foto" src="./siswa_sd.jpg" onerror="this.style.display='none'" alt="Siswa SD" />
-              <div class="ujn-jenjang-title">SD</div>
+                   <div class="ujn-jenjang-grid">
+            <div class="ujn-jenjang-card" data-cari="sd mi madrasah ibtidaiyah sekolah dasar kelas 1 2 3 4 5 6" onclick="pilihCabangJenjang('sd_mi')">
+              <img class="ujn-jenjang-foto" src="./siswa_sd.jpg" onerror="this.style.display='none'" alt="Siswa SD/MI" />
+              <div class="ujn-jenjang-title">SD / MI</div>
               <div class="ujn-jenjang-kelas">Kelas 1 - 6</div>
-              <button type="button" class="ujn-jenjang-btn">Mulai Belajar →</button>
+              <button type="button" class="ujn-jenjang-btn">Pilih Jalur →</button>
             </div>
 
-            <div class="ujn-jenjang-card" data-cari="smp sekolah menengah pertama kelas 7 8 9 ipa ips" onclick="bukaMenu('smp')">
-              <img class="ujn-jenjang-foto" src="./siswa_smp.jpg" onerror="this.style.display='none'" alt="Siswa SMP" />
-              <div class="ujn-jenjang-title">SMP</div>
+            <div class="ujn-jenjang-card" data-cari="smp mts madrasah tsanawiyah sekolah menengah pertama kelas 7 8 9" onclick="pilihCabangJenjang('smp_mts')">
+              <img class="ujn-jenjang-foto" src="./siswa_smp.jpg" onerror="this.style.display='none'" alt="Siswa SMP/MTs" />
+              <div class="ujn-jenjang-title">SMP / MTs</div>
               <div class="ujn-jenjang-kelas">Kelas 7 - 9</div>
-              <button type="button" class="ujn-jenjang-btn">Mulai Belajar →</button>
+              <button type="button" class="ujn-jenjang-btn">Pilih Jalur →</button>
             </div>
 
-            <div class="ujn-jenjang-card" data-cari="sma smk sekolah menengah atas kelas 10 11 12 ipa ips" onclick="bukaMenu('sma')">
-              <img class="ujn-jenjang-foto" src="./siswa_sma.jpg" onerror="this.style.display='none'" alt="Siswa SMA" />
-              <div class="ujn-jenjang-title">SMA</div>
+            <div class="ujn-jenjang-card" data-cari="sma ma smk madrasah aliyah sekolah menengah atas kelas 10 11 12" onclick="pilihCabangJenjang('sma_ma')">
+              <img class="ujn-jenjang-foto" src="./siswa_sma.jpg" onerror="this.style.display='none'" alt="Siswa SMA/MA" />
+              <div class="ujn-jenjang-title">SMA / MA</div>
               <div class="ujn-jenjang-kelas">Kelas 10 - 12</div>
-              <button type="button" class="ujn-jenjang-btn">Mulai Belajar →</button>
+              <button type="button" class="ujn-jenjang-btn">Pilih Jalur →</button>
             </div>
           </div>
+
 
           ${renderKartuProfilGamifikasi()}
           <div class="motivasi-animasi" style="padding:10px 12px;margin-bottom:8px;">
@@ -2528,15 +2529,175 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
     }
 
 
-          function pilihKelas(jenjang) {
+        // =========================================================================
+    // SISTEM 1 PINTU 2 CABANG (SEKOLAH UMUM VS MADRASAH KEMENAG)
+    // =========================================================================
+    function bangunKurikulumMadrasah() {
+      const petaMadrasah = [
+        { sumber: "sd", target: "mi", judul: "Madrasah Ibtidaiyah (MI)", singkatan: "MI" },
+        { sumber: "smp", target: "mts", judul: "Madrasah Tsanawiyah (MTs)", singkatan: "MTs" },
+        { sumber: "sma", target: "ma", judul: "Madrasah Aliyah (MA)", singkatan: "MA" }
+      ];
+
+      const mapelAgamaMadrasah = [
+        {
+          kode: "quran_hadis",
+          nama: "Al-Qur'an Hadis",
+          bab: [
+            "Bab 1: Ilmu Tajwid & Hukum Bacaan Al-Qur'an",
+            "Bab 2: Pemahaman Surah-Surah Pilihan",
+            "Bab 3: Hadis Tentang Keimanan & Ibadah",
+            "Bab 4: Hadis Tentang Akhlak Mulia & Sosial"
+          ]
+        },
+        {
+          kode: "fiqih",
+          nama: "Fiqih",
+          bab: [
+            "Bab 1: Thaharah & Tata Cara Bersuci",
+            "Bab 2: Ketentuan Shalat Fardhu & Sunnah",
+            "Bab 3: Zakat, Puasa & Ibadah Haji",
+            "Bab 4: Muamalah, Makanan Halal & Jinayah"
+          ]
+        },
+        {
+          kode: "akidah_akhlak",
+          nama: "Akidah Akhlak",
+          bab: [
+            "Bab 1: Rukun Iman & Asmaul Husna",
+            "Bab 2: Akhlak Terpuji (Mahmudah) kepada Allah & Sesama",
+            "Bab 3: Menghindari Akhlak Tercela (Mazmumah)",
+            "Bab 4: Keteladanan Nabi, Rasul & Sahabat"
+          ]
+        },
+        {
+          kode: "ski",
+          nama: "SKI (Sejarah Kebudayaan Islam)",
+          bab: [
+            "Bab 1: Sejarah Dakwah Nabi Muhammad SAW",
+            "Bab 2: Masa Khulafaur Rasyidin",
+            "Bab 3: Peradaban Dinasti Umayyah & Abbasiyah",
+            "Bab 4: Sejarah Perkembangan Islam di Nusantara"
+          ]
+        },
+        {
+          kode: "bahasa_arab",
+          nama: "Bahasa Arab",
+          bab: [
+            "Bab 1: At-Ta'aruf & Al-Usrah (Perkenalan & Keluarga)",
+            "Bab 2: Al-Madrasah & Al-Adawat (Sekolah & Peralatan)",
+            "Bab 3: Al-Hiwayah & Al-A'mal al-Yaumiyah (Hobi & Aktivitas)",
+            "Bab 4: Qawa'id Asasiyah (Tata Bahasa Arab Dasar-Lanjut)"
+          ]
+        }
+      ];
+
+      petaMadrasah.forEach(({ sumber, target, judul, singkatan }) => {
+        if (!kurikulumSekolah[sumber] || kurikulumSekolah[target]) return;
+        const kelasBaru = {};
+
+        Object.keys(kurikulumSekolah[sumber].kelas).forEach(no => {
+          const kAsli = kurikulumSekolah[sumber].kelas[no];
+          const mapelUmumPinjaman = kAsli.mapel
+            .filter(m => {
+              const kd = String(m.kode || "").toLowerCase();
+              const nm = String(m.nama || "").toLowerCase();
+              return kd !== "pai" && !nm.includes("pendidikan agama") && !nm.includes("pai");
+            })
+            .map(m => ({ ...m }));
+
+          kelasBaru[no] = {
+            label: `Kelas ${no} ${singkatan}`,
+            mapel: [
+              ...mapelUmumPinjaman,
+              ...mapelAgamaMadrasah.map(ma => ({
+                kode: ma.kode,
+                nama: ma.nama,
+                bab: [...ma.bab]
+              }))
+            ]
+          };
+        });
+
+        kurikulumSekolah[target] = {
+          judul: judul,
+          isMadrasah: true,
+          kelas: kelasBaru
+        };
+      });
+    }
+
+    function pilihCabangJenjang(pintu) {
+      bangunKurikulumMadrasah();
+      const konfigurasiPintu = {
+        sd_mi: {
+          judul: "Jenjang SD / MI (Kelas 1–6)",
+          sub: "Pilih satuan pendidikan umum atau madrasah di bawah naungan Kemenag",
+          umum: { kode: "sd", nama: "SD (Sekolah Dasar)", ikon: "🏫", ket: "Kurikulum Kemendikdasmen • Mapel Umum + PAI" },
+          madrasah: { kode: "mi", nama: "MI (Madrasah Ibtidaiyah)", ikon: "🕌", ket: "Madrasah - Kemenag • Mapel Umum + 5 Mapel Agama" }
+        },
+        smp_mts: {
+          judul: "Jenjang SMP / MTs (Kelas 7–9)",
+          sub: "Pilih satuan pendidikan umum atau madrasah di bawah naungan Kemenag",
+          umum: { kode: "smp", nama: "SMP (Sekolah Menengah Pertama)", ikon: "🏫", ket: "Kurikulum Kemendikdasmen • Mapel Umum + PAI" },
+          madrasah: { kode: "mts", nama: "MTs (Madrasah Tsanawiyah)", ikon: "🕌", ket: "Madrasah - Kemenag • Mapel Umum + 5 Mapel Agama" }
+        },
+        sma_ma: {
+          judul: "Jenjang SMA / MA (Kelas 10–12)",
+          sub: "Pilih satuan pendidikan umum atau madrasah di bawah naungan Kemenag",
+          umum: { kode: "sma", nama: "SMA (Sekolah Menengah Atas)", ikon: "🏫", ket: "Kurikulum Kemendikdasmen • Mapel Umum + PAI" },
+          madrasah: { kode: "ma", nama: "MA (Madrasah Aliyah)", ikon: "🕌", ket: "Madrasah - Kemenag • Mapel Umum + 5 Mapel Agama" }
+        }
+      };
+
+      const cfg = konfigurasiPintu[pintu];
+      if (!cfg) return;
+      title().innerText = cfg.judul;
+
+      app().innerHTML = `
+        <div class="form-box">
+          <button class="btn-back" onclick="bukaMenu('home')">⬅ Kembali ke Beranda</button>
+          <h3 style="font-size:1.08rem;color:#0f294a;margin-top:6px;">${cfg.judul}</h3>
+          <p style="font-size:0.84rem;color:#64748b;">${cfg.sub}</p>
+        </div>
+
+        <div style="display:grid;gap:12px;margin-top:10px;">
+          <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-left:5px solid #0f294a;" onclick="pilihKelas('${cfg.umum.kode}')">
+            <div style="display:flex;justify-content:space-between;width:100%;align-items:center;">
+              <span style="font-weight:800;font-size:1rem;color:#0f294a;">${cfg.umum.ikon} ${cfg.umum.nama}</span>
+              <span style="font-weight:800;color:#0f294a;">➔</span>
+            </div>
+            <span style="font-size:0.8rem;color:#475569;">${cfg.umum.ket}</span>
+          </div>
+
+          <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-left:5px solid #f5b700;background:#fffbeb;" onclick="pilihKelas('${cfg.madrasah.kode}')">
+            <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-weight:800;font-size:1rem;color:#0f294a;">${cfg.madrasah.ikon} ${cfg.madrasah.nama}</span>
+              <span style="background:#0f294a;color:#f5b700;font-size:0.7rem;font-weight:800;padding:3px 9px;border-radius:99px;">Madrasah - Kemenag</span>
+            </div>
+            <span style="font-size:0.8rem;color:#475569;">${cfg.madrasah.ket}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function pilihKelas(jenjang) {
+      bangunKurikulumMadrasah();
       const d = kurikulumSekolah[jenjang];
       title().innerText = d.judul;
       sesi.tipe = "sekolah";
       sesi.jenjang = jenjang;
       const daftarNomorKelas = Object.keys(d.kelas);
 
+      const petaKembali = { sd: "sd_mi", mi: "sd_mi", smp: "smp_mts", mts: "smp_mts", sma: "sma_ma", ma: "sma_ma" };
+      const badgeKemenag = d.isMadrasah
+        ? `<span style="display:inline-block;background:#0f294a;color:#f5b700;font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:6px;">🕌 Madrasah - Kemenag</span>`
+        : "";
+
       app().innerHTML = `
         <div class="form-box">
+          <button class="btn-back" onclick="pilihCabangJenjang('${petaKembali[jenjang] || "sd_mi"}')">⬅ Kembali ke Pilihan Jalur</button>
+          <div style="margin-top:6px;">${badgeKemenag}</div>
           <h3 style="font-size:1.05rem;">Pilih Tingkat Kelas</h3>
           <p style="font-size:0.84rem; color:#64748b;">${d.judul} • Kurikulum 2026/2027</p>
         </div>
@@ -2552,25 +2713,41 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
     }
 
     function pilihMapel(jenjang, nomorKelas) {
-      const dKelas = kurikulumSekolah[jenjang].kelas[nomorKelas];
+      bangunKurikulumMadrasah();
+      const dJenjang = kurikulumSekolah[jenjang];
+      const dKelas = dJenjang.kelas[nomorKelas];
       sesi.jenjang = jenjang;
       sesi.nomorKelas = nomorKelas;
       sesi.labelKelas = dKelas.label;
       title().innerText = `${dKelas.label} • Pilih Mapel`;
 
+      const kodeKhususMadrasah = new Set(["quran_hadis", "fiqih", "akidah_akhlak", "ski", "bahasa_arab"]);
+      const badgeKemenag = dJenjang.isMadrasah
+        ? `<span style="display:inline-block;background:#0f294a;color:#f5b700;font-size:0.72rem;font-weight:800;padding:3px 10px;border-radius:99px;margin-bottom:6px;">🕌 Madrasah - Kemenag</span>`
+        : "";
+
       app().innerHTML = `
         <div class="form-box">
           <button class="btn-back" onclick="pilihKelas('${jenjang}')">⬅ Kembali ke Daftar Kelas</button>
+          <div style="margin-top:6px;">${badgeKemenag}</div>
           <h3 style="font-size:1.05rem;">Mata Pelajaran (${dKelas.label})</h3>
           <p style="font-size:0.84rem; color:#64748b;">Kurikulum 2026/2027 • Pilih mapel untuk melihat Bab Materi</p>
         </div>
         <div class="list-menu">` +
-        dKelas.mapel.map(m => `
-          <div class="list-item" onclick="pilihBab('${m.kode}')">
-            <span>📖 ${esc(m.nama)}</span>
-            <span>➔</span>
-          </div>`).join("") + `</div>`;
+        dKelas.mapel.map(m => {
+          const isAgamaMadrasah = dJenjang.isMadrasah && kodeKhususMadrasah.has(m.kode);
+          const ikon = isAgamaMadrasah ? "🕌" : "📖";
+          const labelKhusus = isAgamaMadrasah
+            ? `<small style="background:#fef3c7;color:#92400e;font-size:0.68rem;font-weight:700;padding:2px 7px;border-radius:6px;margin-left:6px;">Kemenag</small>`
+            : "";
+          return `
+            <div class="list-item" onclick="pilihBab('${m.kode}')">
+              <span>${ikon} ${esc(m.nama)} ${labelKhusus}</span>
+              <span>➔</span>
+            </div>`;
+        }).join("") + `</div>`;
     }
+
 
       function pilihBab(kodeMapel) {
       hentikanTimerUAS();
