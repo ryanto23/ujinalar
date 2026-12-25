@@ -2282,16 +2282,18 @@
         }, 700);
       }, 9000);
     }
-    window.tombolKembaliBawah = function () {
-      if (document.body.classList.contains("di-beranda")) return;
+       window.tombolKembaliBawah = function () {
       const appEl = document.getElementById("app-content");
       const btnAtas = appEl ? appEl.querySelector(".btn-back") : null;
       if (btnAtas) {
         btnAtas.click();
-      } else {
+        return;
+      }
+      if (!document.body.classList.contains("di-beranda")) {
         bukaMenu("home");
       }
     };
+
 
 
       function bukaMenu(menu) {
@@ -2627,8 +2629,10 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
       });
     }
 
-    function pilihCabangJenjang(pintu) {
+       function pilihCabangJenjang(pintu) {
+      document.body.classList.remove("di-beranda");
       bangunKurikulumMadrasah();
+
       const konfigurasiPintu = {
         sd_mi: {
           judul: "Jenjang SD / MI (Kelas 1–6)",
@@ -4607,7 +4611,7 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
         // Pastikan HANYA muncul di halaman Daftar Bab SD/SMP/SMA (ada tombol Bab 1 & UAS 2)
         var teksLayar = document.body.innerText || "";
         if (teksLayar.indexOf("Bab 1") === -1 || teksLayar.indexOf("UAS 2") === -1) return;
-        if (typeof sesi === "undefined" || !["sd", "smp", "sma"].includes(sesi.jenjang)) return;
+               if (typeof sesi === "undefined" || !["sd", "smp", "sma", "mi", "mts", "ma"].includes(sesi.jenjang)) return;
 
         var btns = document.querySelectorAll("button, .list-item");
         var target = null;
