@@ -2689,19 +2689,19 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
           judul: "Jenjang SD / MI (Kelas 1–6)",
           sub: "Pilih satuan pendidikan umum atau madrasah di bawah naungan Kemenag",
           umum: { kode: "sd", nama: "SD (Sekolah Dasar)", ikon: "🏫", ket: "Kurikulum Kemendikdasmen" },
-          madrasah: { kode: "mi", nama: "MI (Madrasah Ibtidaiyah)", ikon: "🕌", ket: " " }
+          madrasah: { kode: "mi", nama: "MI (Madrasah Ibtidaiyah)", ikon: "🕌", ket: "Madrasah-Kemenag" }
         },
         smp_mts: {
           judul: "Jenjang SMP / MTs (Kelas 7–9)",
           sub: "Pilih satuan pendidikan umum atau madrasah di bawah naungan Kemenag",
           umum: { kode: "smp", nama: "SMP (Sekolah Menengah Pertama)", ikon: "🏫", ket: "Kurikulum Kemendikdasmen" },
-          madrasah: { kode: "mts", nama: "MTs (Madrasah Tsanawiyah)", ikon: "🕌", ket: " " }
+          madrasah: { kode: "mts", nama: "MTs (Madrasah Tsanawiyah)", ikon: "🕌", ket: "Madrasah-Kemenag" }
         },
         sma_ma: {
           judul: "Jenjang SMA / MA (Kelas 10–12)",
           sub: "Pilih satuan pendidikan umum atau madrasah di bawah naungan Kemenag",
           umum: { kode: "sma", nama: "SMA (Sekolah Menengah Atas)", ikon: "🏫", ket: "Kurikulum Kemendikdasmen" },
-          madrasah: { kode: "ma", nama: "MA (Madrasah Aliyah)", ikon: "🕌", ket: " " }
+          madrasah: { kode: "ma", nama: "MA (Madrasah Aliyah)", ikon: "🕌", ket: "Madrasah-Kemeag" }
         }
       };
 
@@ -2728,7 +2728,7 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
           <div class="list-item" style="flex-direction:column;align-items:flex-start;gap:6px;padding:16px;border-left:5px solid #f5b700;background:#fffbeb;" onclick="pilihKelas('${cfg.madrasah.kode}')">
             <div style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:8px;flex-wrap:wrap;">
               <span style="font-weight:800;font-size:1rem;color:#0f294a;">${cfg.madrasah.ikon} ${cfg.madrasah.nama}</span>
-              <span style="background:#0f294a;color:#f5b700;font-size:0.7rem;font-weight:800;padding:3px 9px;border-radius:99px;">Madrasah - Kemenag</span>
+              <span style="background:#0f294a;color:#f5b700;font-size:0.7rem;font-weight:800;padding:3px 9px;border-radius:99px;">Madrasah - Ke</span>
             </div>
             <span style="font-size:0.8rem;color:#475569;">${cfg.madrasah.ket}</span>
           </div>
