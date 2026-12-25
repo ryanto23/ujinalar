@@ -2282,18 +2282,19 @@
         }, 700);
       }, 9000);
     }
-       window.tombolKembaliBawah = function () {
+          window.tombolKembaliBawah = function () {
       const appEl = document.getElementById("app-content");
       const btnAtas = appEl ? appEl.querySelector(".btn-back") : null;
       if (btnAtas) {
         btnAtas.click();
         return;
       }
-      if (!document.body.classList.contains("di-beranda")) {
+      // Jika sedang di halaman Nilai atau halaman lain di luar Beranda, langsung pulang ke Beranda
+      const sedangDiBeranda = Boolean(appEl && appEl.querySelector(".ujn-pro-hero"));
+      if (!sedangDiBeranda) {
         bukaMenu("home");
       }
     };
-
 
 
       function bukaMenu(menu) {
