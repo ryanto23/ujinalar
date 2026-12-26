@@ -2855,17 +2855,14 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
           <p style="font-size:0.84rem; color:#64748b;">${sesi.labelKelas} • ${esc(sesi.namaMapel)}<br><b>${esc(namaBab)}</b></p>
         </div>
         <div class="list-menu">` +
-        daftarSesiSekolah.map(s => {
-          const namaFile = buatNamaFileSoalSekolah(sesi.nomorKelas, sesi.kodeMapel, nomorBab, s.nomor);
+               daftarSesiSekolah.map(s => {
           return `
             <div class="list-item" onclick="siapkanSesiSekolah(${s.nomor}, '${s.nama}')">
-              <div>
-                <b>📝 ${s.nama}</b><br>
-                <small style="color:#64748b; font-weight:400;">${s.ket} • File: <code>soal/${namaFile}</code></small>
-              </div>
+              <span>📝 ${s.nama}</span>
               <span>➔</span>
             </div>`;
         }).join("") + `</div>`;
+
     }
 
     async function siapkanSesiSekolah(nomorSesi, namaSesi) {
