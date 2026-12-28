@@ -2605,20 +2605,30 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
       }
     }
 
-    // Pengawal Tombol Kembali Bawah Layar Khusus Submenu Beasiswa (TBS & SAT -> Pilih Jalur Beasiswa)
-    document.addEventListener("click", function (e) {
-      const tombolBawah = e.target && e.target.closest(".nav-item, button, a");
-      if (!tombolBawah) return;
-      const teks = (tombolBawah.innerText || "").trim();
-      if (teks === "Kembali" && window._sedangDiCabangBeasiswa) {
-        const judulSekarang = (title() && title().innerText) || "";
-        if (/Beasiswa\s*•\s*(TBS|SAT)/i.test(judulSekarang)) {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-          window.bukaMenuBeasiswa();
+       // Pengawal Tombol Kembali Bawah Layar Khusus Submenu Beasiswa (TBS & SAT -> Pilih Jalur Beasiswa)
+    setInterval(function () {
+      const judulSekarang = (title() && title().innerText) || "";
+      const diSubBeasiswa = /Beasiswa\s*•\s*(TBS|SAT)/i.test(judulSekarang);
+      document.querySelectorAll(".bottom-nav .nav-item, nav button, nav a, footer button").forEach(function (btn) {
+        if (/kembali/i.test(btn.innerText || "")) {
+          if (diSubBeasiswa && !btn.dataset.beasiswaHook) {
+            btn.dataset.beasiswaHook = "1";
+            btn.dataset.origOnclick = btn.getAttribute("onclick") || "";
+            btn.removeAttribute("onclick");
+            btn.onclick = function (e) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              window.bukaMenuBeasiswa();
+            };
+          } else if (!diSubBeasiswa && btn.dataset.beasiswaHook) {
+            delete btn.dataset.beasiswaHook;
+            btn.onclick = null;
+            if (btn.dataset.origOnclick) btn.setAttribute("onclick", btn.dataset.origOnclick);
+          }
         }
-      }
-    }, true);
+      });
+    }, 250);
+
 
 
            // =========================================================================
