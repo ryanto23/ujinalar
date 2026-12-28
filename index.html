@@ -2541,34 +2541,33 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             el.style.display = cocok ? "" : "none";
           });
         };
-                            window.bukaMenuBeasiswa = function () {
+                        window.bukaMenuBeasiswa = function () {
           document.body.classList.remove("di-beranda");
           window._jejakBeasiswa = "utama"; // Tingkat 1: Pilih TBS atau SAT
           title().innerText = "BEASISWA 🎓";
           app().innerHTML = `
-            <div class="form-box" style="text-align:left;">
-              <div style="text-align:left;margin-bottom:14px;">
-                <h2 style="font-size:1.1rem;font-weight:900;color:#1e1b4b;margin:0 0 4px;text-align:left;">Pilih Jalur Seleksi Beasiswa</h2>
-                <p style="font-size:0.8rem;color:#64748b;margin:0;text-align:left;line-height:1.4;">Latihan soal acak 20 sesi per sub-tes lengkap dengan pembahasan</p>
+            <div class="form-box">
+              <h3 style="font-size:1.05rem;">Pilih Jalur Seleksi Beasiswa</h3>
+              <p style="font-size:0.84rem; color:#64748b;">Latihan soal acak 20 sesi per sub-tes lengkap dengan pembahasan</p>
+            </div>
+            <div class="list-menu">
+              <div class="list-item" onclick="window.bukaCabangBeasiswa('tbs')">
+                <div>
+                  <b>1. TBS 🧠 (Tes Bakat Skolastik)</b><br>
+                  <small style="color:#64748b; font-weight:400;">Verbal, Kuantitatif, Logika &amp; Figural</small>
+                </div>
+                <span>➔</span>
               </div>
-              <div class="list-menu">
-                <button type="button" class="list-item" onclick="window.bukaCabangBeasiswa('tbs')">
-                  <div style="text-align:left;">
-                    <div style="font-weight:700;font-size:0.93rem;">1. TBS 🧠 (Tes Bakat Skolastik)</div>
-                    <div style="font-size:0.76rem;color:#64748b;font-weight:400;margin-top:2px;">Verbal, Kuantitatif, Logika &amp; Figural</div>
-                  </div>
-                  <span>→</span>
-                </button>
-                <button type="button" class="list-item" onclick="window.bukaCabangBeasiswa('sat')">
-                  <div style="text-align:left;">
-                    <div style="font-weight:700;font-size:0.93rem;">2. SAT 🌍 (Scholastic Assessment Test)</div>
-                    <div style="font-size:0.76rem;color:#64748b;font-weight:400;margin-top:2px;">Reading, Writing &amp; Math</div>
-                  </div>
-                  <span>→</span>
-                </button>
+              <div class="list-item" onclick="window.bukaCabangBeasiswa('sat')">
+                <div>
+                  <b>2. SAT 🌍 (Scholastic Assessment Test)</b><br>
+                  <small style="color:#64748b; font-weight:400;">Reading, Writing &amp; Math</small>
+                </div>
+                <span>➔</span>
               </div>
             </div>`;
         };
+
 
         window.bukaCabangBeasiswa = function (jenis) {
           bukaMenu(jenis);
