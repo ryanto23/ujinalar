@@ -2541,14 +2541,14 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             el.style.display = cocok ? "" : "none";
           });
         };
-                          window.bukaMenuBeasiswa = function () {
+                        window.bukaMenuBeasiswa = function () {
           document.body.classList.remove("di-beranda");
+          window._sedangDiCabangBeasiswa = false;
           title().innerText = "BEASISWA 🎓";
           app().innerHTML = `
             <div class="form-box" style="text-align:left;">
-              <button class="btn-back" style="display:inline-block;margin-bottom:12px;" onclick="bukaMenu('home')">⬅ Kembali ke Beranda</button>
               <div style="text-align:left;margin-bottom:14px;">
-                <h2 style="font-size:1.1rem;font-weight:900;color:#1e1b4b;margin:4px 0;text-align:left;">Pilih Jalur Seleksi Beasiswa</h2>
+                <h2 style="font-size:1.1rem;font-weight:900;color:#1e1b4b;margin:0 0 4px;text-align:left;">Pilih Jalur Seleksi Beasiswa</h2>
                 <p style="font-size:0.8rem;color:#64748b;margin:0;text-align:left;line-height:1.4;">Latihan soal acak 20 sesi per sub-tes lengkap dengan pembahasan</p>
               </div>
               <div class="list-menu">
@@ -2557,14 +2557,14 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
                     <div style="font-weight:800;font-size:0.95rem;color:#1e1b4b;margin-bottom:3px;">1. TBS 🧠 (Tes Bakat Skolastik)</div>
                     <div style="font-size:0.78rem;color:#64748b;line-height:1.35;font-weight:500;">Verbal, Kuantitatif, Logika &amp; Figural</div>
                   </div>
-                  <span style="font-size:1rem;font-weight:900;color:#4f46e5;flex-shrink:0;">→</span>
+                  <span style="font-weight:800;color:#0f172a;font-size:1rem;flex-shrink:0;">→</span>
                 </button>
                 <button type="button" class="list-item" onclick="window.bukaCabangBeasiswa('sat')" style="display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:12px 14px;gap:10px;">
                   <div>
                     <div style="font-weight:800;font-size:0.95rem;color:#1e1b4b;margin-bottom:3px;">2. SAT 🌍 (Scholastic Assessment Test)</div>
                     <div style="font-size:0.78rem;color:#64748b;line-height:1.35;font-weight:500;">Reading, Writing &amp; Math</div>
                   </div>
-                  <span style="font-size:1rem;font-weight:900;color:#4f46e5;flex-shrink:0;">→</span>
+                  <span style="font-weight:800;color:#0f172a;font-size:1rem;flex-shrink:0;">→</span>
                 </button>
               </div>
             </div>`;
@@ -2572,17 +2572,8 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
 
         window.bukaCabangBeasiswa = function (jenis) {
           bukaMenu(jenis);
-          // Ubah tombol kembali di dalam TBS & SAT agar kembali ke Pilih Jalur Beasiswa (bukan ke Beranda)
-          setTimeout(function () {
-            const btnKembali = app().querySelector(".btn-back");
-            if (btnKembali) {
-              btnKembali.textContent = "⬅ Kembali ke Jalur Beasiswa";
-              btnKembali.setAttribute("onclick", "window.bukaMenuBeasiswa()");
-              btnKembali.onclick = function () { window.bukaMenuBeasiswa(); };
-            }
-          }, 20);
+          window._sedangDiCabangBeasiswa = true;
         };
-
 
         window.bukaTesKhususAman = function (kode, judul) {
           if (typeof dataTesKhusus !== "undefined" && dataTesKhusus[kode]) {
@@ -2602,14 +2593,32 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
 
         jalankanAnimasiMotivasi();
       } else if (kurikulumSekolah[menu]) {
+        window._sedangDiCabangBeasiswa = false;
         pilihKelas(menu);
       } else if (dataTesKhusus[menu]) {
+        if (menu !== "tbs" && menu !== "sat") window._sedangDiCabangBeasiswa = false;
         pilihKategoriTesKhusus(menu);
       } else if (menu === "saya") {
+        window._sedangDiCabangBeasiswa = false;
         title().innerText = "Rekap Nilai Peserta";
         tampilkanRekapTerfilter();
       }
     }
+
+    // Pengawal Tombol Kembali Bawah Layar Khusus Submenu Beasiswa (TBS & SAT -> Pilih Jalur Beasiswa)
+    document.addEventListener("click", function (e) {
+      const tombolBawah = e.target && e.target.closest(".nav-item, button, a");
+      if (!tombolBawah) return;
+      const teks = (tombolBawah.innerText || "").trim();
+      if (teks === "Kembali" && window._sedangDiCabangBeasiswa) {
+        const judulSekarang = (title() && title().innerText) || "";
+        if (/Beasiswa\s*•\s*(TBS|SAT)/i.test(judulSekarang)) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          window.bukaMenuBeasiswa();
+        }
+      }
+    }, true);
 
 
            // =========================================================================
