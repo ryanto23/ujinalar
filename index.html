@@ -2541,9 +2541,9 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             el.style.display = cocok ? "" : "none";
           });
         };
-                        window.bukaMenuBeasiswa = function () {
+                           window.bukaMenuBeasiswa = function () {
           document.body.classList.remove("di-beranda");
-          window._sedangDiCabangBeasiswa = false;
+          window._jejakBeasiswa = "utama"; // Tingkat 1: Pilih TBS atau SAT
           title().innerText = "BEASISWA 🎓";
           app().innerHTML = `
             <div class="form-box" style="text-align:left;">
@@ -2572,7 +2572,8 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
 
         window.bukaCabangBeasiswa = function (jenis) {
           bukaMenu(jenis);
-          window._sedangDiCabangBeasiswa = true;
+          window._cabangBeasiswaAktif = jenis; // 'tbs' atau 'sat'
+          window._jejakBeasiswa = "cabang"; // Tingkat 2: Daftar sub-tes (Verbal, Kuantitatif, dll.)
         };
 
         window.bukaTesKhususAman = function (kode, judul) {
@@ -2593,43 +2594,59 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
 
         jalankanAnimasiMotivasi();
       } else if (kurikulumSekolah[menu]) {
-        window._sedangDiCabangBeasiswa = false;
+        window._jejakBeasiswa = "";
         pilihKelas(menu);
       } else if (dataTesKhusus[menu]) {
-        if (menu !== "tbs" && menu !== "sat") window._sedangDiCabangBeasiswa = false;
+        if (menu !== "tbs" && menu !== "sat") window._jejakBeasiswa = "";
         pilihKategoriTesKhusus(menu);
       } else if (menu === "saya") {
-        window._sedangDiCabangBeasiswa = false;
+        window._jejakBeasiswa = "";
         title().innerText = "Rekap Nilai Peserta";
         tampilkanRekapTerfilter();
       }
     }
 
-       // Pengawal Tombol Kembali Bawah Layar Khusus Submenu Beasiswa (TBS & SAT -> Pilih Jalur Beasiswa)
-    setInterval(function () {
-      const judulSekarang = (title() && title().innerText) || "";
-      const diSubBeasiswa = /Beasiswa\s*•\s*(TBS|SAT)/i.test(judulSekarang);
-      document.querySelectorAll(".bottom-nav .nav-item, nav button, nav a, footer button").forEach(function (btn) {
-        if (/kembali/i.test(btn.innerText || "")) {
-          if (diSubBeasiswa && !btn.dataset.beasiswaHook) {
-            btn.dataset.beasiswaHook = "1";
-            btn.dataset.origOnclick = btn.getAttribute("onclick") || "";
-            btn.removeAttribute("onclick");
-            btn.onclick = function (e) {
-              e.preventDefault();
-              e.stopImmediatePropagation();
-              window.bukaMenuBeasiswa();
-            };
-          } else if (!diSubBeasiswa && btn.dataset.beasiswaHook) {
-            delete btn.dataset.beasiswaHook;
-            btn.onclick = null;
-            if (btn.dataset.origOnclick) btn.setAttribute("onclick", btn.dataset.origOnclick);
+    // Pengawal Langkah Mundur Berurutan Khusus Menu Beasiswa (20 Sesi -> Sub-tes -> TBS/SAT -> Beranda)
+    (function () {
+      let klikTombolBeranda = false;
+      document.addEventListener("pointerdown", function (e) {
+        const el = e.target && e.target.closest("button, a, .nav-item");
+        if (!el) return;
+        const txt = (el.innerText || "").trim();
+        // Tandai jika yang diklik memang tombol "Beranda" (bukan tombol "Kembali")
+        klikTombolBeranda = /beranda/i.test(txt) && !/kembali/i.test(txt);
+      }, true);
+
+      // Pantau perubahan isi layar: jika sub-tes TBS/SAT diklik dan membuka daftar 20 Sesi, naikkan jejak ke "sesi"
+      const obsBeasiswa = new MutationObserver(function () {
+        if (window._jejakBeasiswa === "cabang" && app()) {
+          const isi = app().innerText || "";
+          if (/\bSesi\s+1\b/i.test(isi) && /\bSesi\s+20\b/i.test(isi)) {
+            window._jejakBeasiswa = "sesi"; // Tingkat 3: Daftar 20 Sesi sub-tes
           }
         }
       });
-    }, 250);
+      setTimeout(function () {
+        if (app()) obsBeasiswa.observe(app(), { childList: true, subtree: true });
+      }, 300);
 
-
+      // Bungkus fungsi bukaMenu agar saat "Kembali" memanggil bukaMenu('home'), mundur 1 tingkat dulu!
+      const bukaMenuAsli = window.bukaMenu || bukaMenu;
+      window.bukaMenu = bukaMenu = function (menu) {
+        if (menu === "home" && !klikTombolBeranda && window._jejakBeasiswa) {
+          if (window._jejakBeasiswa === "sesi" && window._cabangBeasiswaAktif) {
+            window.bukaCabangBeasiswa(window._cabangBeasiswaAktif); // Mundur dari 20 Sesi -> Sub-tes TBS/SAT
+            return;
+          }
+          if (window._jejakBeasiswa === "cabang") {
+            window.bukaMenuBeasiswa(); // Mundur dari Sub-tes TBS/SAT -> Pilihan TBS & SAT
+            return;
+          }
+        }
+        if (menu === "home") window._jejakBeasiswa = "";
+        return bukaMenuAsli.apply(this, arguments);
+      };
+    })();
 
            // =========================================================================
     // SISTEM 1 PINTU 2 CABANG (KURIKULUM KEMENAG 2026/2027 PER KELAS 1 - 12)
