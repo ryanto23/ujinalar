@@ -2539,28 +2539,29 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
             el.style.display = cocok ? "" : "none";
           });
         };
-        window.bukaMenuBeasiswa = function () {
+               window.bukaMenuBeasiswa = function () {
           title().innerText = "BEASISWA 🎓";
           app().innerHTML = `
-            <div class="form-box">
-              <button class="btn-back" style="display:block;margin-bottom:12px;" onclick="bukaMenu('home')">⬅ Kembali ke Beranda</button>
-              <div style="text-align:center;margin-bottom:14px;">
+            <div class="form-box" style="text-align:left;">
+              <button class="btn-back" style="display:inline-block;margin-bottom:12px;" onclick="bukaMenu('home')">⬅ Kembali ke Beranda</button>
+              <div style="text-align:left;margin-bottom:14px;">
                
-                <h2 style="font-size:1.1rem;font-weight:900;color:#1e1b4b;margin:8px 0 4px;">Pilih Jalur Seleksi Beasiswa</h2>
-                <p style="font-size:0.8rem;color:#64748b;">Latihan soal acak 20 sesi per sub-tes lengkap dengan pembahasan</p>
+                <h2 style="font-size:1.1rem;font-weight:900;color:#1e1b4b;margin:8px 0 4px;text-align:left;">Pilih Jalur Seleksi Beasiswa</h2>
+                <p style="font-size:0.8rem;color:#64748b;margin:0;text-align:left;line-height:1.4;">Latihan soal acak 20 sesi per sub-tes lengkap dengan pembahasan</p>
               </div>
               <div class="list-menu">
-                <button type="button" class="list-item" onclick="bukaMenu('tbs')" style="text-align:left;padding:12px 14px;">
+                <button type="button" class="list-item" onclick="bukaMenu('tbs')" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:100%;text-align:left;padding:12px 14px;gap:4px;">
                   <div style="font-weight:800;font-size:0.95rem;color:#1e1b4b;">1. TBS 🧠 (Tes Bakat Skolastik)</div>
-                  <div style="font-size:0.78rem;color:#64748b;margin-top:3px;">Verbal, Kuantitatif, Logika &amp; Figural</div>
+                  <div style="font-size:0.78rem;color:#64748b;line-height:1.35;font-weight:500;">Verbal, Kuantitatif, Logika &amp; Figural</div>
                 </button>
-                <button type="button" class="list-item" onclick="bukaMenu('sat')" style="text-align:left;padding:12px 14px;">
+                <button type="button" class="list-item" onclick="bukaMenu('sat')" style="display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;width:100%;text-align:left;padding:12px 14px;gap:4px;">
                   <div style="font-weight:800;font-size:0.95rem;color:#1e1b4b;">2. SAT 🌍 (Scholastic Assessment Test)</div>
-                  <div style="font-size:0.78rem;color:#64748b;margin-top:3px;">Reading, Writing &amp; Math</div>
+                  <div style="font-size:0.78rem;color:#64748b;line-height:1.35;font-weight:500;">Reading, Writing &amp; Math</div>
                 </button>
               </div>
             </div>`;
         };
+
 
         window.bukaTesKhususAman = function (kode, judul) {
           if (typeof dataTesKhusus !== "undefined" && dataTesKhusus[kode]) {
