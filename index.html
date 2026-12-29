@@ -4240,40 +4240,76 @@ const labelStatusKartu = stPro.aktif ? "Terbuka Penuh" : (isMingguCerdas ? "Grat
     return hasil;
   }
 
+  // Pengawal pengacak soal yang menjaga soal berkelanjutan (properti grup yang sama) tetap menyatu berurutan
+  window.acakSoalAman = function (daftarSoal) {
+    if (!Array.isArray(daftarSoal) || daftarSoal.length <= 1) return [...(daftarSoal || [])];
+    const blok = [];
+    let i = 0;
+    while (i < daftarSoal.length) {
+      const item = daftarSoal[i];
+      if (item && item.grup) {
+        const kelompok = [item];
+        let j = i + 1;
+        while (j < daftarSoal.length && daftarSoal[j] && daftarSoal[j].grup === item.grup) {
+          kelompok.push(daftarSoal[j]);
+          j++;
+        }
+        blok.push(kelompok);
+        i = j;
+      } else {
+        blok.push([item]);
+        i++;
+      }
+    }
+    for (let k = blok.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [blok[k], blok[r]] = [blok[r], blok[k]];
+    }
+    return blok.flat();
+  };
 
   /**
    * 3. PENGACAK SOAL & OPSI JAWABAN (A, B, C, D) OTOMATIS
-   * Mengacak urutan soal sekaligus mengacak posisi opsi A-D sambil memperbarui kunci (b)
+   * Mengacak urutan soal sekaligus mengacak posisi opsi A-D (termasuk gambar SVG/IMG) sambil memperbarui kunci (b)
    */
   function siapkanSoalAcak(daftarSoalAsli, acakUrutanSoal = true, acakPosisiOpsi = true) {
-    // Kloning & acak urutan soal
     const soalTerproses = (acakUrutanSoal ? acakArray(daftarSoalAsli) : [...daftarSoalAsli]).map((item) => {
       if (!acakPosisiOpsi) {
-        return { ...item, p: [...item.p] };
+        return {
+          ...item,
+          p: [...item.p],
+          ...(Array.isArray(item.pImg) ? { pImg: [...item.pImg] } : {}),
+          ...(Array.isArray(item.pSvg) ? { pSvg: [...item.pSvg] } : {})
+        };
       }
 
-      // Pasangkan setiap teks opsi dengan indeks aslinya untuk melacak kunci jawaban benar
+      // Pasangkan teks opsi, gambar opsi (pImg/pSvg), dan status jawaban benar agar teracak serentak
       const opsiBerindeks = item.p.map((teksOpsi, idx) => ({
         teks: teksOpsi,
+        img: Array.isArray(item.pImg) ? (item.pImg[idx] || "") : "",
+        svg: Array.isArray(item.pSvg) ? (item.pSvg[idx] || "") : "",
         adalahBenar: idx === item.b
       }));
 
-      // Acak posisi opsi A, B, C, D
       const opsiTeracak = acakArray(opsiBerindeks);
-
-      // Cari indeks baru dari jawaban yang benar (0, 1, 2, atau 3)
       const kunciBaru = opsiTeracak.findIndex((o) => o.adalahBenar);
 
       return {
+        ...item,
         q: item.q,
         p: opsiTeracak.map((o) => o.teks),
         b: kunciBaru,
-        bahas: item.bahas || ""
+        bahas: item.bahas || "",
+        ...(item.img ? { img: item.img } : {}),
+        ...(item.svg ? { svg: item.svg } : {}),
+        ...(Array.isArray(item.pImg) ? { pImg: opsiTeracak.map((o) => o.img) } : {}),
+        ...(Array.isArray(item.pSvg) ? { pSvg: opsiTeracak.map((o) => o.svg) } : {})
       };
     });
 
     return soalTerproses;
   }
+
   async function mulaiSesiKuis(kelas, kodeMapel, nomorBab, nomorSesi) {
     const keySoal = `kls${kelas}_${kodeMapel}_bab${nomorBab}_sesi${nomorSesi}`;
 
