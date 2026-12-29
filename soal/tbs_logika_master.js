@@ -4866,6 +4866,17 @@ window.BANK_SOAL_MASTER["tbs_logika_sesi20"] = [
     "grup": ""
   }
 ];
+// Pembersih otomatis awalan "Studi Kasus #...:" di seluruh sesi tbs_logika
+for (let s = 1; s <= 20; s++) {
+  const kunci = "tbs_logika_sesi" + s;
+  if (Array.isArray(window.BANK_SOAL_MASTER[kunci])) {
+    window.BANK_SOAL_MASTER[kunci].forEach(function (item) {
+      if (item && typeof item.q === "string") {
+        item.q = item.q.replace(/^Studi\s*Kasus\s*#\d+\s*\([^)]*\)\s*:\s*\n?/i, "");
+      }
+    });
+  }
+}
 
 /**
  * Pengawal Global: window.acakSoalAman
