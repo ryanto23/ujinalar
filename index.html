@@ -289,7 +289,10 @@
     .bottom-nav .nav-item:nth-child(3) { justify-self: end !important; }
     .bottom-nav .nav-item.active { color: #2563eb !important; background: #eff6ff !important; font-weight: 800 !important; }
     .bottom-nav .nav-item span { font-size: 1.12rem !important; margin-bottom: 2px !important; }
-
+    /* Saat di Beranda: tampilkan hanya 2 menu (Beranda di kiri & Nilai di kanan), sembunyikan Kembali */
+    body.di-beranda .bottom-nav { grid-template-columns: repeat(2, 1fr) !important; }
+    body.di-beranda .bottom-nav .nav-item:nth-child(2) { display: none !important; }
+    body.di-beranda .bottom-nav .nav-item:nth-child(3) { justify-self: end !important; }
     body.dark-mode .ujn-jenjang-card, body.dark-mode .ujn-rek-card { background: #1e293b !important; border-color: #334155 !important; }
     body.dark-mode .ujn-pro-search-wrap input { background: #0f172a !important; color: #f8fafc !important; }
     body.dark-mode .bottom-nav { background: #0f172a !important; border-top-color: #334155 !important; }
