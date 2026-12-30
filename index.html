@@ -6120,6 +6120,20 @@ const labelStatusKartu = stPro.aktif ? "👑 Pro" : (isMingguCerdas ? "Gratis" :
               }
             }
           }
+      // Sinkronisasi otomatis lencana "👑 Pro" pada seluruh kartu beranda & daftar sesi saat halaman di-refresh
+      (function sinkronLencanaProOtomatis() {
+        const jalankan = () => {
+          const st = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
+          if (st && st.aktif) {
+            document.querySelectorAll(".ujn-rek-tag").forEach(el => {
+              el.textContent = "👑 Pro";
+            });
+          }
+        };
+        jalankan();
+        setTimeout(jalankan, 150);
+        setTimeout(jalankan, 500);
+      })();
 
                  const modeKartu = status.promoMingguCerdas
             ? "MINGGU_CERDAS"
