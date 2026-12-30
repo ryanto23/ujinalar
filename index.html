@@ -6629,7 +6629,27 @@ window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
       }
     });
   </script>
+  <script>
+    // Sinkronisasi mandiri lencana "👑 Pro" / "Sesi 1 Gratis" di kartu beranda saat refresh
+    (function () {
+      function perbaruiLabelKartuBeranda() {
+        if (typeof window.cekStatusPro !== "function") return;
+        var st = window.cekStatusPro();
+        var teksTarget = (st && st.aktif)
+          ? "👑 Pro"
+          : ((st && st.promoMingguCerdas) ? "Gratis" : "Sesi 1 Gratis");
+        document.querySelectorAll(".ujn-rek-tag").forEach(function (el) {
+          if (el.textContent !== teksTarget) {
+            el.textContent = teksTarget;
+          }
+        });
+      }
+      window.addEventListener("load", perbaruiLabelKartuBeranda);
+      setInterval(perbaruiLabelKartuBeranda, 400);
+    })();
+  </script>
 </body>
 </html>
+
 
 
