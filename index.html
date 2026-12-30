@@ -6634,6 +6634,15 @@ window.kelolaKotakInputProBeranda = function kelolaKotakInputProBeranda() {
 
   <script data-goatcounter="https://ujinalar.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+  <script>
+    // Pemulih otomatis beranda jika layar kosong saat muat awal
+    window.addEventListener("DOMContentLoaded", function () {
+      var appEl = document.getElementById("app") || document.getElementById("app-content");
+      if (appEl && !appEl.innerHTML.trim() && typeof window.bukaMenu === "function") {
+        window.bukaMenu("home");
+      }
+    });
+  </script>
 </body>
 </html>
 
