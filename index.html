@@ -2335,7 +2335,7 @@ body:not(.di-beranda) #footer-privasi-ujn { display: none !important; }
         const awalMot = daftarKutipanMotivasi.at(idxMotivasi) || { teks: "" };
         const stPro = typeof window.cekStatusPro === "function" ? window.cekStatusPro() : { aktif: false };
 
-        let lencanaHtml = `<div id="ujn-lencana-status-atas" class="ujn-pro-status-pill ujn-pill-free" onclick="window.bukaModalLangganan && window.bukaModalLangganan('Aktivasi Paket Pro')">🎁 Gratis Sesi 1</div>`;
+        let lencanaHtml = `<div id="ujn-lencana-status-atas" class="ujn-pro-status-pill ujn-pill-free" onclick="window.bukaModalLangganan && window.bukaModalLangganan('Aktivasi Paket Pro')">🎁 Sesi 1 Gratis</div>`;
         if (stPro.promoMingguCerdas) {
           lencanaHtml = `<div id="ujn-lencana-status-atas" class="ujn-pro-status-pill ujn-pill-minggu">✨ Minggu Cerdas</div>`;
         } else if (stPro.aktif) {
@@ -6116,7 +6116,7 @@ const labelStatusKartu = stPro.aktif ? "👑 Pro" : (isMingguCerdas ? "Gratis" :
                 };
               } else {
                 lencanaAtas.className = "ujn-pro-status-pill ujn-pill-free";
-                lencanaAtas.innerHTML = "🎁 Gratis Sesi 1";
+                lencanaAtas.innerHTML = "🎁 Sesi 1 Gratis";
               }
             }
           }
